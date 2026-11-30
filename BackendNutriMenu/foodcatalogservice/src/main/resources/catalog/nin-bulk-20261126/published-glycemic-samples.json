@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Đối chiếu mẫu thử từ nguồn công bố để bổ sung dữ liệu Bệnh lý. Các mục này ghi kết quả trên mẫu nghiên cứu, chưa được ghép vào món NIN.",
+  "samples": [
+    {
+      "id": "CHAN2001_FRESH_RICE_NOODLE",
+      "nameVi": "Bún gạo tươi, mẫu Sydney",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 40,
+      "sourceUrl": "https://doi.org/10.1038/sj.ejcn.1601265",
+      "sourceLocator": "Tables 1 and 2, fresh rice noodles; cân trước ngâm, ngâm nước nóng 5 phút",
+      "studyPortion": {
+        "quantity": 110,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "20.00"
+      },
+      "missingEvidence": [
+        "Chưa xác định được sản phẩm đã đo có cùng công thức với bún trong món NIN.",
+        "Thiếu bộ chất dinh dưỡng và hồ sơ dị ứng cho đúng mẫu thử."
+      ]
+    },
+    {
+      "id": "CHAN2001_LUNGKOW_MUNG_NOODLE",
+      "nameVi": "Miến đậu xanh LungKow, mẫu nghiên cứu",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 39,
+      "sourceUrl": "https://doi.org/10.1038/sj.ejcn.1601265",
+      "sourceLocator": "Tables 1 and 2, mung bean noodles; cân trước ngâm, ngâm nước nóng 8 phút",
+      "studyPortion": {
+        "quantity": 60.4,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "19.50"
+      },
+      "missingEvidence": [
+        "Thiếu mã sản phẩm, bộ chất dinh dưỡng và hồ sơ dị ứng khớp mẫu; chưa tìm được món NIN tương ứng."
+      ]
+    },
+    {
+      "id": "BOJARCZUK2024_BARTOLINI_FRESH",
+      "nameVi": "Mì xoắn đậu gà Bartolini, mẫu luộc mới",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 39,
+      "sourceUrl": "https://doi.org/10.3390/metabo14110585",
+      "sourceLocator": "Sections 2.4, 3.2 and Figure 8; mẫu FCP, định lượng theo mì khô",
+      "studyPortion": {
+        "quantity": 93.5,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "19.50"
+      },
+      "missingEvidence": [
+        "Nghiên cứu ghi carbohydrate khả dụng, đạm, béo và chất xơ; còn thiếu natri, cholesterol trên cơ sở cùng mẫu.",
+        "Nhãn bán lẻ hiện có ghi có thể chứa trứng. Cần kiểm tra đúng phiên bản trước khi xét hồ sơ dị ứng."
+      ]
+    },
+    {
+      "id": "ATKINSON2021_CAMPBELL_MINESTRONE",
+      "nameVi": "Súp minestrone Country Ladle, mẫu Campbell’s Úc",
+      "role": "SOUP",
+      "glucoseScaleGi": 39,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf",
+      "sourceLocator": "Supplementary Table 1, item 1728; nhà sản xuất Campbell’s Soups, mẫu đo năm 2001",
+      "studyPortion": {
+        "quantity": 833.3,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "9.75"
+      },
+      "missingEvidence": [
+        "Thiếu nhãn thành phần và dinh dưỡng đúng phiên bản đã đo. Không chuyển GI sang các món canh rau NIN."
+      ]
+    },
+    {
+      "id": "ATKINSON2021_PC_TOMATO_HERB",
+      "nameVi": "Súp cà chua và thảo mộc Blue Menu Supreme",
+      "role": "SOUP",
+      "glucoseScaleGi": 47,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf",
+      "sourceLocator": "Supplementary Table 1, item 1736; giá trị ở bảng tổng hợp quy về glucose",
+      "studyPortion": {
+        "quantity": 892.9,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "23.50"
+      },
+      "missingEvidence": [
+        "Thiếu nhãn thành phần, dị ứng và dinh dưỡng đúng sản phẩm và công thức thử năm 2007."
+      ]
+    },
+    {
+      "id": "THANH2023_SUPPRO_CERNA",
+      "nameVi": "Bột dinh dưỡng pha uống Suppro Cerna, mẫu nghiên cứu",
+      "role": "SNACK",
+      "glucoseScaleGi": 27,
+      "sourceUrl": "https://scholar.dlu.edu.vn/thuvienso/bitstream/DLU123456789/221205/1/CVv417CDDHY2023152.pdf",
+      "sourceLocator": "Mục 2.4, 2.7 và Bảng 2; mẫu có đạm đậu nành và sữa",
+      "studyPortion": {
+        "quantity": 108.5,
+        "unit": "g",
+        "availableCarbG": null,
+        "calculatedGl": null
+      },
+      "missingEvidence": [
+        "Mẫu có đậu nành và sữa. Bài báo ghi 50 g carbohydrate nhưng chưa đủ chi tiết về định nghĩa carbohydrate khả dụng với công thức chứa maltitol.",
+        "Sản phẩm pha uống; không đủ dữ liệu để thay thế món canh trong mẫu bữa."
+      ]
+    },
+    {
+      "id": "LE2025_VARNA_CURRENT",
+      "nameVi": "Värna Diabetes pha sẵn, công thức thử ngày 07/01/2025",
+      "role": "SNACK",
+      "glucoseScaleGi": 32,
+      "sourceUrl": "https://doi.org/10.56283/1859-0381/939",
+      "sourceLocator": "Mục 2.4.2 và Bảng 2; công thức hiện tại ở thời điểm nghiên cứu",
+      "studyPortion": {
+        "quantity": 355,
+        "unit": "mL",
+        "availableCarbG": 25,
+        "calculatedGl": "8.00"
+      },
+      "missingEvidence": [
+        "Cần khớp đúng công thức trên nhãn sản phẩm; chưa xác minh đầy đủ chỉ tiêu và dị ứng của phiên bản được đo."
+      ]
+    },
+    {
+      "id": "LE2025_VARNA_REFORMULATED",
+      "nameVi": "Värna Diabetes pha sẵn, công thức thử ngày 14/01/2025",
+      "role": "SNACK",
+      "glucoseScaleGi": 26,
+      "sourceUrl": "https://doi.org/10.56283/1859-0381/939",
+      "sourceLocator": "Mục 2.4.2 và Bảng 3; công thức cải tiến ở thời điểm nghiên cứu",
+      "studyPortion": {
+        "quantity": 385,
+        "unit": "mL",
+        "availableCarbG": 25,
+        "calculatedGl": "6.50"
+      },
+      "missingEvidence": [
+        "Cần khớp đúng công thức trên nhãn sản phẩm; chưa xác minh đầy đủ chỉ tiêu và dị ứng của phiên bản được đo."
+      ]
+    },
+    {
+      "id": "MC2020_MCCAIN_PEAS",
+      "nameVi": "Đậu Hà Lan đông lạnh McCain, mẫu làm nóng bằng vi sóng",
+      "role": "VEGGIE_DISH",
+      "glucoseScaleGi": 42,
+      "sourceUrl": "https://glycemicindex.com/gi-search/",
+      "sourceLocator": "Sydney University GI database; Peas, frozen, heated in the microwave; McCain Foods Australia, 2020",
+      "studyPortion": {
+        "quantity": null,
+        "unit": null,
+        "availableCarbG": null,
+        "calculatedGl": null
+      },
+      "missingEvidence": [
+        "Cần báo cáo đo gốc và nhãn thành phần/dinh dưỡng tương ứng; bảng tra trích GL quy ước 20 g carbohydrate, không xác nhận khẩu phần thực phẩm."
+      ]
+    },
+    {
+      "id": "NIFC2026_CORN_NOODLE",
+      "nameVi": "Mì sợi ngô, mẫu Viện Kiểm nghiệm an toàn vệ sinh thực phẩm Quốc gia",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 58,
+      "sourceUrl": "https://doi.org/10.47866/2615-9252/vjfc.4634",
+      "sourceLocator": "Mục 2.5 và Bảng 4; 67,1 g mì khô trước nấu trong bài báo",
+      "studyPortion": {
+        "quantity": 67.1,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "29.00"
+      },
+      "missingEvidence": [
+        "GI 58 vượt ngưỡng 50 đang cấu hình cho chế độ Bệnh lý."
+      ]
+    }
+  ]
+}

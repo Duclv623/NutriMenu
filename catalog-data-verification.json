@@ -1,0 +1,21 @@
+{
+  "dataset": "nin-bulk-20261126",
+  "dishes": 1023,
+  "generalEligible": 599,
+  "medicalEligible": 2,
+  "glycemicStatusCounts": {
+    "MISSING": 981,
+    "REFERENCE_PENDING_MATCH": 40,
+    "NOT_APPLICABLE_ZERO_CARBOHYDRATE": 2
+  },
+  "imageMappings": 1063,
+  "uniqueImageFiles": 1023,
+  "ragSourcesVerified": 33,
+  "catalogSha256": "2c3a64abe13d4f0d36b7201ebaa26fd2962a285544b9de58e23abbb624342808",
+  "publishedResearchSamples": {
+    "total": 10,
+    "withCalculatedStudyGl": 8,
+    "withinCatalogGiLimit": 9,
+    "sourceFileSha256": "3e73b463d408d47f94d250b606329c1af8f67215bf53165e1dcae49499608cf5"
+  }
+}
