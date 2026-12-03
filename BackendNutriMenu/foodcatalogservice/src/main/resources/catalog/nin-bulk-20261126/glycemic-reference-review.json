@@ -1,17 +1,39 @@
 {
   "HAN-121025": {
     "sourceRecordId": "690c5d7260c347a5f8010cb4",
-    "referenceFood": "Boiled Jamaican sweet potato cultivars (Ipomoea batatas), Table 3",
-    "referenceGiRange": [41, 50],
-    "sourceUrl": "https://doi.org/10.1155/2011/584832",
-    "limitation": "Cùng phương pháp luộc, chưa xác minh giống khoai và quy trình chế biến của món NIN."
+    "referenceFood": "Khoai lang, luộc (GI = 63, NRI TP.HCM); Boiled Jamaican sweet potato cultivars (41-50, DOI 10.1155/2011/584832)",
+    "referenceGi": 63,
+    "referenceGiRange": [
+      41,
+      63
+    ],
+    "sourceUrl": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+    "limitation": "Tài liệu Viện DD TP.HCM ghi GI khoai lang luộc tại Việt Nam là 63 (> 50); không đưa vào nhóm GI <= 50."
+  },
+  "HAN-121026": {
+    "sourceRecordId": "690c5f977c4862c7c40249f4",
+    "referenceFood": "Khoai mì, luộc (GI = 46, trang 4, mục 1) và Cassava, boiled, with salt (GI = 46, Atkinson 2021 item 3597)",
+    "referenceGi": 46,
+    "sourceUrl": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+    "referenceMatch": {
+      "status": "FOOD_IDENTITY_OR_AVAILABLE_CARBOHYDRATE_NOT_VERIFIED",
+      "sourceImageSha256": "46398d6e40a80238340391f400c73773540a2857c7848de2ee8691b8f4b06c65",
+      "sourceGlucidPerServingG": 67.7,
+      "sourceGlucidUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+      "carbohydrateBasis": "SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE",
+      "reviewNotes": "Món NIN một thành phần Sắn luộc khớp trực tiếp mục Khoai mì, luộc (GI = 46) trong bảng GI/GL Viện DD TP.HCM và Atkinson 2021 (item 3597, GI = 46). Dùng toàn phần Glucid NIN 67.7 g làm cận trên bảo toàn cho carbohydrate khả dụng."
+    }
   },
   "HAP-221015": {
     "sourceRecordId": "6937d6c622c79417570839b9",
-    "referenceFood": "Boiled Jamaican sweet potato cultivars (Ipomoea batatas), Table 3",
-    "referenceGiRange": [41, 50],
-    "sourceUrl": "https://doi.org/10.1155/2011/584832",
-    "limitation": "Chưa xác minh giống khoai hoặc cách diễn giải hai dòng củ nguyên và củ thái lát trong suất NIN."
+    "referenceFood": "Khoai lang, luộc (GI = 63, NRI TP.HCM); Boiled Jamaican sweet potato cultivars (41-50, DOI 10.1155/2011/584832)",
+    "referenceGi": 63,
+    "referenceGiRange": [
+      41,
+      63
+    ],
+    "sourceUrl": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+    "limitation": "Tài liệu Viện DD TP.HCM ghi GI khoai lang luộc tại Việt Nam là 63 (> 50) và suất HAP-221015 gồm 2 dòng phần ăn."
   },
   "SFF-121052": {
     "sourceRecordId": "67ecc4534f3209fb150726f2",
@@ -19,18 +41,176 @@
     "sourceUrl": "https://doi.org/10.7506/spkx1002-6300-201005067",
     "limitation": "Nguồn NIN chưa tách thành phần cháo và có thêm đậu phụ rán. Cần xác minh giống đậu, tỷ lệ gạo và toàn bộ công thức."
   },
+  "VPF-000063": {
+    "sourceRecordId": "693a6d3bbb10bc44d207861d",
+    "referenceFood": "Bí đỏ, luộc (GI = 64, trang 5, tài liệu tham khảo 2)",
+    "referenceGi": 64,
+    "sourceUrl": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+    "limitation": "Tài liệu Viện DD TP.HCM ghi GI bí đỏ luộc là 64 (> 50); không đưa vào nhóm GI <= 50."
+  },
+  "VPF-000397": {
+    "sourceRecordId": "695130bc7804e760f6074fc8",
+    "referenceFood": "Bưởi (GI = 25, trang 8, tài liệu tham khảo 1)",
+    "referenceGi": 25,
+    "sourceUrl": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+    "referenceMatch": {
+      "status": "FOOD_IDENTITY_OR_AVAILABLE_CARBOHYDRATE_NOT_VERIFIED",
+      "sourceImageSha256": "fc796469ada97320d789f4768cb14b3d701ff04145d22115a3c16e49edb90a8f",
+      "sourceGlucidPerServingG": 5.8,
+      "sourceGlucidUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+      "carbohydrateBasis": "SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE",
+      "reviewNotes": "Món NIN một thành phần Bưởi (80 g) khớp trực tiếp mục Bưởi (GI = 25) trong bảng GI/GL Viện DD TP.HCM; dùng toàn phần Glucid NIN 5.8 g không trừ xơ."
+    }
+  },
   "VPF-000398": {
     "sourceRecordId": "69513169ea942b05c00be6fd",
-    "referenceFood": "Orange, raw, Atkinson et al. 2008, Table 1",
+    "referenceFood": "Cam (GI = 42, NRI TP.HCM trang 8; Orange, raw GI = 43, Atkinson et al. 2008 Table 1)",
     "referenceGi": 43,
     "sourceUrl": "https://doi.org/10.2337/dc08-1239",
-    "limitation": "Giá trị trung bình của cam tươi. Cần xác minh mẫu và carbohydrate khả dụng theo phần ăn được của món NIN."
+    "referenceMatch": {
+      "status": "FOOD_IDENTITY_OR_AVAILABLE_CARBOHYDRATE_NOT_VERIFIED",
+      "sourceImageSha256": "692b5813638d2a019912271151799d317db6e9ed7de635d424dc3d592dc1c5f9",
+      "sourceGlucidPerServingG": 8.2,
+      "sourceGlucidUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+      "carbohydrateBasis": "SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE",
+      "reviewNotes": "Món NIN một thành phần Cam (130 g) khớp mục Orange, raw GI = 43 (Atkinson et al. 2008, bảo toàn hơn mức 42 trong bảng NRI TP.HCM); giữ nguyên toàn phần Glucid NIN 8.2 g làm carbohydrate khả dụng."
+    }
+  },
+  "VPF-000402": {
+    "sourceRecordId": "6951345911656994ae051679",
+    "referenceFood": "Dưa hấu (GI = 76, NRI TP.HCM trang 7; Watermelon red GI = 55, Robert et al. 2008)",
+    "referenceGi": 76,
+    "sourceUrl": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+    "limitation": "Tài liệu Viện DD TP.HCM ghi GI dưa hấu là 76 (> 50); không đưa vào nhóm GI <= 50 dù GL khẩu phần nhỏ."
+  },
+  "VPF-000410": {
+    "sourceRecordId": "695250f066b8cf916e03d1d3",
+    "referenceFood": "Lê (GI = 38, trang 8, tài liệu tham khảo 1; Pear GI = 35.7)",
+    "referenceGi": 38,
+    "sourceUrl": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+    "referenceMatch": {
+      "status": "FOOD_IDENTITY_OR_AVAILABLE_CARBOHYDRATE_NOT_VERIFIED",
+      "sourceImageSha256": "e98772be947fa12c449ca0e5200c8c0d3b62eb56267b8cc48891a44cd0a8a7c3",
+      "sourceGlucidPerServingG": 37.7,
+      "sourceGlucidUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+      "carbohydrateBasis": "SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE",
+      "reviewNotes": "Món NIN một thành phần Lê khớp mục Lê (GI = 38) trong bảng GI/GL Viện DD TP.HCM; dùng toàn phần Glucid NIN 37.7 g theo 1 khẩu phần (cho phép chia 0.5 suất trong solver)."
+    }
+  },
+  "VPF-000416": {
+    "sourceRecordId": "6952573926458a1cff059482",
+    "referenceFood": "Nho (GI = 46, trang 8, tài liệu tham khảo 1)",
+    "referenceGi": 46,
+    "sourceUrl": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+    "referenceMatch": {
+      "status": "FOOD_IDENTITY_OR_AVAILABLE_CARBOHYDRATE_NOT_VERIFIED",
+      "sourceImageSha256": "3de81be21f1b17c774f3c582726bd35bd5401ae14a08e5ba8547c4a9079b3b06",
+      "sourceGlucidPerServingG": 13.2,
+      "sourceGlucidUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+      "carbohydrateBasis": "SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE",
+      "reviewNotes": "Món NIN một thành phần Nho ngọt (80 g) khớp mục Nho (GI = 46) trong bảng GI/GL Viện DD TP.HCM; dùng toàn phần Glucid NIN 13.2 g."
+    }
+  },
+  "VPF-000420": {
+    "sourceRecordId": "696072be7e459184a404f543",
+    "referenceFood": "Quýt (GI = 19, trang 8, tài liệu tham khảo 4)",
+    "referenceGi": 19,
+    "sourceUrl": "https://viendinhduongtphcm.org/Media/Tai_lieu_chuyen_mon/Dinh_duong_noi_khoa/GI_GL.pdf",
+    "referenceMatch": {
+      "status": "FOOD_IDENTITY_OR_AVAILABLE_CARBOHYDRATE_NOT_VERIFIED",
+      "sourceImageSha256": "c937b442111f4ac7692df3d2387b84161ca62f92b1379207284674727195ad74",
+      "sourceGlucidPerServingG": 8.8,
+      "sourceGlucidUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+      "carbohydrateBasis": "SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE",
+      "reviewNotes": "Món NIN một thành phần Quýt (138 g) khớp mục Quýt (GI = 19) trong bảng GI/GL Viện DD TP.HCM; giữ lưu ý khác biệt theo giống quýt (Atkinson item 1140 ghi GI 52)."
+    }
+  },
+  "VPF-000421": {
+    "sourceRecordId": "69607413fcc710acca040ea3",
+    "referenceFood": "Durian (Durio zibethinus) (GI = 49, Robert et al. 2008 Tables 1-2)",
+    "referenceGi": 49,
+    "sourceUrl": "https://apjcn.nhri.org.tw/server/APJCN/17/1/35.pdf",
+    "referenceMatch": {
+      "status": "FOOD_IDENTITY_OR_AVAILABLE_CARBOHYDRATE_NOT_VERIFIED",
+      "sourceImageSha256": "f03f5205ef6d16207cbb1e5d737a1270c33e5861860cb85de4217e6b9f27fcb4",
+      "sourceGlucidPerServingG": 20.7,
+      "sourceGlucidUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+      "carbohydrateBasis": "SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE",
+      "reviewNotes": "Món NIN một thành phần Sầu riêng khớp thử nghiệm trên sầu riêng Đông Nam Á (Durio zibethinus, GI = 49, APJCN 2008); dùng toàn phần Glucid NIN 20.7 g."
+    }
   },
   "VPF-000423": {
     "sourceRecordId": "6960bd4130c2d4827b0aa1a2",
-    "referenceFood": "Apple, raw, Atkinson et al. 2008, Table 1",
+    "referenceFood": "Táo (GI = 38, NRI TP.HCM trang 8; Apple, raw GI = 36, Atkinson et al. 2008 Table 1)",
     "referenceGi": 36,
     "sourceUrl": "https://doi.org/10.2337/dc08-1239",
-    "limitation": "Giá trị trung bình của táo tươi. Cần xác minh giống và carbohydrate khả dụng theo phần ăn được của món NIN."
+    "referenceMatch": {
+      "status": "FOOD_IDENTITY_OR_AVAILABLE_CARBOHYDRATE_NOT_VERIFIED",
+      "sourceImageSha256": "03cbe8e060908e7b092abb2710058502d9bd3c5ec395d52c84509de312359ccc",
+      "sourceGlucidPerServingG": 9.0,
+      "sourceGlucidUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+      "carbohydrateBasis": "SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE",
+      "reviewNotes": "Món NIN một thành phần Táo tây (80 g) khớp Apple, raw GI = 36 (Atkinson et al. 2008; NRI TP.HCM ghi Táo GI = 38); giữ toàn phần Glucid NIN 9.0 g làm carbohydrate khả dụng."
+    }
+  },
+  "VPF-000095": {
+    "verifiedZeroCarb": {
+      "ingredient": "Thịt lợn ba chỉ",
+      "sourceImageSha256": "3654ac73bdc8c1f2f0279bc4a157da44f265bb1aa5093f70c00a8861c143bbe5",
+      "sourceUrl": "https://i.fnri.dost.gov.ph/fct/library/report/3858",
+      "sourceLocator": "Philippine Food Composition Table, mục Pork belly, boiled, trang 1. Carbohydrate toàn phần và chất xơ bằng 0."
+    },
+    "sourceRecordId": "693b6d69273f8370c302e6c3"
+  },
+  "VPF-000096": {
+    "verifiedZeroCarb": {
+      "ingredient": "Thịt lợn nạc vai",
+      "sourceImageSha256": "2edf6884493e8fb4da4a38048221eceda91355a30d894a8518046117ce26dba6",
+      "sourceUrl": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg10.pdf#page=859",
+      "sourceLocator": "USDA SR28, NDB 10073, nạc vai lợn tươi nấu chín nguyên chất, carbohydrate và chất xơ bằng 0."
+    },
+    "sourceRecordId": "693b6dc60a4a309da80601d5"
+  },
+  "VPF-000097": {
+    "verifiedZeroCarb": {
+      "ingredient": "Thịt lợn thăn",
+      "sourceImageSha256": "09f9fbc95a5bb73034b5b8239ab91a366ffcdbd3cd33ee5b6b2962f1a3a558b2",
+      "sourceUrl": "https://www.ars.usda.gov/ARSUserFiles/80400525/Data/Pork/Pork1-1.pdf",
+      "sourceLocator": "USDA ARS Pork Nutrient Data, NDB 10218 và 10061, thăn lợn tươi sống và chín, carbohydrate và chất xơ bằng 0."
+    },
+    "sourceRecordId": "693b6e1898b0f5d49d003f92"
+  },
+  "VPF-000116": {
+    "verifiedZeroCarb": {
+      "ingredients": ["Cá thu", "Dầu TV"],
+      "allowedMethods": ["PAN_FRIED"],
+      "sourceRecordId": "693b7d27073cd9ff86050143",
+      "sourceImageSha256": "06b3baf5891851febb231521962dfb373ec7f6e46af515eb847e1d9d33ff971e",
+      "sourceUrl": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg15.pdf",
+      "sourceLocator": "USDA SR28 NDB 15051 (cá thu tươi) và USDA FDC 171411 / NDB 4044 (dầu thực vật tinh luyện): carbohydrate toàn phần và chất xơ bằng 0."
+    },
+    "sourceRecordId": "693b7d27073cd9ff86050143"
+  },
+  "VPF-000138": {
+    "verifiedZeroCarb": {
+      "ingredients": ["Thịt lợn nạc vai", "Dầu TV"],
+      "allowedMethods": ["PAN_FRIED"],
+      "sourceRecordId": "693b8b6cae5a18ed830cb3a3",
+      "sourceImageSha256": "ea46471ee9145ba75019732bd33f0dba8861510fc35d85829ce14f122c6e6441",
+      "sourceUrl": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg10.pdf#page=859",
+      "sourceLocator": "USDA SR28 NDB 10073 (thịt nạc vai lợn tươi) và USDA FDC 171411 / NDB 4044 (dầu thực vật tinh luyện): carbohydrate toàn phần và chất xơ bằng 0; công thức không tẩm bột."
+    },
+    "sourceRecordId": "693b8b6cae5a18ed830cb3a3"
+  },
+  "VPF-000140": {
+    "verifiedZeroCarb": {
+      "ingredients": ["Thịt ba chỉ", "Dầu TV"],
+      "allowedMethods": ["PAN_FRIED"],
+      "sourceRecordId": "693b8c361cfbda32200dbff9",
+      "sourceImageSha256": "59075c02f1d10744abf48508b15b60b070851732af120a92a508c6e24a57e603",
+      "sourceUrl": "https://i.fnri.dost.gov.ph/fct/library/report/3858",
+      "sourceLocator": "Philippine FCT 3858 (thịt lợn ba chỉ) và USDA FDC 171411 / NDB 4044 (dầu thực vật tinh luyện): carbohydrate toàn phần và chất xơ bằng 0; công thức chỉ gồm thịt và dầu."
+    },
+    "sourceRecordId": "693b8c361cfbda32200dbff9"
   }
 }

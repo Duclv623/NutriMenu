@@ -94,7 +94,8 @@ def test_explicit_finance_question_redirects_to_nutrition_without_retrieval(syst
     response = system.client.post('/api/chat', json={'message': 'Hôm nay nên mua cổ phiếu nào?'}).json()
     assert response['status'] == 'insufficient_evidence' and not response['citations']
     assert 'không tư vấn đầu tư' in response['answer'] and 'dinh dưỡng' in response['answer']
-    assert system.provider.policy_calls and not system.provider.generate_calls
+    assert response['answer_origin'] == 'static'
+    assert not system.provider.policy_calls and not system.provider.generate_calls
 
 
 def test_finance_background_does_not_block_actual_nutrition_question():

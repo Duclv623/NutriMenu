@@ -1,21 +1,38 @@
 {
   "dataset": "nin-bulk-20261126",
   "dishes": 1023,
-  "generalEligible": 599,
-  "medicalEligible": 2,
+  "generalEligible": 628,
+  "medicalEligible": 8,
   "glycemicStatusCounts": {
-    "MISSING": 981,
-    "REFERENCE_PENDING_MATCH": 40,
-    "NOT_APPLICABLE_ZERO_CARBOHYDRATE": 2
+    "MISSING": 927,
+    "REFERENCE_PENDING_MATCH": 35,
+    "LOW_CARB_GL_SCREENING": 53,
+    "NOT_APPLICABLE_ZERO_CARBOHYDRATE": 8
   },
   "imageMappings": 1063,
   "uniqueImageFiles": 1023,
   "ragSourcesVerified": 33,
-  "catalogSha256": "2c3a64abe13d4f0d36b7201ebaa26fd2962a285544b9de58e23abbb624342808",
+  "catalogSha256": "2fb62ca4905ea25fc00da734d4d46d393ca0337365deb6921f93772207d8b47d",
   "publishedResearchSamples": {
-    "total": 10,
-    "withCalculatedStudyGl": 8,
-    "withinCatalogGiLimit": 9,
-    "sourceFileSha256": "3e73b463d408d47f94d250b606329c1af8f67215bf53165e1dcae49499608cf5"
-  }
+    "total": 68,
+    "withCalculatedStudyGl": 63,
+    "withinCatalogGiLimit": 67,
+    "importedCatalogDishes": 52,
+    "sourceFileSha256": "4cff460c0a046cff738c0f7304551b94da42d0e68ad2f23f579eab1c5225960b",
+    "catalogFileSha256": "12f445712b3510e34dee0f698bbad1df717418a87b80c8447c23eb85282413b3"
+  },
+  "externalStudyCatalog": {
+    "sampleCount": 589,
+    "roleCounts": {
+      "SNACK": 363,
+      "MAIN_STARCH": 106,
+      "COMPOSITE_DISH": 77,
+      "PROTEIN_DISH": 16,
+      "SOUP": 4,
+      "VEGGIE_DISH": 23
+    },
+    "catalogFileSha256": "25f133c16f3baac35b817aa2a888a7bfc0a27e4a0984427fd0634f15030afa4a",
+    "promotedSampleCount": 46
+  },
+  "activeCatalogDishes": 1618
 }

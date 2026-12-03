@@ -100,6 +100,7 @@ const tags = [
   ...allergens,
   "VEGETARIAN",
 ];
+const mealTags = ["HIGH_GI", "HIGH_GL", "HIGH_SODIUM", ...allergens, "VEGETARIAN"];
 const str = (
   name: string,
   label: string,
@@ -183,7 +184,7 @@ const page = [
 ];
 const keyword = str("?keyword", "Từ khóa");
 const adminId = num("{id}", "ID bản ghi", undefined, 1);
-const template = str("templateCode", "Mẫu thực đơn", false, "STANDARD_4_MEALS");
+const template = str("templateCode", "Mẫu thực đơn");
 const targetFields = [
   choice("planningMode", "Chế độ thực đơn", ["GENERAL_REFERENCE", "MEDICAL"], true),
   num(
@@ -194,15 +195,15 @@ const targetFields = [
     3500,
     0.1,
   ),
-  num("targetNetCarbG", "Mục tiêu carb thuần (g)", 220, 80, 350, 0.1),
-  num("targetProteinG", "Mục tiêu đạm (g)", 70, 35, 200, 0.1),
-  num("targetFatG", "Mục tiêu chất béo (g)", 48.9, 20, 120, 0.1),
+  num("targetNetCarbG", "Mục tiêu carb thuần (g)", 220, 80, 500, 0.1),
+  num("targetProteinG", "Mục tiêu đạm (g)", 80, 35, 200, 0.1),
+  num("targetFatG", "Mục tiêu chất béo (g)", 44.4, 20, 120, 0.1),
   num("maxGiAllowed", "GI tối đa", 50, 0, 100, 0.1),
   num("maxDailyGl", "GL tối đa mỗi ngày", 80, 0, undefined, 0.1),
   num(
     "maxDailySodiumMg",
     "Natri tối đa mỗi ngày (mg)",
-    2400,
+    2000,
     0,
     undefined,
     0.1,
@@ -228,7 +229,7 @@ const targetFields = [
     ...num("weightProfileId", "ID cấu hình trọng số", undefined, 1),
     required: false,
   },
-  multi("patientContraindications", "Nhãn cần loại bổ sung", tags),
+  multi("patientContraindications", "Nhãn cần loại bổ sung", mealTags),
   dishIds("excludedDishIds", "Món cần loại bổ sung"),
   bool("enableRandomPerturbation", "Đa dạng hóa điểm ưu tiên", true),
 ];
@@ -376,7 +377,7 @@ export const serviceActions: Action[] = [
       ...coverage,
       multi("requiredMealSlots", "Bữa cần kiểm tra", slots),
       dishIds("likedDishIds", "Món ưu tiên bổ sung"),
-      num("maxCandidatesPerRole", "Số ứng viên mỗi nhóm", 25, 1, 100),
+      num("maxCandidatesPerRole", "Số ứng viên mỗi nhóm", 100, 1, 200),
     ],
   ),
   catalog(
@@ -517,10 +518,6 @@ export const serviceActions: Action[] = [
   ]),
   meal("POST", "/generate-from-profile", "Tạo thực đơn theo hồ sơ", [
     date("planDate", "Ngày thực đơn"),
-    bool("hasDyslipidemia", "Rối loạn mỡ máu"),
-    bool("hasHypertension", "Tăng huyết áp"),
-    bool("hasGout", "Gout"),
-    bool("hasChronicKidneyDisease", "Bệnh thận mạn"),
   ]),
   meal("POST", "/generate-daily", "Tạo thực đơn một ngày", daily),
   meal("POST", "/{id}/swap-dish", "Tự tìm món thay thế", [
@@ -581,7 +578,7 @@ export const serviceActions: Action[] = [
     adminId,
   ]),
   settings("GET", "meal-templates", "Xem mẫu thực đơn", [
-    { ...template, name: "?templateCode" },
+    { ...template, name: "?templateCode", initial: "STANDARD_4_MEALS" },
   ]),
   settings("PUT", "meal-templates/{id}", "Sửa cấu trúc bữa trong mẫu", [
     adminId,

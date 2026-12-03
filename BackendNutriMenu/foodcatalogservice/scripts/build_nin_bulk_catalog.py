@@ -28,6 +28,13 @@ NUTRITION_BASIS = "SOURCE_SERVING_OCR_INFERRED"
 GLYCEMIC_REVIEW = OUTPUT / "glycemic-reference-review.json"
 NO_CARB_SOURCE = "https://glycemicindex.com/2006/06/feedback-your-faqs-answered-17/"
 MEDICAL_FIELDS = ("caloriesKcal", "netCarbG", "fiberG", "proteinG", "fatG", "sodiumMg", "cholesterolMg", "glycemicLoad")
+# The complete ingredient panel is visible on this exact source image.
+INGREDIENT_LIST_REVIEWS = {
+    "VPF-000092": {
+        "imageSha256": "129aa735d5cad2ba74e7dd1437443bc3e56762c58827c3c24baaff5d9aa154f7",
+        "ingredientNames": ["Thịt bò bắp"],
+    },
+}
 
 
 def load(path):
@@ -40,7 +47,9 @@ def sha(data):
 
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # The import fixture is committed byte-for-byte and uses CRLF.
+    newline = "\r\n" if path.name == "nin-source-import.json" else "\n"
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline=newline)
 
 
 def audit_database_boundaries(fixture):
@@ -186,8 +195,10 @@ def ingredient_group(name):
 
 
 def role_for(source, ingredients):
+    raw = re.sub(r"\s+", " ", (source["name_vi"] or "").strip().lower())
     n = normalize(source["name_vi"]); category = normalize(source.get("category_name", ""))
     if "trai cay" in category: return "SNACK", "SOURCE_FRUIT_CATEGORY"
+    if raw.startswith("cánh gà"): return "PROTEIN_DISH", "PROTEIN_DISH_NAME"
     if n.startswith(("canh ", "sup ")): return "SOUP", "DISH_NAME_SOUP"
     if n.startswith(("com ", "xoi ", "chao trang")):
         animal = any(ingredient_group(i["nameSourceText"]) in {"PORK", "BEEF", "POULTRY", "FISH_SEAFOOD", "EGG"} for i in ingredients)
@@ -197,12 +208,12 @@ def role_for(source, ingredients):
         return "MAIN_STARCH", "PLAIN_STARCH_IDENTITY"
     if n.startswith(("bun ", "bún ", "pho ", "chao ", "mien ", "mi ", "my ", "hu tieu", "banh canh", "banh da ", "banh my", "banh mi", "hamburger", "burger", "pizza", "sushi", "sui cao", "hoanh thanh", "banh cuon", "banh bao", "banh gio", "banh chung", "banh tet", "banh xeo", "set ")):
         return "COMPOSITE_DISH", "COMPLETE_STARCH_BASED_DISH_NAME"
-    if n.startswith(("rau ", "cai ", "bap cai", "su hao", "su su", "gia do", "dau cove", "dau co ve", "bi do xao", "nam xao", "muop", "ngon ", "ca tim", "ca chua", "ca rot", "dua cai", "mang ", "nom ", "cu su ")):
+    if raw.startswith("gỏi ") or n.startswith(("rau ", "cai ", "bap cai", "su hao", "su su", "gia do", "dau cove", "dau co ve", "dau dua", "bi do ", "bi xanh", "cu cai", "ot do xao", "nam xao", "muop", "ngon ", "ca phao", "ca tim", "ca chua", "ca rot", "dua cai", "dua chuot", "mang ", "nom ", "cu su ", "salad ")):
         return "VEGGIE_DISH", "VEGETABLE_DISH_NAME"
-    if n.startswith(("thit ", "ca ", "tom ", "trung ", "dau phu", "ga ", "bo ", "suon ", "vit ", "oc ", "muc ", "nem ", "cha ", "long ", "chan ", "canh ga", "dui ", "gan ", "chim ", "hạt", "hau ", "cua ", "so ", "ngaо ", "ngao ", "pha lau", "doi ", "bi lon", "be ", "luon ", "de ", "tai ", "tim ", "trach ", "nhong ", "ech ", "tiet ", "xuc xich")):
-        return "PROTEIN_DISH", "PROTEIN_DISH_NAME"
-    if n.startswith(("che ", "kem", "sua", "caramen", "tao pho", "thach", "tra ", "nuoc ", "banh ", "khoai ", "hat ", "lac ", "bong", "quay", "pho mai", "nha dam", "chuoi", "hong", "dao", "le ", "xoai", "sau rieng", "tao ", "cu ", "qua ", "hoa ")):
+    if n.startswith(("ca phe ", "che ", "kem", "sua", "caramen", "tao pho", "thach", "tra ", "nuoc ", "banh ", "khoai ", "hat ", "lac ", "bong", "quay", "pho mai", "nha dam", "chuoi", "hong", "dao", "le ", "xoai", "sau rieng", "tao ", "cu ", "qua ", "hoa ", "sui din", "keo ", "bim bim", "socola", "phong tom", "vang sua")):
         return "SNACK", "SNACK_OR_DESSERT_IDENTITY"
+    if raw.startswith("cá ") or n.startswith(("thit ", "tom ", "trung ", "dau phu", "ga ", "bo ", "suon ", "vit ", "oc ", "muc ", "nem ", "cha ", "long ", "chan ", "canh ga", "dui ", "gan ", "chim ", "hạt", "hau ", "cua ", "so ", "ngaо ", "ngao", "pha lau", "doi ", "bi lon", "bi bo", "be ", "luon ", "de ", "tai ", "tim ", "trach ", "nhong ", "ech ", "tiet ", "xuc xich", "da day luoc", "duoi lon luoc", "ghe hap", "luoi lon luoc")):
+        return "PROTEIN_DISH", "PROTEIN_DISH_NAME"
     return "SNACK", "UNRESOLVED_ROLE_BROWSING_ONLY"
 
 
@@ -219,17 +230,33 @@ def allergen_evidence(items, complete, code, image_hash):
     # Only explicit simple ingredient identities support a negative finding for the
     # additional groups. Compound products and unidentified oils remain unknown.
     simple = {"cơm tẻ", "gạo tẻ", "gạo nếp", "cơm trắng", "khoai lang", "khoai lang luộc",
-              "thịt bò", "thịt gà", "ức gà", "thịt lợn", "thịt lợn nạc", "thịt lợn mông sấn",
-              "trứng gà", "trứng vịt", "bắp cải", "rau muống", "cà rốt", "cà chua", "hành lá",
-              "hành tây", "dưa chuột", "rau xà lách", "rau mùi", "hành khô", "tỏi", "chanh",
-              "đường", "đường kính", "muối", "nước", "nước đá", "cam", "táo", "ổi", "chuối", "đu đủ", "xoài",
-              "xoài chín", "xoài xanh", "chuối tây", "chuối tiêu", "dưa hấu", "dưa hấu (phần ruột đỏ để ép)",
-              "đào", "hồng xiêm", "măng cụt", "bơ vỏ xanh", "sầu riêng", "táo ta",
-              "sắn", "sắn luộc", "củ sắn luộc (3 miếng)", "củ sắn luộc (củ nguyên)", "khoai lang nướng",
-              "khoai lang luộc (củ nguyên)", "khoai lang luộc (củ thái lát)", "su hào", "củ cải",
-              "rau húng", "rau mùi tàu", "rau giền", "rau thìa là", "rau sà lách", "rau diếp cá",
-              "sườn lợn (cả xương)", "thịt lợn nạc vai", "thịt lợn ba chỉ", "gan lợn", "tim lợn", "tai lợn",
-              "thịt bò bắp", "thịt gà (cả xương)", "thịt vịt (cả xương)"}
+              "thịt bò", "thịt bò bắp", "thịt bò thăn", "thịt bê",
+              "thịt gà", "thịt gà (cả xương)", "ức gà", "thịt đùi gà", "thịt vịt", "thịt vịt (cả xương)",
+              "thịt lợn", "thịt lợn nạc", "thịt nạc băm", "thịt nạc vai", "thịt lợn nạc vai",
+              "thịt lợn mông", "thịt lợn mông sấn", "thịt lợn ba chỉ", "thịt lợn thăn",
+              "thịt ba chỉ", "sườn lợn (cả xương)", "sườn lợn bỏ xương",
+              "gan lợn", "tim lợn", "tai lợn",
+              "trứng gà", "trứng gà ta", "trứng gà ta 1 quả", "trứng gà công nghiệp", "trứng vịt", "trứng vịt (2 quả)", "trứng vịt lộn luộc",
+              "cá thu", "cá ngừ", "cá diếc", "cá rô đồng", "cá rô đồng (nguyên con)", "cá rô phi", "cá lóc (cả xương)", "cá trê (cả xương)",
+              "tôm biển (đã bỏ vỏ)", "tôm biển (phần ăn được)", "tôm biển (nguyên con)", "thịt tôm",
+              "mực tươi", "mực ống", "cua đồng (nguyên con)", "trai (cả vỏ)", "thịt ếch", "nhộng",
+              "đậu phụ", "đậu đũa", "đậu cove", "đậu cô ve", "đỗ xanh", "giá đỗ", "giá đậu xanh",
+              "bắp cải", "rau muống", "rau ngót", "rau mùng tơi", "rau mồng tơi", "ngọn su su",
+              "cải xanh", "rau cải", "rau cải ngọt", "cải ngọt", "cải xoong", "cải chíp",
+              "rau nhút", "rau rút", "bầu", "mướp", "mướp đắng", "bí đỏ", "bí ngô", "bí xanh", "bí đao",
+              "cà rốt", "cà chua", "cà tím", "su hào", "củ cải", "củ cải trắng", "măng chua", "dưa cải",
+              "hành lá", "hành tây", "dưa chuột", "rau xà lách", "rau sà lách", "rau mùi", "rau mùi tàu", "mùi tàu",
+              "hành khô", "hành củ", "tỏi", "tỏi ta", "gừng", "sả", "riềng", "ớt", "ớt ngọt", "ớt đỏ", "lá chanh", "lá xương xông",
+              "ngải cứu", "thì là", "rau thìa là", "rau răm", "rau húng", "rau giền", "rau diếp cá", "cần tây",
+              "nấm", "mộc nhĩ", "dọc mùng", "cùi dừa", "cùi dừa già", "chuối xanh", "chuối tiêu xanh", "khế xanh",
+              "hạt sen", "hạt tiêu", "chanh", "đường", "đường kính", "muối", "nước", "nước đá",
+              "bưởi", "cam", "quýt", "lê", "táo", "táo tây", "táo ta", "táo mèo", "nho ngọt", "dứa", "dứa ta",
+              "ổi", "chuối", "chuối tây", "chuối tiêu", "đu đủ", "đu đủ xanh", "xoài", "xoài chín", "xoài xanh",
+              "dưa hấu", "dưa hấu (phần ruột đỏ để ép)", "dưa lê", "mận cơm", "chôm chôm", "nhãn", "na", "mít dai", "vải thiều", "thanh long", "kiwi",
+              "đào", "hồng xiêm", "măng cụt", "bơ vỏ xanh", "sầu riêng",
+              "sắn", "sắn luộc", "củ sắn luộc (3 miếng)", "củ sắn luộc (củ nguyên)", "củ từ", "củ từ luộc",
+              "khoai tây", "khoai lang nướng", "khoai lang luộc (củ nguyên)", "khoai lang luộc (củ thái lát)",
+              "sữa chua", "sữa chua không đường th true yogurt"}
     original = [ingredient_name(i["nameSourceText"]).strip().lower() for i in items]
     seafood_pattern = re.compile(
         r"(?<!diếp )\b(cá|tôm|cua|ghẹ|mực|bạch tuộc|ngao|nghêu|sò|hàu|ốc|hến|trai|tép|lươn|trạch|bào ngư|mắm|fish|shellfish)\b"
@@ -248,8 +275,9 @@ def allergen_evidence(items, complete, code, image_hash):
     # These names do not enumerate their own ingredients. No negative allergen
     # claim can be made from a dish/condiment label alone.
     compounds = ("sot", "nuoc cham", "nuoc dung", "nuoc tron", "nuoc thit", "nuoc canh", "canh ", "nuoc mam pha", "hat nem", "bot nem", "bot canh", "gia vi", "huong lieu", "mayonnaise", "pate", "xuc xich", "lap xuong", "gio lua", "cha ", "nem ", "banh mi", "banh my", "caramen", "kem ", "mien tron", "com rang", "bot chien", "chao ", "xoi khuc", "banh bao", "ruoc ")
+    simple_folded = {normalize(x) for x in simple}
     ambiguous = [items[index]["nameSourceText"] for index, n in enumerate(names) if any(x in n for x in compounds)
-        or (ingredient_group(n) == "MIXED") or n in {"bot", "dau", "bo thuc vat", "sua bot"} or any(x in n for x in ("thap cam", "tam bot", "nuoc uop"))
+        or (ingredient_group(n) == "MIXED" and n not in simple_folded) or n in {"bot", "dau", "bo thuc vat", "sua bot"} or any(x in n for x in ("thap cam", "tam bot", "nuoc uop"))
         or re.search(r"\b(xào|kho|hầm|chiên|rán|rang|phi)\b", ingredient_name(items[index]["nameSourceText"]).lower())]
     result = {}
     for tag in ALLERGENS:
@@ -279,6 +307,116 @@ def allergen_evidence(items, complete, code, image_hash):
     return result
 
 
+FCT2007_JSON = ROOT.parent / "ai-service/data/structured/fct2007/foods.json"
+FOODS_FULL_JSON = ROOT.parent / "ai-service/data/structured/nin_foods_2026-10-06/foods_full.json"
+
+SINGLE_FCT2007_MAP = {normalize(k): v for k, v in {
+    "bưởi": ("5001", {"fatG": "Lipid (Fat)", "cholesterolMg": "Cholesterol"}),
+    "quýt": ("5047", {"fatG": "Lipid (Fat)", "cholesterolMg": "Cholesterol"}),
+    "nho ngọt": ("5037", {"fatG": "Lipid (Fat)", "cholesterolMg": "Cholesterol"}),
+    "chôm chôm": ("5004", {"fatG": "Lipid (Fat)", "cholesterolMg": "Cholesterol"}),
+    "đu đủ": ("5017", {"fatG": "Lipid (Fat)", "cholesterolMg": "Cholesterol"}),
+    "na": ("5034", {"fatG": "Lipid (Fat)", "cholesterolMg": "Cholesterol"}),
+    "ổi": ("5040", {"fatG": "Lipid (Fat)", "cholesterolMg": "Cholesterol"}),
+}.items()}
+
+SINGLE_FOODS_FULL_MAP = {(normalize(dk), normalize(ik)): v for (dk, ik), v in {
+    ("ngọn su su luộc", "ngọn su su"): ("4110002", {"fatG": "total-lipid-fat"}, "PER_100G_BOILED_EDIBLE"),
+    ("sắn luộc", "sắn luộc"): ("2004", {"fiberG": "fibre-total-dietary"}, "PER_100G_RAW_EDIBLE_RETENTION_1"),
+}.items()}
+
+PURE_PLANT_OR_MINERAL_INGREDIENTS = {normalize(x) for x in {
+    "bơ vỏ xanh", "bưởi", "cam", "quýt", "lê", "táo", "táo tây", "táo ta", "nho ngọt",
+    "dứa", "dứa ta", "ổi", "chuối", "chuối tây", "chuối tiêu", "đu đủ", "đu đủ xanh",
+    "xoài", "xoài chín", "xoài xanh", "dưa hấu", "dưa lê", "mận cơm", "chôm chôm", "nhãn", "na",
+    "mít dai", "vải thiều", "thanh long", "kiwi", "đào", "hồng xiêm", "măng cụt", "sầu riêng",
+    "sắn", "sắn luộc", "củ sắn luộc (3 miếng)", "củ sắn luộc (củ nguyên)", "củ từ", "củ từ luộc",
+    "khoai lang", "khoai lang luộc", "khoai lang nướng", "khoai tây",
+    "bí đỏ", "bí xanh", "bí đao", "ngọn su su", "rau ngót", "rau mùng tơi", "rau mồng tơi",
+    "rau muống", "rau giền", "đậu phụ", "đậu đũa", "đậu cove", "đậu cô ve", "đỗ xanh", "giá đỗ",
+    "bắp cải", "rau bắp cải", "su hào", "cà rốt", "củ cải", "củ cải trắng", "cải xanh", "cải ngọt",
+    "rau cải ngọt", "cải xoong", "cải chíp", "rau bí", "rau khoai lang", "mướp", "lạc hạt",
+    "hành lá", "hành khô", "hành củ", "tỏi", "tỏi khô", "tỏi ta", "hạt sen tươi", "hạt sen",
+    "dầu tv", "dầu thực vật", "nước", "nước đá", "muối", "đường", "đường kính", "mì chính",
+}}
+
+PURE_ZERO_FIBER_ANIMAL_DAIRY = {normalize(x) for x in {
+    "thịt lợn ba chỉ", "thịt lợn ba chỉ xiên nướng", "thịt lợn nạc vai", "thịt lợn nạc", "thịt lợn thăn",
+    "thịt lợn mông", "thịt ba chỉ", "sườn lợn bỏ xương", "thịt bò bắp", "thịt bò thăn", "thịt bò",
+    "thịt gà", "thịt gà (cả xương)", "thịt đùi gà", "thịt vịt", "thịt vịt (cả xương)", "tai lợn",
+    "trứng gà", "trứng gà công nghiệp", "trứng gà ta", "trứng gà ta 1 quả", "trứng vịt", "trứng vịt (2 quả)",
+    "cá thu", "cá trắm cỏ", "tôm biển (phần ăn được)", "tôm biển (đã bỏ vỏ)",
+    "sữa chua", "sữa chua không đường th true yogurt", "sữa chua có đường ba vì", "sữa đặc",
+    "sữa bột", "sữa bột nguyên kem ducth lady", "dầu tv", "dầu ăn", "nước", "nước mắm", "mắm", "muối", "đường", "đường kính",
+}}
+
+LOW_CARB_EXCLUDED_GI_CODES = {"VPF-000063", "VPF-000402"}
+
+
+def load_fct_lookups():
+    fct2007 = {row["code"]: row for row in load(FCT2007_JSON)}
+    foods_full = {row["code"]: row for row in load(FOODS_FULL_JSON)}
+    return fct2007, foods_full
+
+
+def apply_fct_and_biological_fills(dish_name, items, recipe_complete, nutrition, field_evidence, fct2007, foods_full):
+    if not recipe_complete or not items:
+        return
+    dish_norm = normalize(dish_name)
+    raw_names = [normalize(ingredient_name(i["nameSourceText"])) for i in items]
+
+    if len(items) == 1 and all(i.get("unitSourceText") == "g" and i.get("numericQuantity") is not None for i in items):
+        ing_norm = raw_names[0]
+        grams = Decimal(str(items[0]["numericQuantity"]))
+        if ing_norm in SINGLE_FCT2007_MAP:
+            fct_code, mapping = SINGLE_FCT2007_MAP[ing_norm]
+            fct_row = fct2007.get(fct_code)
+            if fct_row:
+                by_name = {n["name"]: n["value"] for n in fct_row["nutrients"] if n.get("value") is not None}
+                for field, nutrient_key in mapping.items():
+                    if nutrition.get(field) is None and nutrient_key in by_name:
+                        per100 = Decimal(str(by_name[nutrient_key]))
+                        nutrition[field] = float((per100 * grams / 100).quantize(Decimal(".01"), rounding=ROUND_HALF_UP))
+                        field_evidence[field] = {
+                            "method": "EXACT_SINGLE_FOOD_FCT2007_COMPOSITION",
+                            "sourceCode": fct_code,
+                            "sourceName": fct_row["name"],
+                            "page": fct_row["page"],
+                            "referenceUrl": "https://www.fao.org/fileadmin/templates/food_composition/documents/pdf/VTN_FCT_2007.pdf",
+                            "basis": "PER_100G_EDIBLE_VTN_FCT_2007",
+                        }
+        if (dish_norm, ing_norm) in SINGLE_FOODS_FULL_MAP:
+            ff_code, mapping, basis = SINGLE_FOODS_FULL_MAP[(dish_norm, ing_norm)]
+            ff_row = foods_full.get(ff_code)
+            if ff_row:
+                by_key = {n["key"]: n["value"] for n in ff_row.get("nutrition", []) if n.get("value") is not None}
+                for field, nutrient_key in mapping.items():
+                    if nutrition.get(field) is None and nutrient_key in by_key:
+                        per100 = Decimal(str(by_key[nutrient_key]))
+                        nutrition[field] = float((per100 * grams / 100).quantize(Decimal(".01"), rounding=ROUND_HALF_UP))
+                        field_evidence[field] = {
+                            "method": "EXACT_SINGLE_FOOD_NIN_FCT_COMPOSITION",
+                            "sourceCode": ff_code,
+                            "sourceName": ff_row["name_vi"],
+                            "referenceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+                            "basis": basis,
+                        }
+
+    if nutrition.get("cholesterolMg") is None and all(n in PURE_PLANT_OR_MINERAL_INGREDIENTS for n in raw_names):
+        nutrition["cholesterolMg"] = 0.0
+        field_evidence["cholesterolMg"] = {
+            "method": "BIOLOGICAL_PLANT_ONLY_ZERO_CHOLESTEROL",
+            "rationale": "Công thức chỉ gồm nguyên liệu thực vật, nước/muối/đường hoặc dầu thực vật thuần; thực vật không tổng hợp cholesterol.",
+        }
+
+    if nutrition.get("fiberG") is None and all(n in PURE_ZERO_FIBER_ANIMAL_DAIRY for n in raw_names):
+        nutrition["fiberG"] = 0.0
+        field_evidence["fiberG"] = {
+            "method": "BIOLOGICAL_ANIMAL_OR_PLAIN_DAIRY_ZERO_FIBER",
+            "rationale": "Công thức chỉ gồm thịt, cá, hải sản, trứng, sữa nguyên chất và muối/nước/dầu/đường tinh luyện; không có nguyên liệu thực vật chứa chất xơ.",
+        }
+
+
 def build(staging=STAGING, output=OUTPUT, check=False):
     pointer = load(staging / "latest-complete-source.json")
     source_path, source_bytes = checked_file(staging, pointer["path"], pointer["sha256"])
@@ -288,6 +426,7 @@ def build(staging=STAGING, output=OUTPUT, check=False):
     old_recipes = {r["code"]: r for r in load(OLD / "extracted-recipes.json")["recipes"]}
     approved_old = {d["sourceRecordId"]: d for d in load(OLD / "nin-source-import.json")["dishes"]}
     glycemic_review = load(GLYCEMIC_REVIEW)
+    fct2007, foods_full = load_fct_lookups()
     source_ids = {row["code"]: row["_id"] for row in sources}
     for code, review in glycemic_review.items():
         if source_ids.get(code) != review["sourceRecordId"]:
@@ -295,7 +434,8 @@ def build(staging=STAGING, output=OUTPUT, check=False):
     ingredient_refs = {normalize(r["sourceName"]): r for r in load(OLD / "ingredient-model-links.json")["ingredients"]}
     identities, dishes, audit_rows, input_files = {}, [], [], [source_path, staging / "latest-complete-source.json",
         staging / "image-collection.json", staging / "dish-photos/manifest.json",
-        OLD / "extracted-recipes.json", OLD / "nin-source-import.json", OLD / "ingredient-model-links.json", GLYCEMIC_REVIEW]
+        OLD / "extracted-recipes.json", OLD / "nin-source-import.json", OLD / "ingredient-model-links.json",
+        GLYCEMIC_REVIEW, FCT2007_JSON, FOODS_FULL_JSON]
     for source in sorted(sources, key=lambda s: s["code"]):
         code, identity = source["code"], source["_id"]
         record = images[code]; official_url = source_url(source["image"])
@@ -393,10 +533,14 @@ def build(staging=STAGING, output=OUTPUT, check=False):
                 if complete and components:
                     nutrition[field] = float(total.quantize(Decimal(".01"), rounding=ROUND_HALF_UP))
                     field_evidence[field] = {"method": "EXACT_INGREDIENT_IDENTITY_RECIPE_ESTIMATE", "reference": "nin-real-20261123/ingredient-model-links.json", "retention": "assumed1_not_measured", "components": components}
+            apply_fct_and_biological_fills(source["name_vi"], items, recipe_complete, nutrition, field_evidence, fct2007, foods_full)
+            blockers = [b for b in blockers if not (b.startswith("MISSING_SOURCE_") and nutrition.get(b[len("MISSING_SOURCE_"):]) is not None)]
             nutrition["netCarbG"] = nutrition["totalCarbG"]
             if nutrition["netCarbG"] is not None and "netCarbG" not in field_evidence:
                 field_evidence["netCarbG"] = {"method": "FULL_ESTIMATED_CARBOHYDRATE_NO_FIBRE_SUBTRACTION", "carbohydrateEvidenceField": "totalCarbG"}
         gi_reference = glycemic_review.get(code)
+        screening = None
+        zero_carb_review = gi_reference.get("verifiedZeroCarb") if gi_reference else None
         gi_status = "SOURCE_GI_REQUIRES_PORTION_CARB_REVIEW" if nutrition["estimatedGi"] is not None else "MISSING"
         if gi_reference and gi_reference.get("verifiedDish") is not None:
             apply_measured_glycemic_data(code, nutrition, field_evidence, gi_reference, record["sha256"])
@@ -427,19 +571,60 @@ def build(staging=STAGING, output=OUTPUT, check=False):
                     "referenceGi": previous["nutrition"]["estimatedGi"],
                     "sourceUrl": old_gi["ingredientGiReference"],
                     "limitation": "Ước tính nguyên liệu của bộ NIN cũ; cần rà lại đối chiếu công thức và carbohydrate theo suất."}
+        if zero_carb_review:
+            expected_ingredients = zero_carb_review.get("ingredients") or [zero_carb_review["ingredient"]]
+            expected_methods = set(zero_carb_review.get("allowedMethods", ["BOILED"]))
+            dish_method = cooking(source["name_vi"], role)
+            if (zero_carb_review["sourceImageSha256"] != record["sha256"]
+                    or zero_carb_review.get("sourceRecordId", identity) != identity
+                    or [item["nameSourceText"] for item in items] != expected_ingredients
+                    or not portion_complete or role != "PROTEIN_DISH"
+                    or dish_method not in expected_methods
+                    or not zero_carb_review["sourceUrl"].startswith("https://")
+                    or nutrition["estimatedGi"] is not None
+                    or any(nutrition[field] not in (0, None) for field in ("totalCarbG", "netCarbG", "fiberG"))):
+                raise ValueError(f"Zero-carbohydrate review conflicts with the current recipe: {code}")
+            gi_status = "NOT_APPLICABLE_ZERO_CARBOHYDRATE"
+            for field in ("totalCarbG", "netCarbG", "fiberG", "glycemicLoad"):
+                nutrition[field] = 0
+                field_evidence[field] = {"method": gi_status, "sourceUrl": zero_carb_review["sourceUrl"],
+                                         "sourceLocator": zero_carb_review["sourceLocator"]}
+            blockers = [blocker for blocker in blockers if blocker != "MISSING_SOURCE_totalCarbG"]
         if gi_reference is not None and gi_status == "MISSING":
             gi_status = "REFERENCE_PENDING_MATCH"
+        if (gi_status in {"MISSING", "REFERENCE_PENDING_MATCH"}
+                and code not in glycemic_review
+                and not blockers
+                and all(nutrition[field] is not None for field in MEDICAL_FIELDS if field != "glycemicLoad")
+                and nutrition["netCarbG"] is not None and 0 < nutrition["netCarbG"] <= 5.0
+                and code not in LOW_CARB_EXCLUDED_GI_CODES
+                and not normalize(source["name_vi"]).startswith("sushi")):
+            gi_status = "LOW_CARB_GL_SCREENING"
+            nutrition["estimatedGi"] = None
+            screening = {
+                "assumedGi": 100,
+                "sourceGlucidG": nutrition["netCarbG"],
+                "screeningGl": float(Decimal(str(nutrition["netCarbG"])).quantize(Decimal(".01"), rounding=ROUND_HALF_UP)),
+                "carbohydrateBasis": "SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE",
+            }
         general_eligible = not blockers
         medical_blockers = blockers + ["MISSING_" + field for field in MEDICAL_FIELDS if nutrition[field] is None]
         if gi_status not in {"NOT_APPLICABLE_ZERO_CARBOHYDRATE", "MATCHED_MEASURED_GI"}:
             # The original NIN cells remain in sourceNutritionUnmodified for review.
             nutrition["estimatedGi"] = None
+            nutrition["glycemicLoad"] = None
             field_evidence.pop("estimatedGi", None)
+            field_evidence.pop("glycemicLoad", None)
             medical_blockers.append("GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING")
         elif nutrition["estimatedGi"] is not None and nutrition["estimatedGi"] > 50:
             medical_blockers.append("GI_ABOVE_POLICY_THRESHOLD")
         medical_eligible = not medical_blockers
         allergens = allergen_evidence(items, recipe_complete, identity, record["sha256"])
+        if zero_carb_review and len(items) == 1 and "ingredient" in zero_carb_review:
+            allergens = {tag: {"status": "ABSENT_CONFIRMED", "sourceUrl": official_url,
+                               "sourceRecordId": identity, "sourceImageSha256": record["sha256"],
+                               "basis": "Thành phần theo ảnh NIN: thịt lợn tươi, luộc với nước."}
+                         for tag in ALLERGENS}
         unit_status = "SOURCE_IMAGE_GRAMS_RAW_OR_COOKED_AS_NAMED_NOT_UNIFORMLY_RAW"
         quality = {"datasetId": "nin-bulk-20261126", "sourceCode": code, "generalEligible": general_eligible,
             "clinicalCompletenessClaimed": False, "medicalEligible": medical_eligible,
@@ -468,6 +653,13 @@ def build(staging=STAGING, output=OUTPUT, check=False):
             quality["glycemicEvidence"] = {"status": gi_status}
             if gi_reference is not None:
                 quality["glycemicEvidence"]["reference"] = gi_reference
+            if screening is not None:
+                quality["glycemicEvidence"]["screening"] = screening
+        if ingredient_review := INGREDIENT_LIST_REVIEWS.get(code):
+            if (ingredient_review["imageSha256"] != record["sha256"] or unresolved_items
+                    or [item["nameSourceText"] for item in items] != ingredient_review["ingredientNames"]):
+                raise ValueError(f"Ingredient list review conflicts with the current source: {code}")
+            quality["ingredientListReview"] = {**ingredient_review, "sourceUrl": official_url}
         sushi = normalize(source["name_vi"]).startswith("sushi")
         slots = ["MORNING_SNACK", "AFTERNOON_SNACK"] if role == "SNACK" else ["BREAKFAST", "LUNCH", "DINNER"]
         row = {"code": "NIN_BULK_" + code.replace("-", "_"), "nameVi": source["name_vi"], "imageUrl": official_url,
@@ -518,6 +710,8 @@ def build(staging=STAGING, output=OUTPUT, check=False):
 
 def apply_measured_glycemic_data(code, nutrition, evidence, reference, image_hash):
     verified = reference["verifiedDish"]
+    if verified.get("availableCarbBasis") != "VERIFIED_AVAILABLE_CARBOHYDRATE":
+        raise ValueError(f"Measured GI admission requires a verified available carbohydrate basis: {code}")
     if (verified["sourceImageSha256"] != image_hash
             or not all(isinstance(value, str) and value.startswith("https://")
                        for value in (reference["sourceUrl"], verified["availableCarbSourceUrl"]))

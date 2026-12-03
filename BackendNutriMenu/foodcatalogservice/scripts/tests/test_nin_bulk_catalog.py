@@ -46,7 +46,7 @@ class NinBulkCatalogTest(unittest.TestCase):
     def test_glycemic_values_require_dish_specific_evidence(self):
         counts = self.report["glycemicStatusCounts"]
         self.assertEqual(1023, sum(counts.values()))
-        self.assertEqual(2, counts["NOT_APPLICABLE_ZERO_CARBOHYDRATE"])
+        self.assertEqual(8, counts["NOT_APPLICABLE_ZERO_CARBOHYDRATE"])
         for row in self.fixture["dishes"]:
             quality = json.loads(row["qualityJson"])
             self.assertNotIn("glycemicReference", quality, row["code"])
@@ -55,9 +55,20 @@ class NinBulkCatalogTest(unittest.TestCase):
                 self.assertIsNone(row["nutrition"]["estimatedGi"], row["code"])
             if status == "NOT_APPLICABLE_ZERO_CARBOHYDRATE":
                 self.assertEqual(0, row["nutrition"]["glycemicLoad"], row["code"])
+            elif status == "LOW_CARB_GL_SCREENING":
+                self.assertGreater(row["nutrition"]["netCarbG"], 0, row["code"])
+                self.assertLessEqual(row["nutrition"]["netCarbG"], 5.0, row["code"])
+                screening = quality["glycemicEvidence"]["screening"]
+                self.assertEqual(100, screening["assumedGi"])
+                self.assertEqual(row["nutrition"]["netCarbG"], screening["sourceGlucidG"])
+                self.assertEqual(round(row["nutrition"]["netCarbG"], 2), screening["screeningGl"])
+                self.assertEqual("SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE", screening["carbohydrateBasis"])
+                self.assertIsNone(row["nutrition"]["glycemicLoad"], row["code"])
+                self.assertFalse(quality["medicalEligible"], row["code"])
             elif status != "MATCHED_MEASURED_GI":
                 self.assertIsNone(row["nutrition"]["glycemicLoad"], row["code"])
                 self.assertFalse(quality["medicalEligible"], row["code"])
+        self.assertEqual(53, counts["LOW_CARB_GL_SCREENING"])
 
     @classmethod
     def setUpClass(cls):
@@ -102,19 +113,27 @@ class NinBulkCatalogTest(unittest.TestCase):
             self.assertTrue(all(i["rawWeightG"] > 0 for i in row["recipeItems"]))
         self.assertTrue(any(r["nutrition"]["fiberG"] is None for r in ready))
         self.assertTrue(any(r["nutrition"]["cholesterolMg"] is None for r in ready))
-        self.assertTrue(all(r["nutrition"]["estimatedGi"] is None for r in self.fixture["dishes"]))
+        for row in self.fixture["dishes"]:
+            quality = json.loads(row["qualityJson"])
+            status = quality.get("glycemicEvidence", {}).get("status")
+            if status == "MATCHED_MEASURED_GI":
+                self.assertIsNotNone(row["nutrition"]["estimatedGi"], row["code"])
+            else:
+                self.assertIsNone(row["nutrition"]["estimatedGi"], row["code"])
 
-    def test_glycemic_review_covers_all_rows_and_only_uses_confirmed_no_carb(self):
+    def test_glycemic_review_covers_all_rows_and_keeps_unverified_matches_for_reference(self):
         reports = {r["code"]: r for r in self.report["dishes"]}
         self.assertEqual({r["code"] for r in self.fixture["dishes"]}, reports.keys())
-        approved = set()
+        approved, zero_carb, pending_matches = set(), set(), set()
         for row in self.fixture["dishes"]:
             report = reports[row["code"]]
             quality = json.loads(row["qualityJson"])
             self.assertEqual(quality["medicalEligible"], report["medicalEligible"])
+            status = quality.get("glycemicEvidence", {}).get("status")
             if report["medicalEligible"]:
                 approved.add(row["code"])
-                self.assertEqual("NOT_APPLICABLE_ZERO_CARBOHYDRATE", quality["glycemicEvidence"]["status"])
+                self.assertEqual("NOT_APPLICABLE_ZERO_CARBOHYDRATE", status)
+                zero_carb.add(row["code"])
                 self.assertIsNone(row["nutrition"]["estimatedGi"])
                 self.assertEqual(0, row["nutrition"]["netCarbG"])
                 self.assertEqual(0, row["nutrition"]["glycemicLoad"])
@@ -125,13 +144,23 @@ class NinBulkCatalogTest(unittest.TestCase):
                 reference = quality["glycemicEvidence"]["reference"]
                 self.assertEqual(row["sourceRecordId"], reference["sourceRecordId"])
                 self.assertTrue(reference["sourceUrl"].startswith("https://"))
-        self.assertEqual({"NIN_BULK_VPF_000092", "NIN_BULK_VPF_000094"}, approved)
+                if match := reference.get("referenceMatch"):
+                    self.assertEqual("SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE", match["carbohydrateBasis"])
+                    self.assertNotIn("verifiedDish", reference)
+                    pending_matches.add(row["code"])
+        self.assertEqual({"NIN_BULK_VPF_000092", "NIN_BULK_VPF_000094",
+                          "NIN_BULK_VPF_000095", "NIN_BULK_VPF_000096", "NIN_BULK_VPF_000097",
+                          "NIN_BULK_VPF_000116", "NIN_BULK_VPF_000138", "NIN_BULK_VPF_000140"}, zero_carb)
+        self.assertEqual({"NIN_BULK_HAN_121026", "NIN_BULK_VPF_000397", "NIN_BULK_VPF_000398",
+                          "NIN_BULK_VPF_000410", "NIN_BULK_VPF_000416", "NIN_BULK_VPF_000420",
+                          "NIN_BULK_VPF_000421", "NIN_BULK_VPF_000423"}, pending_matches)
         self.assertEqual(len(approved), self.report["medicalEligibleCount"])
 
     def test_measured_review_requires_matching_recipe_and_available_carbs(self):
         reference = {"referenceGi": 40, "sourceUrl": "https://example.org/gi-study",
             "referenceFood": "Trial recipe",
             "verifiedDish": {"sourceImageSha256": "identity-image-hash", "availableCarbPerServingG": 30,
+                "availableCarbBasis": "VERIFIED_AVAILABLE_CARBOHYDRATE",
                 "availableCarbSourceUrl": "https://example.org/assay", "matchRationale": "Exact recipe and serving"}}
         nutrition = {"netCarbG": 30, "estimatedGi": None, "glycemicLoad": None}
         evidence = {}
@@ -139,6 +168,10 @@ class NinBulkCatalogTest(unittest.TestCase):
             builder.apply_measured_glycemic_data("test", nutrition, evidence, reference, "different-hash")
         with self.assertRaisesRegex(ValueError, "differs from the NIN serving"):
             builder.apply_measured_glycemic_data("test", {**nutrition, "netCarbG": 20}, evidence, reference, "identity-image-hash")
+        unverified = {**reference, "verifiedDish": {**reference["verifiedDish"],
+            "availableCarbBasis": "SOURCE_GLUCID_UNVERIFIED_AS_AVAILABLE"}}
+        with self.assertRaisesRegex(ValueError, "verified available carbohydrate basis"):
+            builder.apply_measured_glycemic_data("test", nutrition, evidence, unverified, "identity-image-hash")
         builder.apply_measured_glycemic_data("test", nutrition, evidence, reference, "identity-image-hash")
         self.assertEqual(40, nutrition["estimatedGi"])
         self.assertEqual(12, nutrition["glycemicLoad"])

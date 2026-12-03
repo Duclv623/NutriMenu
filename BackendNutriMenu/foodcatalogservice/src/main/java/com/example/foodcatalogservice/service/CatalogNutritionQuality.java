@@ -23,8 +23,13 @@ public final class CatalogNutritionQuality {
             if (source == null || !source.isObject()) return json;
             var compact = MAPPER.createObjectNode();
             for (String field : new String[]{"generalEligible", "medicalEligible", "carbohydrateDefinition",
-                    "blockingOcrUncertainties", "nonQuantifiedSourceAnnotations", "perFieldEvidence", "glycemicEvidence"}) {
+                    "blockingOcrUncertainties", "nonQuantifiedSourceAnnotations", "perFieldEvidence", "glycemicEvidence",
+                    "browseStudyReference"}) {
                 if (source.has(field)) compact.set(field, source.get(field));
+            }
+            if (source.path("ingredientListReview").isObject()) {
+                compact.set("ingredientListReview", source.get("ingredientListReview"));
+                if (source.has("imageSha256")) compact.set("imageSha256", source.get("imageSha256"));
             }
             var allergens = compact.putObject("perAllergenEvidence");
             for (var entry : source.path("perAllergenEvidence").properties()) {
@@ -39,15 +44,28 @@ public final class CatalogNutritionQuality {
     public static boolean ingredientEvidenceComplete(String json) {
         try {
             var source = MAPPER.readTree(json);
-            return source != null && source.isObject() && source.path("nonQuantifiedSourceAnnotations").isEmpty()
-                    && source.path("blockingOcrUncertainties").isEmpty();
+            if (source == null || !source.isObject() || !source.path("nonQuantifiedSourceAnnotations").isEmpty())
+                return false;
+            String imageHash = source.path("imageSha256").asString("");
+            return source.path("blockingOcrUncertainties").isEmpty() || (!imageHash.isBlank()
+                    && imageHash.equals(source.path("ingredientListReview").path("imageSha256").asString("")));
         } catch (RuntimeException invalidQuality) {
             return false;
         }
     }
 
     public static boolean baseEligible(Dish d) {
-        return !Boolean.FALSE.equals(d.getSolverEligible()) && completeNutrition(d);
+        if (Boolean.FALSE.equals(d.getSolverEligible()) || !completeNutrition(d)) return false;
+        if (d.getCode() == null || !d.getCode().startsWith("NIN_BULK_")) return true;
+        try {
+            var quality = MAPPER.readTree(d.getNutritionQualityJson());
+            if (!quality.path("medicalEligible").asBoolean(false)) return false;
+            return d.getEstimatedGi() == null ||
+                    "VERIFIED_AVAILABLE_CARBOHYDRATE".equals(quality.path("glycemicEvidence")
+                            .path("reference").path("verifiedDish").path("availableCarbBasis").asString(""));
+        } catch (RuntimeException invalidQuality) {
+            return false;
+        }
     }
 
     /** Historical reads still require numeric evidence but do not reactivate a retired row. */

@@ -27,6 +27,7 @@ CDC_REFERENCES = {
         "Ví dụ một đĩa có rau luộc, cá hấp và cơm theo ba phần đó. [C1]",
     ),
 }
+FIBER_SECTION = ("byt5481-nutrition", "5.2.3. Nguồn cung cấp năng lượng: / g) Chất xơ :")
 RICE_RECORDS = ("usda:168877", "usda:168878")
 SUGAR_LABEL_SECTION = ("nin-labels", "Đọc nhãn: 100 g, 100 ml, khẩu phần và lượng thực tế")
 PORTION_RECORDS = {"banana": "usda:173944", "sweetcorn": "usda:169999"}
@@ -192,6 +193,12 @@ def nutrition_reference_topic(message):
         food = "banana" if "chuoi" in portion["food"] else "sweetcorn"
         return (food, portion["size"])
     if re.fullmatch(
+        r"(?:giai thich )?(?:chat xo|fiber) (?:la gi|co vai tro gi|co tac dung gi)"
+        r"(?: va (?:co )?(?:vai tro|tac dung|loi ich) gi)?(?: (?:vay|nhe))?",
+        text,
+    ):
+        return "fiber"
+    if re.fullmatch(
         r"(?:giai thich )?(?:carbohydrates?|carbs?|chat bot duong|glucid) "
         r"(?:la gi|nghia la gi)(?: (?:vay|nhe|ban giai thich de hieu duoc khong|giai thich de hieu))?",
         text,
@@ -200,7 +207,7 @@ def nutrition_reference_topic(message):
     if re.fullmatch(
         r"(?:(?:cho (?:minh|em|toi) )?(?:(?:mot |1 )?nguyen tac(?: de nho)? khi chon bua an|"
         r"(?:huong dan )?cach chia dia(?: an)?) cho nguoi (?:tieu duong|dai thao duong)(?: type 2)?|"
-        r"phuong phap chia dia(?: an)? la gi)(?: (?:nhe|vay))?",
+        r"phuong phap (?:chia )?dia(?: an)? (?:la gi|nghia la gi))(?: (?:nhe|vay))?",
         text,
     ):
         return "plate"
@@ -215,6 +222,16 @@ def nutrition_reference_topic(message):
 
 
 def nutrition_reference_reply(topic, source_manifest, store, foods):
+    if topic == "fiber":
+        hits = nutrition_reference_hits(*FIBER_SECTION, source_manifest, store)
+        if not hits:
+            return "Mình chưa có đoạn tài liệu đã duyệt về vai trò của chất xơ để đối chiếu.", []
+        return (
+            "Chất xơ là thành phần có trong thực phẩm thực vật như rau, trái cây và các loại hạt. "
+            "Chất xơ giúp tiêu hóa thức ăn chậm hơn, nhờ đó glucose vào máu từ từ. "
+            "Nó cũng giúp điều hòa hoạt động của ruột và giảm táo bón. [C1]",
+            hits,
+        )
     if topic == "less_salty_stew":
         hits = nutrition_reference_hits(*SEASONING_SECTION, source_manifest, store)
         if not hits:
@@ -306,7 +323,7 @@ def nutrition_reference_hits(source_id, section, source_manifest, store):
     if approved:
         chunks, _, _ = store.load_index(include_vectors=False)
         chunk = next((chunk for chunk in chunks if chunk.source_id == source_id and chunk.section == section
-                      and chunk.sha256 == approved["sha256"] and chunk.document_format == approved["format"]), None)
+                      and chunk.sha256 == approved["sha256"] and chunk.document_format == approved.get("format", "pdf")), None)
         if chunk:
             return [Hit(chunk=chunk, score=1)]
     return []

@@ -18,8 +18,9 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@Builder(toBuilder = true)
 public class MealSlotTemplate {
+    public static final String MEDICAL_OPTIONAL_SOUP = "MEDICAL_4_MEALS_OPTIONAL_SOUP";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -67,4 +68,22 @@ public class MealSlotTemplate {
     @Builder.Default
     @Column(name = "req_snack", nullable = false)
     private Integer reqSnack = 0;
+
+    public int medicalRequiredCount(DishRole role) {
+        if (Boolean.TRUE.equals(allowCompositeDish)) return role == DishRole.COMPOSITE_DISH ? 1 : 0;
+        return switch (role) {
+            case MAIN_STARCH -> reqMainStarch;
+            case PROTEIN_DISH -> reqProteinDish;
+            case VEGGIE_DISH -> reqVeggieDish;
+            case SOUP -> medicalSoupOptional() ? 0 : reqSoup;
+            case SNACK -> reqSnack;
+            case COMPOSITE_DISH -> 0;
+        };
+    }
+
+    public boolean medicalSoupOptional() {
+        return MEDICAL_OPTIONAL_SOUP.equals(templateCode)
+                && !Boolean.TRUE.equals(allowCompositeDish)
+                && (mealSlot == MealSlot.LUNCH || mealSlot == MealSlot.DINNER);
+    }
 }

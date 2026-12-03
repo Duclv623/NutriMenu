@@ -133,8 +133,8 @@ public class MealPlan {
     @Column(name = "max_daily_gl", columnDefinition = "numeric default 80")
     private BigDecimal maxDailyGl = new BigDecimal("80");
     @Builder.Default
-    @Column(name = "max_daily_sodium_mg", columnDefinition = "numeric default 2400")
-    private BigDecimal maxDailySodiumMg = new BigDecimal("2400");
+    @Column(name = "max_daily_sodium_mg", columnDefinition = "numeric default 2000")
+    private BigDecimal maxDailySodiumMg = new BigDecimal("2000");
     @Builder.Default
     @Column(name = "max_daily_cholesterol_mg", columnDefinition = "numeric default 300")
     private BigDecimal maxDailyCholesterolMg = new BigDecimal("300");

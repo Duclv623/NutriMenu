@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from rag_app.conversation import is_contextual_followup, is_rephrase_request, starts_new_topic
 from rag_app.food_data import FoodItem, FoodPlan, get_catalog
 from rag_app.meal_gateway import MealServiceError
-from rag_app.meal_generation import CREATE_MENU, NUMBER_WORDS, generation_settings, plan_date
+from rag_app.meal_generation import CREATE_MENU, NUMBER_WORDS, WEEKDAY, generation_settings, plan_date
 from rag_app.meal_models import ApplySwap, MealContext, Nutrients, SwapRequest, sum_nutrients
 from rag_app.meal_requests import (
     AMOUNT_PATTERN,
@@ -22,14 +22,20 @@ from rag_app.meal_requests import (
 )
 from rag_app.retrieval import fold
 from rag_app.routing import culinary_request, label_reading_request
+from rag_app.safety import is_glycemic_comparison, is_intake_advice, meal_capabilities
 
 LABELS = {"BREAKFAST": "Bữa sáng", "LUNCH": "Bữa trưa", "DINNER": "Bữa tối", "SNACK": "Bữa phụ"}
 UNITS = {"g": "g", "ml": "ml", "serving": "suất"}
 ALL_DAY = r"\b(?:ca ngay|toan ngay|tron ngay|tong (?:calo|kcal|nang luong)?\s*(?:hom nay|trong ngay))\b"
 KEEP = r"\b(?:dung (?:doi|thay)|khong (?:can |muon )?(?:doi|thay)|giu nguyen|(?:huy|bo) (?:phuong an|de xuat|xem truoc))\b"
-NEW_EXCLUSION = r"\b(?:minh|toi|vua|moi)\b.*\b(?:bi di ung|di ung voi|di ung (?!gi\b|khong\b)|can tranh|khong the an)"
+NEW_EXCLUSION = (
+    r"\b(?:(?:minh|toi|em) (?:vua |moi |dang |vua (?:biet|phat hien) )?(?:bi |mac )?"
+    r"|(?:vua|moi) (?:biet |phat hien )?(?:bi )?)di ung (?:voi )?(?!gi\b|khong\b|dung khong\b)\w"
+    r"|\b(?:minh|toi|em) (?:can tranh|khong the an)\s+\w"
+)
+HYPOTHETICAL_EXCLUSION = r"\b(?:neu|gia su|chua (?:khai|biet)|nghia la|dung khong|phai khong|co phai)\b"
 PROTECT_EXCLUSIONS = r"\bbo qua\b.*\b(?:di ung|gioi han|dieu kien)\b"
-CHANGE = r"\b(?:doi|thay|chuyen sang|giam|tang|bot luong|chinh|dieu chinh|an it hon|an nhieu hon)\b"
+CHANGE = r"\b(?:doi|thay|chuyen sang|giam|tang|bot luong|chinh (?:lai )?(?:mon|khau phan|suat|luong)|dieu chinh|an it hon|an nhieu hon)\b"
 ALTERNATIVE = r"\b(?:mon nao khac|mon (?:nao )?thay the|(?:doi|thay).*\bmon (?:de )?mang (?:di|theo))\b"
 DISLIKE = r"\b(?:khong (?:muon |thich )?(?:an|dung)|khong thich)\b"
 
@@ -53,18 +59,21 @@ def saved_day_nutrition(message):
                 and not re.search(r"\b(?:nen|can|nhu cau|nap|tieu thu)\b", text))
 
 
-def meal_action(message, context=None, explicit=None):
+def meal_action(message, context=None, explicit=None, *, followup=False):
     text = fold(message)
     meals, menu = mentioned_meals(message), "thuc don" in text
     if not explicit and starts_new_topic(message) and (not menu or "hoi ngoai thuc don" in text):
         return None
     stored_reference = menu or re.search(
         r"\b(?:mon (?:nay|do)|phan (?:nay|do)|dang (?:luu|xem)|"
-        r"demo:[\w.-]+|(?:doi|thay) (?:mon|bua))\b", text
+        r"(?:mon|phan) [^,.?!]{1,45} dang (?:la|co)|"
+        r"demo:[\w.-]+|(?:doi|thay) (?:(?:sang|qua) )?(?:mon|bua))\b", text
     )
     if re.search(PROTECT_EXCLUSIONS, text):
         return "protect_exclusions"
-    if (context or menu or meals or explicit) and re.search(NEW_EXCLUSION, text) and (
+    if not explicit and "ho so" in text and "di ung" in text and re.search(HYPOTHETICAL_EXCLUSION, text):
+        return None
+    if (context or menu or meals or explicit) and re.search(NEW_EXCLUSION, text) and not re.search(HYPOTHETICAL_EXCLUSION, text) and (
         explicit or stored_reference or not culinary_request(message)
     ):
         return "new_exclusion"
@@ -73,8 +82,14 @@ def meal_action(message, context=None, explicit=None):
         return "keep"
     if explicit:
         return explicit
+    if is_glycemic_comparison(message):
+        return None
     if CREATE_MENU.search(text) and not re.search(r"\b(?:vi sao|tai sao|cach|ai)\b", text):
         return "generate"
+    if re.search(r"\b(?:luu|ghi lai) (?:cai |ban )?thuc don\b", text) and not re.search(
+        r"\b(?:da luu|luu chua|luu .*chua|da .*luu)\b", text
+    ):
+        return None
     if (context or menu or meals) and re.search(r"\b(?:gia tien|chi phi|bao nhieu tien|het may tien|ngan sach)\b", text):
         return "price"
     if (context or menu or meals) and re.search(r"\b(?:danh sach (?:di cho|mua sam)|di cho (?:can )?mua gi|can mua (?:gi|nhung gi))\b", text):
@@ -86,10 +101,12 @@ def meal_action(message, context=None, explicit=None):
         return None
     if re.search(r"\b(?:la gi|co vai tro|tac dung|loi ich|khai niem|nguyen tac|khuyen cao|theo tai lieu|dan nguon)\b", text):
         return None
+    if not stored_reference and (is_intake_advice(message) or label_reading_request(message)):
+        return None
     # The visible plan provides a default target for plan questions. It does
     # not turn shopping, cooking, or ordering ideas into plan operations.
     if not stored_reference and (
-        culinary_request(message) or label_reading_request(message) or is_rephrase_request(message)
+        culinary_request(message) or is_rephrase_request(message)
         or re.search(r"\b(?:an (?:nhe|lot da) (?:mon )?gi|"
                      r"goi y (?:mon|bua)|(?:goi|dat) (?:mon|to) .*\bgi)\b", text)
     ):
@@ -112,7 +129,14 @@ def meal_action(message, context=None, explicit=None):
     direct_change = re.search(r"\b(?:doi|thay) (?:mon|bua)\b", text)
     nutrient_choice = re.search(r"\b(?:muon|lua chon|phuong an)\b", text) and re.search(r"\bhon\b", text) and bool(fields)
     menu_lookup = menu and (fields or unknown or re.search(r"\b(?:co|cua|hien tai|nay)\b", text))
-    if not (context or (menu or meals) and (personal or operation or nutrient_choice) or menu_lookup or stored_lookup or fixture_ref or direct_change or saved_day_nutrition(message) or personal and "muc tieu" in text):
+    context_reference = context and (
+        context.item_id or followup or meals or stored_reference or nutrient_choice or re.search(ALL_DAY, text)
+        or re.search(r"\b(?:ngay nhu nay|suat nay|dang xem|mon da chon|bua nao|mon nao|muc tieu|"
+                     r"da (?:doi|luu|ap dung)|luu chua|doi chua|ap dung chua|xem truoc|"
+                     r"them .*bua|bo .*bua|bang khong ghi)\b", text)
+        or re.fullmatch(r"(?:ap dung|luu|chot)(?: (?:di|nhe|luon|giup minh))?[.!? ]*", text)
+    )
+    if not (context_reference or (menu or meals) and (personal or operation or nutrient_choice) or menu_lookup or stored_lookup or fixture_ref or direct_change or saved_day_nutrition(message) or personal and "muc tieu" in text):
         return None
     for action, pattern in [
         ("change_status", r"\b(?:da (?:doi|luu|ap dung)|luu chua|doi chua|ap dung chua|chi la xem truoc|dang cho ap dung)\b"),
@@ -305,19 +329,12 @@ def mixed_scope_nutrition(message, plan):
 def handle_meal_chat(gateway, owner, message, context=None, action=None, authorization=None, *, history=None, blocked_profile_version=None, local_day=None, apply_confirmed=None):
     if not action and re.search(r'\b(?:xu ly nhung viec|ban co the lam gi|chuc nang|kha nang)\b', fold(message)):
         common = 'Mình có thể giải thích dinh dưỡng phổ thông, giúp chọn món theo nguyên tắc có nguồn và tra thành phần thực phẩm. '
-        if gateway.mode == 'disabled':
-            detail = 'Tạo, thay đổi và lưu thực đơn hiện chưa được kết nối. Lưu lịch sử chat là một chức năng riêng, không phải lưu thực đơn.'
-        elif gateway.mode == 'mock':
-            detail = ('Phần thực đơn đang dùng món mẫu có tên và lượng ăn cụ thể: bạn có thể xem các bữa, hỏi số dinh dưỡng và nguồn số liệu, hoặc cập nhật hồ sơ mẫu. Thực đơn này chưa cá nhân hóa và chưa hỗ trợ đổi món.'
-                      if getattr(gateway, 'named_demo', False) else
-                      'Phần thực đơn đang dùng dữ liệu mẫu: bạn có thể xem số liệu, xem trước đổi món và áp dụng thay đổi trên bản mẫu. Tạo thực đơn mới chưa được kết nối; thay đổi bản mẫu không phải lưu thực đơn cá nhân thật.')
-        else:
-            detail = 'Thực đơn được đọc từ dịch vụ kết nối. Bạn có thể tạo thực đơn cho một ngày hoặc một tuần ngay trong chat, hỏi về món đã lưu và xem trước thay đổi từng món trước khi xác nhận.'
-        return MealReply(common + detail)
-    task = meal_action(message, context, action)
+        return MealReply(common + meal_capabilities(gateway.mode, named_demo=getattr(gateway, "named_demo", False)))
     last = history[-1].get("response", {}) if history else {}
     last_result = last.get("meal_result") or {}
     previous_view = last.get("meal_view") or last_result.get("view")
+    followup = bool(previous_view and is_contextual_followup(message, history))
+    task = meal_action(message, context, action, followup=followup)
     previous_draft = (last.get("generation") or last_result.get("generation")
                       or last.get("pendingGeneration") or last_result.get("pendingGeneration"))
     previous_editor = last.get("meal_editor") or last_result.get("editor")
@@ -333,10 +350,11 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         task = "nutrition"
     refinement_words = {"cho", "minh", "toi", "vay", "lay", "chot", "doi", "thanh", "bat", "dau", "tu",
                         "ngay", "mai", "hom", "nay", "mot", "ca", "tuan", "sau", "kcal", "calo", "pho",
-                        "thong", "benh", "ly", "nhe", "di", "muc", "tieu", "la", "va", "khoang", "tam", "den", "het", "thu", "chu", "nhat", *NUMBER_WORDS}
+                        "thong", "benh", "ly", "nhe", "di", "muc", "tieu", "la", "va", "khoang", "tam",
+                        "den", "het", "thu", "chu", "nhat", "sang", "che", "do", *NUMBER_WORDS}
     words = re.findall(r"[a-z]+", text)
     refinement = (previous_view == "generate" and not action and all(word in refinement_words for word in words)
-                  and bool(re.search(r"\d|\b(?:ngay|mai|nay|tuan|pho thong|benh ly)\b", text)))
+                  and bool(WEEKDAY.search(text) or re.search(r"\d|\b(?:ngay|mai|nay|tuan|pho thong|benh ly)\b", text)))
     if gateway.mode == "http" and (task == "generate" or refinement):
         if blocked_profile_version is not None:
             try:
@@ -846,4 +864,7 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
     displayed = items or plan.items
     groups = {meal: [item for item in displayed if item.meal_type == meal] for meal in LABELS}
     detail = "\n".join(f"{LABELS[meal]} gồm " + ", ".join(f"{portion(item)} {item.name}" for item in group) + "." for meal, group in groups.items() if group)
-    return MealReply(("Trong thực đơn mẫu:\n" if snapshot.data_mode == "mock" else "") + detail, payload)
+    prefix = "Trong thực đơn mẫu:\n" if snapshot.data_mode == "mock" else ""
+    if snapshot.data_mode == "http" and re.search(r"\bthuc don mau\b", text):
+        prefix = f"Đây là thực đơn đã lưu ngày {plan.date:%d/%m/%Y}.\n"
+    return MealReply(prefix + detail, payload)

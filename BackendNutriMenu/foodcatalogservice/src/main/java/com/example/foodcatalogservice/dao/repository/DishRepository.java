@@ -20,16 +20,25 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
     Optional<Dish> findByCode(String code);
 
     @Query("""
+        SELECT COUNT(d) FROM Dish d
+        WHERE d.isActive = true
+          AND CONCAT(CONCAT(CONCAT(CONCAT(d.code, ':'), d.sourceRecordId), ':'), d.sourceUrl) IN :sourceIdentities
+          AND d.createdByUserId IS NULL
+          AND d.nutritionQualityJson IS NOT NULL
+          AND TRIM(d.nutritionQualityJson) <> ''
+    """)
+    long countActiveSources(@Param("sourceIdentities") Set<String> sourceIdentities);
+
+    @Query("""
         SELECT DISTINCT d FROM Dish d
         JOIN d.mealSlots ms
         WHERE d.isActive = true
-          AND CONCAT(CONCAT(d.code, ':'), d.sourceRecordId) IN :sourceIdentities
+          AND CONCAT(CONCAT(CONCAT(CONCAT(d.code, ':'), d.sourceRecordId), ':'), d.sourceUrl) IN :sourceIdentities
           AND d.sourceRecordId IS NOT NULL
-          AND d.sourceUrl = 'https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an'
           AND d.nutritionQualityJson IS NOT NULL
           AND (d.createdByUserId IS NULL OR d.createdByUserId = :userId)
           AND (:applyGiFilter = false OR d.estimatedGi <= :maxGi
-               OR (d.estimatedGi IS NULL AND d.netCarbG = 0 AND d.glycemicLoad = 0))
+                OR (d.estimatedGi IS NULL AND d.netCarbG = 0 AND d.glycemicLoad = 0))
           AND ms IN :slots
           AND (:hasExcludedIds = false OR d.id NOT IN :excludedDishIds)
           AND NOT EXISTS (
@@ -53,9 +62,8 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
         SELECT DISTINCT d FROM Dish d
         LEFT JOIN d.mealSlots ms
         WHERE d.isActive = true
-          AND CONCAT(CONCAT(d.code, ':'), d.sourceRecordId) IN :sourceIdentities
+          AND CONCAT(CONCAT(CONCAT(CONCAT(d.code, ':'), d.sourceRecordId), ':'), d.sourceUrl) IN :sourceIdentities
           AND d.sourceRecordId IS NOT NULL
-          AND d.sourceUrl = 'https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an'
           AND d.nutritionQualityJson IS NOT NULL
           AND (d.createdByUserId IS NULL OR d.createdByUserId = :userId)
           AND (:role IS NULL OR d.dishRole = :role)
@@ -77,9 +85,8 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
     @Query("""
         SELECT d FROM Dish d
         WHERE d.isActive = true
-          AND CONCAT(CONCAT(d.code, ':'), d.sourceRecordId) IN :sourceIdentities
+          AND CONCAT(CONCAT(CONCAT(CONCAT(d.code, ':'), d.sourceRecordId), ':'), d.sourceUrl) IN :sourceIdentities
           AND d.sourceRecordId IS NOT NULL
-          AND d.sourceUrl = 'https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an'
           AND d.nutritionQualityJson IS NOT NULL
           AND d.createdByUserId IS NULL
           AND d.id <> :currentDishId

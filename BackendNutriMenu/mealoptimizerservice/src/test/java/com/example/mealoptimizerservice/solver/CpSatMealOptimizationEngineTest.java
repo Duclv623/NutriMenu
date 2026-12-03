@@ -36,17 +36,17 @@ class CpSatMealOptimizationEngineTest {
         profile.setHeightMeters(new BigDecimal("1.70"));
         profile.setActualWeightKg(new BigDecimal("72.0"));
         profile.setActivityLevel(PhysicalActivityLevel.LIGHT);
-        profile.setHasHypertension(true);
-        profile.setHasDyslipidemia(false);
-        profile.setHasGout(false);
-        profile.setHasChronicKidneyDisease(false);
 
         var targets = calculator.calculateTargets(profile);
         assertNotNull(targets);
         assertEquals(new BigDecimal("63.58"), targets.getIdealBodyWeightKg()); // 1.7^2 * 22 = 63.58
         assertTrue(targets.getTargetCaloriesKcal().compareTo(new BigDecimal("1200")) >= 0);
         assertTrue(targets.getMaxDailyGl().compareTo(new BigDecimal("80.0")) <= 0);
-        assertTrue(targets.getAppliedExcludedTags().contains(MedicalTag.HIGH_SODIUM)); // do Tăng huyết áp
+        assertTrue(targets.getAppliedExcludedTags().isEmpty());
+        assertEquals(MealSlotTemplate.MEDICAL_OPTIONAL_SOUP, calculator.toDailyMealRequest(profile, targets).getTemplateCode());
+        profile.setHasHypertension(true);
+        assertEquals(422, assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
+                () -> calculator.calculateTargets(profile)).getStatus().value());
         System.out.println(">> Đích calo: " + targets.getTargetCaloriesKcal() + " kcal, CNLT: " + targets.getIdealBodyWeightKg() + " kg");
     }
 

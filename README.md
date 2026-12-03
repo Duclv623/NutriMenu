@@ -54,7 +54,7 @@ Lệnh đầu chỉ đọc và thống kê. Lệnh thứ hai ghi trong một tra
 
 ## Dữ liệu và luồng đã ghép
 
-- Catalog `nin-bulk-20261126`: 1.023 món, 599 món đủ dữ liệu cho bộ sinh phổ thông; 424 món cần bổ sung hoặc đối chiếu. Có 1.023 ảnh cục bộ, 1.063 ánh xạ ảnh gồm cả mã lịch sử.
+- Catalog `nin-bulk-20261126` có 1.023 món, trong đó 628 món đủ dữ liệu cho bộ sinh Phổ thông và 395 món cần bổ sung hoặc đối chiếu. Có 1.023 ảnh cục bộ và 1.063 ánh xạ ảnh gồm cả mã lịch sử.
 - Chỉ mục RAG đã chuyển có 193 đoạn; 33 nguồn đã kiểm tra SHA-256. Chroma giữ corpus/vector, PostgreSQL giữ hội thoại theo tài khoản.
 - Yêu thích hỗ trợ thêm/bỏ và lưu qua Catalog; lịch sử vẫn đọc được món đã rời danh mục chọn mới.
 - Dashboard có khoảng 7/14/30 ngày, phân biệt kế hoạch với món đã ghi nhận ăn, cảnh báo và liên kết hành động.
@@ -64,7 +64,7 @@ Lệnh đầu chỉ đọc và thống kê. Lệnh thứ hai ghi trong một tra
 - Tạo lại từng ngày cần ID, phiên bản và xác nhận; bộ tối ưu lưu revision trước khi thay thế thành công. Món khóa/đã ăn ngăn tạo lại. Đổi món cần preview và chữ ký để apply.
 - Chatbot đọc thực đơn sở hữu bởi JWT hiện tại. Yêu cầu chỉnh sửa mở trình đổi món để người dùng chọn và xác nhận.
 
-Giá trị dinh dưỡng hoặc định lượng chưa biết được giữ là `null`. Bộ NIN hiện có 2 món đạm đủ điều kiện dữ liệu Bệnh lý. GI không áp dụng cho hai món này vì carbohydrate khả dụng bằng 0. Chế độ Bệnh lý vẫn thiếu ứng viên cho các nhóm còn lại. Có thể dùng **Phổ thông** để chạy luồng sinh thực đơn hiện tại.
+Giá trị dinh dưỡng hoặc định lượng chưa biết được giữ là `null`. Chế độ **Bệnh lý – Đái tháo đường típ 2** hỗ trợ lập thực đơn tham khảo cho người trưởng thành. Danh mục có 5 món NIN với carbohydrate khả dụng bằng 0 và 11 mẫu có GI công bố. Các luồng lập thực đơn mặc định dùng mẫu bốn bữa, canh là tùy chọn ở bữa trưa và tối. Bộ giải áp dụng biên ±10% kcal cho từng ngày, kể cả khi cần lặp món trong tuần. Khi danh mục sau lọc chưa đáp ứng mục tiêu và các giới hạn dinh dưỡng, hệ thống báo lỗi thay vì lưu kết quả thiếu năng lượng. Bộ kiểm thử bao phủ 256 tổ hợp của 8 lựa chọn dị ứng ở mục tiêu 1.800 kcal.
 
 ## Kiểm thử
 

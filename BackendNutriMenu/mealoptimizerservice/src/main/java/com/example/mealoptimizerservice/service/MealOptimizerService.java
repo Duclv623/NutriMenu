@@ -192,26 +192,19 @@ public class MealOptimizerService {
         List<DishSolverDto> candidates = catalogClient.fetchCandidatesForSolver(
                 userId, req.getMaxGiAllowed(), req.getPatientContraindications(), req.getExcludedDishIds(), mealSlotsOf(slots), req.getPlanningMode());
         candidates = NewSourceCatalogPolicy.onlyNewSource(candidates);
-        NewSourceCatalogPolicy.requireCoverage(slots, candidates);
+        List<String> missing = NewSourceCatalogPolicy.coverageGaps(slots, candidates);
+        if (!missing.isEmpty())
+            return InfeasibilityDiagnosisResponse.builder()
+                    .isFeasibleUnderStandardRules(false)
+                    .detectedConflicts(missing.stream().map(gap -> "Thiếu " + gap + ".").toList())
+                    .actionableRecommendations(List.of("Danh mục sau khi lọc chưa đủ nhóm món để tạo thực đơn."))
+                    .build();
         boolean evaluateFiber = !GeneralReferencePolicy.isGeneral(req.getPlanningMode()) || candidates.stream().allMatch(d -> d.getFiberX10()!=null);
         boolean evaluateCholesterol = !GeneralReferencePolicy.isGeneral(req.getPlanningMode()) || candidates.stream().allMatch(d -> d.getCholesterolX10()!=null);
         SolverWeightProfile wp = getActiveWeightProfile(req.getWeightProfileId());
 
         List<String> conflicts = new ArrayList<>();
         List<String> recommendations = new ArrayList<>();
-
-        for (MealSlotTemplate slotTpl : slots) {
-            MealSlot slot = slotTpl.getMealSlot();
-            if (Boolean.TRUE.equals(slotTpl.getAllowCompositeDish())) {
-                long count = candidates.stream()
-                        .filter(d -> d.getValidMealSlots().contains(slot) && d.getRole() == DishRole.COMPOSITE_DISH)
-                        .count();
-                if (count == 0) {
-                    conflicts.add("Khung giờ [" + slot + "] yêu cầu món COMPOSITE_DISH nhưng kho ứng viên sau khi lọc = 0.");
-                    recommendations.add("Bổ sung thêm món Phở/Bún/Cháo yến mạch GI thấp cho bữa sáng.");
-                }
-            }
-        }
 
         CpSatMealOptimizationEngine.SolverInputContext baseCtx = CpSatMealOptimizationEngine.SolverInputContext.builder()
                 .targetCaloriesKcal(req.getTargetCaloriesKcal())
@@ -241,9 +234,13 @@ public class MealOptimizerService {
 
         baseCtx.setEnforcePerMealCarbAndGlCeiling(false);
         CpSatMealOptimizationEngine.SolverExecutionResult relaxCarbRes = cpSatEngine.solveOptimalMealPlan(baseCtx);
-        if (relaxCarbRes.getStatus() != SolverRunStatus.INFEASIBLE) {
+        if (isUsable(relaxCarbRes)) {
             conflicts.add("Xung đột tại Ràng buộc [Meal Carb & GL Ceiling]: Khoảng [minNetCarbG, maxNetCarbG] hoặc trần maxGl của từng bữa quá hẹp so với định lượng các món hiện có.");
-            recommendations.add("Nới rộng khoảng minNetCarbG..maxNetCarbG trong MealSlotTemplate thêm +/- 10g.");
+            recommendations.add("Danh mục hiện chưa có tổ hợp khẩu phần đáp ứng giới hạn carb và GL của từng bữa ở mục tiêu này.");
+        }
+        if (conflicts.isEmpty()) {
+            conflicts.add("Không có thực đơn trong khoảng ±10% mục tiêu kcal đồng thời đáp ứng các ràng buộc hiện tại.");
+            recommendations.add("Kiểm tra lại mục tiêu năng lượng và thử kiểm tra khả thi ở mục tiêu khác.");
         }
 
         return InfeasibilityDiagnosisResponse.builder()
@@ -427,7 +424,7 @@ public class MealOptimizerService {
                 .build();
     }
 
-    // --- [CORE CP-SAT MỚI] TÍNH TARGET TỪ HỒ SƠ BỆNH NHÂN (CNLT, BMI, LAO ĐỘNG, BỆNH NỀN) & TẠO THỰC ĐƠN ---
+    // Tính mục tiêu từ hồ sơ ĐTĐ típ 2 và tạo thực đơn.
     @Transactional
     public Map<String, Object> generateDailyFromPatientProfile(Long userId, PatientProfileMealRequest profileReq) {
         ComputedClinicalTargetsDto targets = clinicalCalculator.calculateTargets(profileReq);
@@ -444,6 +441,10 @@ public class MealOptimizerService {
     // --- [CORE CP-SAT] 1. SINH THỰC ĐƠN 1 NGÀY TỐI ƯU ---
     @Transactional
     public MealPlanResponse generateOptimalDailyMealPlan(Long userId, GenerateDailyMealRequest req) {
+        return runOptimizationPipeline(userId, req, true, "DAILY_GEN");
+    }
+
+    MealPlanResponse generatePersonalDailyMealPlan(Long userId, GenerateDailyMealRequest req) {
         return runOptimizationPipeline(userId, req, true, "DAILY_GEN");
     }
 
@@ -489,11 +490,11 @@ public class MealOptimizerService {
             }
         }
 
-        List<MealSlotTemplate> slots = getActiveTemplateOrThrow(policy == null ? "STANDARD_4_MEALS" : plan.getTemplateCode());
+        List<MealSlotTemplate> slots = getActiveTemplateOrThrow(plan.getTemplateCode());
         List<DishSolverDto> candidates = catalogClient.fetchCandidatesForSolver(
-                userId, policy == null ? new BigDecimal("50.0") : plan.getMaxGiAllowed(),
-                policy == null ? Set.of() : policy.contraindications(),
-                policy == null ? Set.of() : policy.excludedDishIds(), mealSlotsOf(slots), plan.getPlanningMode());
+                userId, Objects.requireNonNullElse(plan.getMaxGiAllowed(), new BigDecimal("50.0")),
+                policy == null ? plan.getContraindications() : policy.contraindications(),
+                policy == null ? plan.getExcludedDishIds() : policy.excludedDishIds(), mealSlotsOf(slots), plan.getPlanningMode());
         for (MealPlanItem item : plan.getItems()) {
             if (Objects.equals(item.getId(), droppedItem.getId())) continue;
             DishSolverDto retained = candidates.stream().filter(dish ->
@@ -530,6 +531,10 @@ public class MealOptimizerService {
                 .targetNetCarbG(plan.getTargetNetCarbG())
                 .targetProteinG(plan.getTargetProteinG())
                 .targetFatG(plan.getTargetFatG())
+                .maxDailyGl(plan.getMaxDailyGl())
+                .maxDailySodiumMg(plan.getMaxDailySodiumMg())
+                .maxDailyCholesterolMg(plan.getMaxDailyCholesterolMg())
+                .minDailyFiberG(plan.getMinDailyFiberG())
                 .activeSlots(slots)
                 .candidates(candidates)
                 .weightProfile(wp)
@@ -538,12 +543,6 @@ public class MealOptimizerService {
                 .fixedServingsBySlot(fixedServings)
                 .forbiddenDishIdsBySlot(forbiddenMap)
                 .build();
-        if (policy != null) {
-            ctx.setMaxDailyGl(plan.getMaxDailyGl());
-            ctx.setMaxDailySodiumMg(plan.getMaxDailySodiumMg());
-            ctx.setMaxDailyCholesterolMg(plan.getMaxDailyCholesterolMg());
-            ctx.setMinDailyFiberG(plan.getMinDailyFiberG());
-        }
 
         CpSatMealOptimizationEngine.SolverExecutionResult result = executeInsideBulkhead(ctx);
         if (result.getStatus() != SolverRunStatus.OPTIMAL && result.getStatus() != SolverRunStatus.FEASIBLE) {
@@ -602,12 +601,11 @@ public class MealOptimizerService {
         if (policy == null && GeneralReferencePolicy.isGeneral(plan.getPlanningMode())) throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_ENTITY,
                 "Thực đơn phổ thông cần dùng chức năng đổi món có kiểm tra; không dùng API tái cân bằng bệnh lý.");
 
-        BigDecimal remainingCal = plan.getTargetCaloriesKcal().subtract(req.getConsumedCaloriesKcal()).max(new BigDecimal("350.0"));
-        BigDecimal remainingCarb = plan.getTargetNetCarbG().subtract(req.getConsumedNetCarbG()).max(new BigDecimal("35.0"));
-        BigDecimal remainingProt = plan.getTargetProteinG().subtract(req.getConsumedProteinG()).max(new BigDecimal("25.0"));
-        BigDecimal remainingFat = plan.getTargetFatG().subtract(req.getConsumedFatG()).max(new BigDecimal("10.0"));
+        BigDecimal remainingCarb = plan.getTargetNetCarbG().subtract(req.getConsumedNetCarbG()).max(BigDecimal.ZERO);
+        BigDecimal remainingProt = plan.getTargetProteinG().subtract(req.getConsumedProteinG()).max(BigDecimal.ZERO);
+        BigDecimal remainingFat = plan.getTargetFatG().subtract(req.getConsumedFatG()).max(BigDecimal.ZERO);
 
-        List<MealSlotTemplate> templates = getActiveTemplateOrThrow(policy == null ? "STANDARD_4_MEALS" : plan.getTemplateCode());
+        List<MealSlotTemplate> templates = getActiveTemplateOrThrow(plan.getTemplateCode());
         Set<MealSlot> eatenSlots = req.getAlreadyEatenSlots();
         if (policy != null && (!mealSlotsOf(templates).containsAll(eatenSlots)
                 || plan.getItems().stream().anyMatch(item -> !eatenSlots.contains(item.getMealSlot())
@@ -625,14 +623,14 @@ public class MealOptimizerService {
 
         List<MealPlanItem> eatenItems = plan.getItems().stream().filter(item ->
                 eatenSlots.contains(item.getMealSlot()) && item.getStatus() != MealItemStatus.SKIPPED).toList();
-        Set<Long> exclusions = new HashSet<>();
-        if (policy != null) {
-            exclusions.addAll(policy.excludedDishIds());
+        boolean recordedFilters = policy != null || Boolean.TRUE.equals(plan.getChangePolicyRecorded());
+        Set<Long> exclusions = new HashSet<>(policy == null ? plan.getExcludedDishIds() : policy.excludedDishIds());
+        if (recordedFilters) {
             eatenItems.forEach(item -> exclusions.add(item.getDishId()));
         }
         List<DishSolverDto> candidates = catalogClient.fetchCandidatesForSolver(
-                userId, policy == null ? new BigDecimal("50.0") : plan.getMaxGiAllowed(),
-                policy == null ? Set.of() : policy.contraindications(), exclusions, mealSlotsOf(remainingSlots), plan.getPlanningMode());
+                userId, Objects.requireNonNullElse(plan.getMaxGiAllowed(), new BigDecimal("50.0")),
+                policy == null ? plan.getContraindications() : policy.contraindications(), exclusions, mealSlotsOf(remainingSlots), plan.getPlanningMode());
         if (GeneralReferencePolicy.isGeneral(plan.getPlanningMode())) {
             BigDecimal ratio = remainingSlots.stream().map(MealSlotTemplate::getCalorieRatioPct).reduce(BigDecimal.ZERO, BigDecimal::add);
             remainingSlots = remainingSlots.stream().map(slot -> MealSlotTemplate.builder()
@@ -649,7 +647,8 @@ public class MealOptimizerService {
 
         CpSatMealOptimizationEngine.SolverInputContext ctx = CpSatMealOptimizationEngine.SolverInputContext.builder()
                 .planningMode(plan.getPlanningMode()).evaluateFiber(plan.isEvaluateFiber()).evaluateCholesterol(plan.isEvaluateCholesterol())
-                .targetCaloriesKcal(remainingCal)
+                .targetCaloriesKcal(plan.getTargetCaloriesKcal())
+                .consumedCaloriesKcal(req.getConsumedCaloriesKcal())
                 .targetNetCarbG(remainingCarb)
                 .targetProteinG(remainingProt)
                 .targetFatG(remainingFat)
@@ -658,11 +657,13 @@ public class MealOptimizerService {
                 .weightProfile(wp)
                 .enableRandomPerturbation(false)
                 .build();
-        if (policy != null) {
+        ctx.setMaxDailySodiumMg(remainingBudget(PlanningMode.effectiveDailySodiumMg(
+                plan.getPlanningMode(), plan.getMaxDailySodiumMg()), eatenItems, MealPlanItem::getSnapshotSodiumMg));
+        if (recordedFilters) {
             ctx.setMaxDailyGl(remainingBudget(plan.getMaxDailyGl(), eatenItems, MealPlanItem::getSnapshotGl));
-            ctx.setMaxDailySodiumMg(remainingBudget(plan.getMaxDailySodiumMg(), eatenItems, MealPlanItem::getSnapshotSodiumMg));
             ctx.setMaxDailyCholesterolMg(remainingBudget(plan.getMaxDailyCholesterolMg(), eatenItems, MealPlanItem::getSnapshotCholesterolMg));
-            ctx.setMinDailyFiberG(remainingBudget(plan.getMinDailyFiberG(), eatenItems, MealPlanItem::getSnapshotFiberG).max(BigDecimal.ZERO));
+            if (plan.getMinDailyFiberG() != null)
+                ctx.setMinDailyFiberG(remainingBudget(plan.getMinDailyFiberG(), eatenItems, MealPlanItem::getSnapshotFiberG).max(BigDecimal.ZERO));
         }
 
         CpSatMealOptimizationEngine.SolverExecutionResult result = executeInsideBulkhead(ctx);
@@ -692,8 +693,13 @@ public class MealOptimizerService {
     // --- [CORE CP-SAT] 4. SINH THỰC ĐƠN 7 NGÀY LIÊN TIẾP CHỐNG LẶP MÓN (SLIDING WINDOW) ---
     @Transactional
     public List<MealPlanResponse> generateWeeklyMealPlans(Long userId, GenerateWeeklyMealRequest req) {
+        return generateWeeklyMealPlans(userId, req, req.getDailyTargetTemplate().getPlanningMode() != PlanningMode.MEDICAL);
+    }
+
+    List<MealPlanResponse> generateWeeklyMealPlans(Long userId, GenerateWeeklyMealRequest req, boolean avoidRecentDishes) {
         List<MealPlanResponse> weeklyResults = new ArrayList<>();
         Deque<Set<Long>> slidingWindow2Days = new ArrayDeque<>();
+        List<Set<Long>> previousMenus = new ArrayList<>();
 
         for (int dayOffset = 0; dayOffset < 7; dayOffset++) {
             LocalDate currentDate = req.getStartDate().plusDays(dayOffset);
@@ -720,23 +726,35 @@ public class MealOptimizerService {
                     .build();
 
             Set<Long> excludedFromWindow = new HashSet<>();
-            slidingWindow2Days.forEach(excludedFromWindow::addAll);
+            if (avoidRecentDishes) slidingWindow2Days.forEach(excludedFromWindow::addAll);
 
+            boolean preferVariety = !avoidRecentDishes && dayReq.getPlanningMode() == PlanningMode.MEDICAL;
             MealPlanResponse dayPlan = runOptimizationPipelineWithExtraExclusions(
-                    userId, dayReq, excludedFromWindow, true, "WEEKLY_DAY_" + (dayOffset + 1));
+                    userId, dayReq, excludedFromWindow, true, "WEEKLY_DAY_" + (dayOffset + 1),
+                    preferVariety ? previousMenus : List.of());
             weeklyResults.add(dayPlan);
-
-            Set<Long> todaysMainDishes = new HashSet<>();
-            dayPlan.getMealsBySlot().values().forEach(list -> list.forEach(item -> {
-                if (item.getDishRole() == DishRole.PROTEIN_DISH
-                        || item.getDishRole() == DishRole.COMPOSITE_DISH
-                        || item.getDishRole() == DishRole.SOUP) {
-                    todaysMainDishes.add(item.getDishId());
+            if (preferVariety) {
+                Set<Long> menu = dayPlan.getMealsBySlot().values().stream().flatMap(List::stream)
+                        .map(MealPlanItemResponse::getDishId).collect(Collectors.toUnmodifiableSet());
+                if (previousMenus.contains(menu)) {
+                    dayPlan.getMedicalWarnings().add("Danh mục phù hợp còn ít. Ngày này lặp lại một bộ món đã chọn trong tuần.");
                 }
-            }));
-            slidingWindow2Days.addLast(todaysMainDishes);
-            if (slidingWindow2Days.size() > 2) {
-                slidingWindow2Days.removeFirst();
+                previousMenus.add(menu);
+            }
+
+            if (avoidRecentDishes) {
+                Set<Long> todaysMainDishes = new HashSet<>();
+                dayPlan.getMealsBySlot().values().forEach(list -> list.forEach(item -> {
+                    if (item.getDishRole() == DishRole.PROTEIN_DISH
+                            || item.getDishRole() == DishRole.COMPOSITE_DISH
+                            || item.getDishRole() == DishRole.SOUP) {
+                        todaysMainDishes.add(item.getDishId());
+                    }
+                }));
+                slidingWindow2Days.addLast(todaysMainDishes);
+                if (slidingWindow2Days.size() > 2) {
+                    slidingWindow2Days.removeFirst();
+                }
             }
         }
         return weeklyResults;
@@ -760,14 +778,17 @@ public class MealOptimizerService {
 
     private MealPlanResponse runOptimizationPipeline(
             Long userId, GenerateDailyMealRequest req, boolean persistToDb, String operationType) {
-        Set<Long> recentDishes = (userId != null && !GeneralReferencePolicy.isGeneral(req.getPlanningMode()))
-                ? mealPlanRepo.findRecentDishIdsByUserId(userId, req.getPlanDate().minusDays(2), req.getPlanDate())
-                : Collections.emptySet();
-        return runOptimizationPipelineWithExtraExclusions(userId, req, recentDishes, persistToDb, operationType);
+        return runOptimizationPipelineWithExtraExclusions(userId, req, Set.of(), persistToDb, operationType);
     }
 
     private MealPlanResponse runOptimizationPipelineWithExtraExclusions(
             Long userId, GenerateDailyMealRequest req, Set<Long> excludedDishIds, boolean persistToDb, String operationType) {
+        return runOptimizationPipelineWithExtraExclusions(userId, req, excludedDishIds, persistToDb, operationType, List.of());
+    }
+
+    private MealPlanResponse runOptimizationPipelineWithExtraExclusions(
+            Long userId, GenerateDailyMealRequest req, Set<Long> excludedDishIds, boolean persistToDb, String operationType,
+            List<Set<Long>> previousMenus) {
 
         GeneralReferencePolicy.normalize(req);
         boolean replacing = req.getReplacePlanId() != null;
@@ -806,11 +827,13 @@ public class MealOptimizerService {
                 .enableRandomPerturbation(req.isEnableRandomPerturbation())
                 .build();
 
-        CpSatMealOptimizationEngine.SolverExecutionResult result = executeInsideBulkhead(ctx);
+        CpSatMealOptimizationEngine.SolverExecutionResult result = solveWithWeeklyVariety(ctx, previousMenus);
         if (result.getStatus() != SolverRunStatus.OPTIMAL && result.getStatus() != SolverRunStatus.FEASIBLE)
             throw new OptimizerBusinessException(result.getStatus() == SolverRunStatus.INFEASIBLE
                     ? HttpStatus.UNPROCESSABLE_ENTITY : HttpStatus.SERVICE_UNAVAILABLE,
-                    "Dữ liệu mới hiện chưa tạo được thực đơn đáp ứng các giới hạn dinh dưỡng. Không sử dụng thực đơn dự phòng từ dữ liệu cũ.");
+                    result.getStatus() == SolverRunStatus.INFEASIBLE
+                            ? "Danh mục hiện chưa tạo được thực đơn trong khoảng ±10% mục tiêu kcal và đáp ứng các giới hạn dinh dưỡng."
+                            : "Bộ giải chưa hoàn tất kiểm tra mục tiêu năng lượng và các giới hạn dinh dưỡng.");
 
         recordAuditLog(userId, operationType, result);
         MealPlan plan = MealPlan.builder()
@@ -864,6 +887,26 @@ public class MealOptimizerService {
         }
 
         return MealPlanResponse.fromEntity(plan, result.getBreakdown(), evaluateMedicalWarnings(plan));
+    }
+
+    private CpSatMealOptimizationEngine.SolverExecutionResult solveWithWeeklyVariety(
+            CpSatMealOptimizationEngine.SolverInputContext context, List<Set<Long>> previousMenus) {
+        if (!previousMenus.isEmpty()) {
+            context.setPreviousMenus(new LinkedHashSet<>(previousMenus));
+            var solution = executeInsideBulkhead(context);
+            if (isUsable(solution)) return solution;
+            if (context.getPreviousMenus().size() > 1) {
+                context.setPreviousMenus(List.of(previousMenus.getLast()));
+                solution = executeInsideBulkhead(context);
+                if (isUsable(solution)) return solution;
+            }
+            context.setPreviousMenus(List.of());
+        }
+        return executeInsideBulkhead(context);
+    }
+
+    private boolean isUsable(CpSatMealOptimizationEngine.SolverExecutionResult solution) {
+        return solution.getStatus() == SolverRunStatus.OPTIMAL || solution.getStatus() == SolverRunStatus.FEASIBLE;
     }
 
     private void replacePlanContents(MealPlan current, MealPlan replacement) {
@@ -935,22 +978,29 @@ public class MealOptimizerService {
         if (GeneralReferencePolicy.isGeneral(plan.getPlanningMode())) return List.of(GeneralReferencePolicy.NOTICE);
         List<String> warnings = new ArrayList<>();
         Map<MealSlot, BigDecimal> glBySlot = new EnumMap<>(MealSlot.class);
+        Set<MealSlot> unknownGl = EnumSet.noneOf(MealSlot.class);
         for (MealPlanItem item : plan.getItems()) {
-            if (item.getStatus() != MealItemStatus.SKIPPED) {
-                glBySlot.merge(item.getMealSlot(), item.getSnapshotGl(), BigDecimal::add);
+            if (item.getStatus() == MealItemStatus.SKIPPED) continue;
+            if (item.getSnapshotGl() == null) unknownGl.add(item.getMealSlot());
+            else glBySlot.merge(item.getMealSlot(), item.getSnapshotGl(), BigDecimal::add);
+        }
+        if (!glBySlot.isEmpty()) {
+            String template = plan.getTemplateCode() == null ? MealTemplatePolicy.STANDARD : plan.getTemplateCode();
+            for (MealSlotTemplate slot : MealTemplatePolicy.slots(templateRepo, template)) {
+                BigDecimal gl = glBySlot.get(slot.getMealSlot());
+                if (gl != null && slot.getMaxGl() != null && gl.compareTo(slot.getMaxGl()) > 0)
+                    warnings.add("Tải lượng đường huyết bữa [" + slot.getMealSlot() + "] vượt giới hạn GL " + slot.getMaxGl() + ".");
             }
         }
-        for (Map.Entry<MealSlot, BigDecimal> entry : glBySlot.entrySet()) {
-            if (entry.getValue().compareTo(new BigDecimal("20.0")) > 0) {
-                warnings.add("CẢNH BÁO ĐƯỜNG HUYẾT: Bữa [" + entry.getKey() + "] có tổng GL = "
-                        + entry.getValue() + " (vượt ngưỡng 20.0).");
-            }
+        BigDecimal dailyGlLimit = plan.getMaxDailyGl() == null ? new BigDecimal("80") : plan.getMaxDailyGl();
+        if (!unknownGl.isEmpty() || plan.getActualTotalGl() == null) {
+            warnings.add("Thiếu dữ liệu để đánh giá đầy đủ GL của thực đơn.");
+        } else if (plan.getActualTotalGl().compareTo(dailyGlLimit) > 0) {
+            warnings.add("Tổng GL cả ngày = " + plan.getActualTotalGl() + " (vượt giới hạn " + dailyGlLimit + ").");
         }
-        if (plan.getActualTotalGl().compareTo(new BigDecimal("80.0")) > 0) {
-            warnings.add("CẢNH BÁO TẢI ĐƯỜNG HUYẾT NGÀY: Tổng GL cả ngày = " + plan.getActualTotalGl() + " (vượt ngưỡng 80.0/ngày).");
-        }
-        if (plan.getActualSodiumMg().compareTo(new BigDecimal("2400.0")) > 0) {
-            warnings.add("CẢNH BÁO MUỐI (NATRI): Tổng Natri cả ngày = " + plan.getActualSodiumMg() + "mg (vượt ngưỡng 2400mg/ngày).");
+        BigDecimal dailySodiumLimit = PlanningMode.effectiveDailySodiumMg(plan.getPlanningMode(), plan.getMaxDailySodiumMg());
+        if (plan.getActualSodiumMg() != null && plan.getActualSodiumMg().compareTo(dailySodiumLimit) > 0) {
+            warnings.add("Tổng natri cả ngày = " + plan.getActualSodiumMg() + " mg (vượt giới hạn " + dailySodiumLimit + " mg).");
         }
         if (warnings.isEmpty()) {
             warnings.add(String.format(
@@ -1015,14 +1065,14 @@ public class MealOptimizerService {
 
     private BigDecimal remainingBudget(BigDecimal limit, List<MealPlanItem> eaten,
             java.util.function.Function<MealPlanItem, BigDecimal> amount) {
-        return limit.subtract(eaten.stream().map(amount).filter(Objects::nonNull)
+        return limit == null ? null : limit.subtract(eaten.stream().map(amount).filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
     }
 
     @Transactional(readOnly = true)
     public String medicalCoverage(long user, Set<MedicalTag> allergies, Set<Long> exclusions) {
         var template = GenerateDailyMealRequest.builder().build();
-        var slots = getActiveTemplateOrThrow(template.getTemplateCode());
+        var slots = getActiveTemplateOrThrow(MealSlotTemplate.MEDICAL_OPTIONAL_SOUP);
         var dishes = catalogClient.fetchCandidatesForSolver(user, template.getMaxGiAllowed(), allergies,
                 exclusions, mealSlotsOf(slots), PlanningMode.MEDICAL);
         try {
@@ -1034,9 +1084,8 @@ public class MealOptimizerService {
     }
 
     private List<MealSlotTemplate> getActiveTemplateOrThrow(String code) {
-        if (GeneralReferencePolicy.TEMPLATE.equals(code)) return GeneralReferencePolicy.slots();
-        String safeCode = (code == null || code.isBlank()) ? "STANDARD_4_MEALS" : code;
-        List<MealSlotTemplate> list = templateRepo.findByTemplateCodeOrderByIdAsc(safeCode);
+        String safeCode = (code == null || code.isBlank()) ? MealTemplatePolicy.STANDARD : code;
+        List<MealSlotTemplate> list = MealTemplatePolicy.slots(templateRepo, safeCode);
         if (list.isEmpty()) {
             throw new ResourceNotFoundException("Không tìm thấy mẫu cấu trúc bữa ăn: " + safeCode);
         }

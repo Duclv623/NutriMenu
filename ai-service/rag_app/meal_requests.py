@@ -34,7 +34,10 @@ def nutrient_fields(text):
 
 
 def missing_nutrients(message):
-    text = fold(message).replace("dinh duong", "").replace("duong huyet", "")
+    text = re.sub(
+        r"\b(?:dinh duong|duong huyet|duong mau|tieu duong|dai thao duong|(?:chat )?bot duong|duong ruot)\b",
+        " ", fold(message),
+    )
     # "gì" (what) and GI collapse to the same string without accents.
     text = re.sub(r"(?<!\w)gi(?!\w)", "gi" if re.search(r"\bGI\b|\bgi cua\b", message) else "", text)
     if re.search(r"\bchi so duong huyet\b", fold(message)):

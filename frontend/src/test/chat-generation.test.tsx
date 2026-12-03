@@ -26,7 +26,8 @@ vi.mock("../store/UserDataProvider", () => ({
   }),
 }));
 vi.mock("../lib/config", () => ({ API_MODE: "api", RAG_ENABLED: true }));
-vi.mock("../features/chatbot/services/chatService", () => ({
+vi.mock("../features/chatbot/services/chatService", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../features/chatbot/services/chatService")>(),
   rag: {
     sessions: vi.fn().mockResolvedValue([]),
     chat: mocks.chat,
@@ -150,4 +151,35 @@ it("reopens the saved thread after a reload without repeating the generation act
   expect(await screen.findByText("Đã lưu thực đơn ngày 02/01/2030.")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Kiểm tra và tạo thực đơn" })).toBeNull();
   expect(mocks.generate).not.toHaveBeenCalled();
+});
+
+it("shows food clarification and submits a candidate ID in the same conversation", async () => {
+  mocks.chat.mockResolvedValueOnce({
+    session_id: "session-1",
+    message_id: "food-1",
+    answer: "Bạn chọn loại phở cần tra nhé.",
+    clarification_question: "Bạn thường ăn tô cỡ nào?",
+    citations: [],
+    warnings: [],
+    food_result: {
+      unresolved: [{ candidates: [{ id: "nin_dishes:15067", name: "Phở bò", dataset: "nin_dishes" }] }],
+    },
+  }).mockResolvedValueOnce({
+    session_id: "session-1",
+    message_id: "food-2",
+    answer: "Đây là số liệu theo bản ghi bạn chọn.",
+    citations: [],
+    warnings: [],
+  });
+  render(<MemoryRouter><ChatPage /></MemoryRouter>);
+  fireEvent.change(screen.getByRole("textbox", { name: "Nhập câu hỏi" }), {
+    target: { value: "Phở có nhiều calo không?" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Gửi câu hỏi" }));
+  expect(await screen.findByText("Bạn thường ăn tô cỡ nào?")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Phở bò" }));
+  expect(await screen.findByText("Đây là số liệu theo bản ghi bạn chọn.")).toBeVisible();
+  expect(mocks.chat.mock.calls[1].slice(0, 2)).toEqual(["nin_dishes:15067", "session-1"]);
+  expect(screen.getByText("Phở bò")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Phở bò" })).toBeNull();
 });

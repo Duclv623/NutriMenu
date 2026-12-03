@@ -264,3 +264,57 @@ it("explains a verified zero GL without assigning a GI", () => {
   render(<FoodDetail food={sourceFood} onClose={vi.fn()} />);
   expect(screen.getByText(/GI không áp dụng. GL bằng 0/)).toBeVisible();
 });
+
+it("shows verified study GI and portion GL with the study attribution", () => {
+  Object.assign(sourceFood, {
+    recipeSource: "GI_PUBLISHED_GIL_1747",
+    estimatedGi: 38,
+    glycemicLoad: 9.5,
+    sourceUrl: "https://www.holistaco.com/report.pdf",
+    nutritionQualityJson: JSON.stringify({
+      glycemicEvidence: { status: "MATCHED_MEASURED_GI" },
+      perFieldEvidence: {
+        estimatedGi: { method: "MATCHED_MEASURED_GI", sourceUrl: "https://www.holistaco.com/report.pdf" },
+      },
+    }),
+  });
+  render(<FoodDetail food={sourceFood} onClose={vi.fn()} />);
+  expect(screen.getByText("Báo cáo thử nghiệm GI")).toBeVisible();
+  expect(screen.getByText(/GI 38 · GL 9,5 mỗi khẩu phần/)).toBeVisible();
+  expect(screen.getByRole("link", { name: "Nguồn phép đo GI" })).toHaveAttribute("href", sourceFood.sourceUrl);
+  expect(screen.queryByRole("link", { name: "Xem nguồn Viện Dinh dưỡng" })).not.toBeInTheDocument();
+});
+
+it("shows a published test portion without offering medical meal actions", () => {
+  Object.assign(sourceFood, {
+    recipeSource: "GI_PUBLISHED_ATK21_1804",
+    browseStudyReference: true,
+    solverEligible: false,
+    estimatedGi: 32,
+    glycemicLoad: 8,
+    nutritionQualityJson: JSON.stringify({
+      browseStudyReference: true,
+      glycemicEvidence: { status: "MATCHED_MEASURED_GI" },
+    }),
+  });
+  render(<FoodDetail food={sourceFood} onClose={vi.fn()} />);
+  expect(screen.getByText(/GI 32 · GL 8 theo phần thử/)).toBeVisible();
+  expect(screen.getByText(/Dữ liệu chưa đủ để đưa vào thực đơn/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Khẩu phần" })).not.toBeInTheDocument();
+});
+
+it("labels low-carb GL as a screening value", () => {
+  Object.assign(sourceFood, {
+    recipeSource: "NIN_BULK_VPF_000018",
+    browseStudyReference: false,
+    solverEligible: false,
+    estimatedGi: undefined,
+    glycemicLoad: undefined,
+    nutritionQualityJson: JSON.stringify({
+      medicalEligible: false,
+      glycemicEvidence: { status: "LOW_CARB_GL_SCREENING", screening: { screeningGl: 4.6 } },
+    }),
+  });
+  render(<FoodDetail food={sourceFood} onClose={vi.fn()} />);
+  expect(screen.getByText(/GL sàng lọc 4,6 theo giả định GI 100 và lượng Glucid theo nguồn NIN/)).toBeVisible();
+});

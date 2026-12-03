@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { createDemoData } from "../data/seed";
+import { PlanToolDialog } from "../features/meals/components/PlanTools";
 import { MealPlannerPage } from "../features/meals/pages/MealPlannerPage";
 import { FoodDetail } from "../features/catalog/components/FoodDetail";
 import { addDays } from "../utils";
@@ -45,6 +46,16 @@ it("opens the weekly planner directly from a day that already has a plan and sen
   expect(mocks.reload).toHaveBeenCalledWith(true);
 });
 
+it("uses the full carbohydrate target for 3500 kcal in the medical form", () => {
+  const selectedDate = "2026-11-26";
+  render(<MemoryRouter initialEntries={[`/thuc-don?date=${selectedDate}`]}><MealPlannerPage /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "Tạo thực đơn 7 ngày" }));
+  const dialog = screen.getByRole("dialog");
+  fireEvent.change(within(dialog).getByLabelText("Chế độ thực đơn"), { target: { value: "MEDICAL" } });
+  fireEvent.change(within(dialog).getByLabelText("Mục tiêu năng lượng (kcal)"), { target: { value: "3500" } });
+  expect(within(dialog).getByLabelText("Mục tiêu carb thuần (g)")).toHaveValue(481.3);
+});
+
 it("clearing a disliked food uses DELETE for dislike rather than deleting an unrelated favourite", async () => {
   const food = workspace.foods[0];
   workspace.disliked = [food.id];
@@ -56,4 +67,28 @@ it("clearing a disliked food uses DELETE for dislike rather than deleting an unr
   expect(fetcher).toHaveBeenCalledWith(`/api/foods/tools/users/me/dishes/${food.id}/dislike`, expect.objectContaining({ method: "DELETE" }));
   const next = mocks.update.mock.calls[0][0](workspace);
   expect(next.disliked).toEqual([]);
+});
+
+it("shows only foods eligible for the saved plan mode and profile when choosing a replacement", () => {
+  const reference = workspace.foods[0];
+  const option = (id: string, name: string, medicalEligible: boolean) => ({
+    ...reference, id, name, listed: true, role: "VEGGIE_DISH", meals: ["lunch"] as const,
+    recipeSource: "NIN_BULK_" + id, catalogSelectable: true, isHistoricalOnly: false,
+    solverEligible: true, ingredientsComplete: true,
+    nutritionQualityJson: JSON.stringify({ medicalEligible }),
+  });
+  workspace.foods = [
+    option("1", "Cà rốt luộc", true), option("2", "Đậu Hà Lan", true),
+    option("3", "Rau cải luộc", false), option("4", "Rau xào tôm", true),
+  ].map((food) => ({ ...food, meals: [...food.meals] }));
+  workspace.profile.allergies = [];
+  workspace.profile.excludedFoods = ["tôm"];
+  const demoPlan = createDemoData().plans[0];
+  const item = { ...demoPlan.items[0], dishId: "1", meal: "lunch" as const };
+  const plan = { ...demoPlan, planningMode: "MEDICAL" as const, items: [item] };
+  render(<MemoryRouter><PlanToolDialog tool={{ kind: "replace", item }} plan={plan} date={plan.date} onClose={() => {}} /></MemoryRouter>);
+  const select = within(screen.getByRole("dialog")).getByRole("combobox", { name: "Món thay thế" });
+  expect(within(select).getByRole("option", { name: "Đậu Hà Lan" })).toBeInTheDocument();
+  expect(within(select).queryByRole("option", { name: "Rau cải luộc" })).not.toBeInTheDocument();
+  expect(within(select).queryByRole("option", { name: "Rau xào tôm" })).not.toBeInTheDocument();
 });

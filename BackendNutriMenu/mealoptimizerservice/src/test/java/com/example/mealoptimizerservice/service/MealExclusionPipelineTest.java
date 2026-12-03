@@ -1,7 +1,10 @@
 package com.example.mealoptimizerservice.service;
 
 import com.example.mealoptimizerservice.client.FoodCatalogIntegrationClient;
+import com.example.mealoptimizerservice.config.OptimizerConfiguration;
+import com.example.mealoptimizerservice.dto.DishSolverDto;
 import com.example.mealoptimizerservice.dto.request.GenerateDailyMealRequest;
+import com.example.mealoptimizerservice.dto.request.GenerateWeeklyMealRequest;
 import com.example.mealoptimizerservice.dto.request.MealEditPolicy;
 import com.example.mealoptimizerservice.dto.request.SwapSingleDishRequest;
 import com.example.mealoptimizerservice.entity.MealPlan;
@@ -9,16 +12,25 @@ import com.example.mealoptimizerservice.entity.MealPlanItem;
 import com.example.mealoptimizerservice.entity.enums.MedicalTag;
 import com.example.mealoptimizerservice.entity.enums.PlanningMode;
 import com.example.mealoptimizerservice.entity.MealSlotTemplate;
+import com.example.mealoptimizerservice.entity.SolverWeightProfile;
+import com.example.mealoptimizerservice.entity.enums.DishRole;
+import com.example.mealoptimizerservice.entity.enums.IngredientGroup;
 import com.example.mealoptimizerservice.entity.enums.MealSlot;
 import com.example.mealoptimizerservice.dao.repository.*;
 import com.example.mealoptimizerservice.solver.CpSatMealOptimizationEngine;
+import com.google.ortools.Loader;
 import org.junit.jupiter.api.Test;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Optional;
 import java.util.Set;
+import java.time.LocalDate;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -88,5 +100,78 @@ class MealExclusionPipelineTest {
         assertThrows(StopAtCatalog.class,()->service.generateOptimalDailyMealPlan(12L,request));
         verify(catalog).fetchCandidatesForSolver(eq(12L),any(),any(),eq(Set.of(8L)),any(),any());
         verify(plans,never()).findRecentDishIdsByUserId(any(),any(),any());
+    }
+
+    @Test void personalMedicalWeekCanReuseDishesWhileKeepingAllergyAndExplicitExclusions() throws Exception {
+        Loader.loadNativeLibraries();
+        var templates = mock(MealSlotTemplateRepository.class);
+        var weights = mock(SolverWeightProfileRepository.class);
+        var slots = new ArrayList<MealSlotTemplate>();
+        when(templates.saveAll(anyList())).thenAnswer(call -> {
+            slots.addAll(call.getArgument(0));
+            return slots;
+        });
+        new OptimizerConfiguration(weights, templates).seedOptimizerDefaults().run();
+        when(templates.findByTemplateCodeOrderByIdAsc("STANDARD_4_MEALS")).thenReturn(slots);
+        when(weights.findFirstByIsDefaultTrue()).thenReturn(Optional.of(SolverWeightProfile.builder()
+                .maxTimeSeconds(1.5).numSearchWorkers(1).build()));
+
+        var dishes = new ArrayList<DishSolverDto>();
+        dishes.add(testDish(1, MealSlot.BREAKFAST, DishRole.COMPOSITE_DISH, 50, 15));
+        dishes.add(testDish(2, MealSlot.AFTERNOON_SNACK, DishRole.SNACK, 16, 5));
+        for (MealSlot meal : List.of(MealSlot.LUNCH, MealSlot.DINNER)) {
+            dishes.add(testDish(dishes.size() + 1, meal, DishRole.MAIN_STARCH, 40, 12));
+            dishes.add(testDish(dishes.size() + 1, meal, DishRole.PROTEIN_DISH, 0, 0));
+            dishes.add(testDish(dishes.size() + 1, meal, DishRole.VEGGIE_DISH, 8, 3));
+            dishes.add(testDish(dishes.size() + 1, meal, DishRole.SOUP, 4, 1));
+        }
+
+        var catalog = mock(FoodCatalogIntegrationClient.class);
+        var allergies = Set.of(MedicalTag.ALLERGEN_EGG, MedicalTag.ALLERGEN_SOY);
+        var exclusions = Set.of(99L);
+        when(catalog.fetchCandidatesForSolver(eq(12L), any(), eq(allergies), eq(exclusions), any(), eq(PlanningMode.MEDICAL)))
+                .thenReturn(dishes);
+        var plans = mock(MealPlanRepository.class);
+        when(plans.saveAndFlush(any())).thenAnswer(call -> {
+            MealPlan plan = call.getArgument(0);
+            plan.setId((long) plan.getPlanDate().getDayOfMonth());
+            plan.setVersion(0L);
+            return plan;
+        });
+        var executor = new ThreadPoolTaskExecutor();
+        executor.initialize();
+        try {
+            var service = new MealOptimizerService(weights, templates, plans, mock(CuratedFallbackPlanRepository.class),
+                    mock(SolverAuditLogRepository.class), catalog, new CpSatMealOptimizationEngine(),
+                    mock(DiabeticClinicalTargetCalculator.class), null, executor);
+            LocalDate start = LocalDate.of(2026, 12, 1);
+            var daily = GenerateDailyMealRequest.builder().patientContraindications(allergies).excludedDishIds(exclusions).build();
+            var week = GenerateWeeklyMealRequest.builder().startDate(start).dailyTargetTemplate(daily).build();
+            var results = service.generateWeeklyMealPlans(12L, week);
+            assertEquals(7, results.size());
+            for (int day = 0; day < 7; day++) {
+                var result = results.get(day);
+                assertEquals(start.plusDays(day), result.getPlanDate());
+                assertEquals(PlanningMode.MEDICAL, result.getPlanningMode());
+                assertTrue(result.getActualTotalGl().compareTo(daily.getMaxDailyGl()) <= 0);
+                assertTrue(result.getActualCaloriesKcal().subtract(daily.getTargetCaloriesKcal()).abs()
+                        .compareTo(new java.math.BigDecimal("160")) <= 0);
+            }
+            verify(catalog, times(7)).fetchCandidatesForSolver(eq(12L), any(), eq(allergies), eq(exclusions), any(), eq(PlanningMode.MEDICAL));
+            daily.setTargetCaloriesKcal(new java.math.BigDecimal("3500"));
+            assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
+                    () -> service.generateWeeklyMealPlans(12L, week));
+            verify(plans, times(7)).saveAndFlush(any());
+        } finally {
+            executor.shutdown();
+        }
+    }
+
+    private DishSolverDto testDish(long id, MealSlot slot, DishRole role, long carb, long gl) {
+        return DishSolverDto.builder().dishId(id).code("NIN_BULK_TEST_" + id).nameVi("Synthetic dish " + id)
+                .validMealSlots(Set.of(slot)).role(role).ingredientGroup(IngredientGroup.MIXED)
+                .minServingX2(2).maxServingX2(2).stepServingX2(2)
+                .caloriesX10(1600L).netCarbX10(carb * 10).glX10(gl * 10).proteinX10(70L).fatX10(50L)
+                .fiberX10(21L).sodiumX10(600L).cholesterolX10(30L).build();
     }
 }

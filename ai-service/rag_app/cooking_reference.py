@@ -103,6 +103,10 @@ def uses_ground_meat(text):
 
 def direct_cooking_revision(text, question, history):
     q = fold(text)
+    user_topic = " ".join(fold(turn) for turn in [question, *(t["question"] for t in history)])
+    meat = r"\b(?:thit|tom|hai san|xuong|nuoc dung (?:ga|bo|heo)|nuoc mam)\b"
+    if re.search(r"\bcanh rau\b", user_topic) and not re.search(meat, user_topic) and re.search(meat, q):
+        return "Người dùng hỏi canh rau. Chỉ dùng rau và gia vị, không thêm thịt, hải sản hoặc nước dùng từ thịt."
     if uses_ground_meat(text) and not COOK_GROUND_MEAT.search(q):
         return ("Nếu dùng thịt băm/xay sống, ghi rõ bước nấu chín kỹ thịt trước khi ăn. "
                 "Nếu món nhanh hoặc chỉ có nồi cơm điện, ưu tiên nguyên liệu đã chín.")

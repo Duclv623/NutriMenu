@@ -1,5 +1,5 @@
 import { API_MODE, RAG_ENABLED } from "../../../lib/config";
-import { demoReply, loadConversation, rag, ragDocumentUrl } from "../services/chatService";
+import { demoReply, foodChoices, loadConversation, rag, ragDocumentUrl } from "../services/chatService";
 import {
   useEffect,
   useLayoutEffect,
@@ -28,6 +28,7 @@ import { useApp } from "../../../store/UserDataProvider";
 import type {
   Citation,
   Conversation,
+  FoodChoice,
   MealResult,
   Message,
   Plan,
@@ -306,9 +307,11 @@ export function ChatPage() {
     e?: FormEvent,
     suggestion?: string,
     choice?: { itemId: string; action: string },
+    selectedFood?: FoodChoice,
   ) {
     e?.preventDefault();
-    const message = (suggestion || input).trim();
+    const message = (selectedFood?.id || suggestion || input).trim();
+    const displayMessage = selectedFood?.name || message;
     if (
       !message ||
       busy ||
@@ -326,11 +329,11 @@ export function ChatPage() {
     const ticket = ++requestNumber.current;
     beforeRequest.current = before;
     sentText.current = message;
-    const pending: Message = { id: uid(), role: "user", text: message };
+    const pending: Message = { id: uid(), role: "user", text: displayMessage };
     const next = {
       ...before,
       messages: [...before.messages, pending],
-      title: before.messages.length ? before.title : message.slice(0, 50),
+      title: before.messages.length ? before.title : displayMessage.slice(0, 50),
       updatedAt: new Date().toISOString(),
       loaded: true,
     };
@@ -379,6 +382,8 @@ export function ChatPage() {
               text: result.answer,
               citations: result.citations,
               warnings: result.warnings,
+              clarificationQuestion: result.clarification_question || undefined,
+              foodChoices: foodChoices(result),
               historySaved: saved,
               mealResult: result.meal_result || undefined,
             },
@@ -763,6 +768,19 @@ export function ChatPage() {
                       {m.role === "assistant" ? "NutriGuide" : "Bạn"}
                     </small>
                     <div className="message-text">{m.text}</div>
+                    {m.clarificationQuestion && !m.text.includes(m.clarificationQuestion) && (
+                      <p className="message-text">{m.clarificationQuestion}</p>
+                    )}
+                    {m.id === chat.messages.at(-1)?.id && m.foodChoices?.map((food) => (
+                      <Button
+                        key={food.id}
+                        variant="secondary"
+                        disabled={busy || !!applying}
+                        onClick={() => void send(undefined, undefined, undefined, food)}
+                      >
+                        {food.name}
+                      </Button>
+                    ))}
                     {!!m.citations?.length && (
                       <div className="citations">
                         <span>

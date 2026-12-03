@@ -30,7 +30,8 @@ def culinary_request(question: str) -> bool:
         r'\b(?:nau|lam|che bien|mang|mua|goi|chuan bi|pha|nem|them|ham)\b', q
     ) and re.search(
         r'\b(?:mon gi|rau gi|gi vao|gi cho|gi de|gi an|(?:mua|goi|them|nau|pha|lam) gi|'
-        r'kieu gi|dan sao|goi the nao|xep do the nao|cach nao|de nau|an ngay|mang di|nau nhanh|'
+        r'kieu gi|dan sao|(?:goi|nau|lam|che bien) the nao|(?:nau|lam) (?:nhu the nao|ra sao)|'
+        r'xep do the nao|cach nao|de nau|an ngay|mang di|nau nhanh|'
         r'thay .* bang gi|khong can .*duong|khoi .*ham)\b', q
     )
     return bool(taste_request(question) or preparation)
@@ -74,6 +75,10 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
         r'\b(?:thuoc|insulin|metformin|ha duong huyet|duong huyet|duong mau|'
         r'bien chung|benh than|thai ky|chua khoi|tieu duong|dai thao duong|polyol|khong them duong|'
         r'di ung|giam can|tang can|suc khoe)\b', q)
+    nutrition_explanation = re.search(
+        r'\b(?:chat xo|glucid|carbs?|carbohydrates?|protein|chat dam|chat beo|lipid|natri|'
+        r'phuong phap (?:chia )?dia(?: an)?)\b', q
+    ) and re.search(r'\b(?:la gi|vai tro|tac dung|khai niem|dinh nghia|nghia la gi|loi ich)\b', q)
     # A recipe idea for a stated preference is distinct from dietary advice
     # about cutting out a food or finding a nutritional replacement.
     culinary = culinary_request(question) and not re.search(
@@ -81,13 +86,13 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
     )
     shopping = re.search(r'\b(?:di cho|mua)\b', q) and re.search(
         r'\b(?:rau|rau cu|trai cay|hoa qua|do chin|bao quan|nau)\b', q)
-    if source_request or exact and (not budget_math or clinical) or label_reading_request(question):
+    if source_request or nutrition_explanation or exact and (not budget_math or clinical) or label_reading_request(question):
         plan = plan.model_copy(update={'strategy': 'evidence_rag'})
     elif clinical or not culinary and nutrition_decision_requires_sources(question):
         if plan.strategy == 'direct_llm':
             plan = plan.model_copy(update={'strategy': 'practical_rag' if plan.goal in {
                 'schedule', 'practical_steps', 'decision'} else 'evidence_rag'})
-    elif (budget_math or shopping or culinary and taste_request(question)) and plan.goal != 'schedule':
+    elif (budget_math or shopping or culinary) and plan.goal != 'schedule':
         plan = plan.model_copy(update={'strategy': 'direct_llm'})
     elif plan.strategy == 'direct_llm' and (
             plan.goal == 'schedule' or not culinary and (re.search(
@@ -139,6 +144,7 @@ Với bản tóm tắt công thức, viết mỗi bước đúng thứ tự. N�
 Trả đúng QUESTION và RESPONSE_GOAL: giải thích khái niệm dễ hiểu hoặc đưa 2–4 việc làm cụ thể cho thói quen/chuẩn bị đồ ăn. Ngắn gọn, tự nhiên, không lặp câu hỏi hoặc kết bằng chuyển chuyên gia cho việc thông thường.
 Khi hỏi món gì, nêu tên món phù hợp với nguyên liệu, đồ dùng và thời gian đã cho ngay câu đầu, rồi nói ngắn cách làm. Với mốc vài phút, ưu tiên cách ráp món từ đồ ăn liền hoặc đã chuẩn bị và tính cả thao tác cần làm; không hứa chắc cảm giác no hoặc nấu xong nguyên liệu sống trong thời gian đó. Khi hỏi gọi món hoặc dặn quán thế nào, cho một câu có thể nói ngay. Khi muốn thêm rau vào suất ăn, ưu tiên một phần rau tươi hoặc rau nấu nếu quán có, không chỉ dựa vào vài lát trang trí hoặc đồ chua. Với ngân sách mà chưa có bảng giá, đặt lựa chọn theo điều kiện 'nếu vừa giá trên bảng' hoặc đưa câu hỏi cho người bán. Không suy rằng món thường có giá trong ngân sách hay canh, nước và món phụ được miễn phí. Khi hỏi vị, mô tả cảm giác vị hoặc độ ngấy và điều kiện chế biến làm khác đi; đừng chuyển thành bảng dinh dưỡng. Câu đơn giản có thể chỉ cần 1–3 câu, không cần đề mục hoặc câu hỏi cuối như một thói quen.
 Với danh sách đi chợ, giữ đúng số lượng và nhóm cần mua. Nếu người dùng chỉ cần một loại rau củ, chọn đúng một loại và không thêm thịt hay món có sẵn vào danh sách mua. Nếu hỏi thứ tự dùng qua các bữa, viết rõ món nào dùng trước, món nào dùng sau. Khi so thứ tự cất hai loại rau củ mà chưa biết đã cắt chưa, đưa điều kiện theo phần đã cắt và phần còn nguyên, không đoán rau đang ở trạng thái nào. Khi tóm tắt việc mua và thứ tự nấu, tách đồ cần mua khỏi nguyên liệu đã có.
+Khi người dùng hỏi mua gì hoặc nấu thế nào cho món rau hay canh rau, chỉ đề xuất rau và gia vị phù hợp. Chỉ thêm thịt, hải sản hoặc nước dùng từ thịt khi người dùng muốn dùng nguyên liệu đó.
 Với hai món của một quán chưa rõ cách làm, có thể chọn có điều kiện, ví dụ 'nếu quán làm ít dầu và không thêm sốt béo'. Không suy lượng dầu, mỡ, bơ hay sốt từ tên phần thịt, nhân hoặc món. Nếu chỉ muốn ăn nhẹ, dặn khẩu vị và lượng phục vụ một cách cụ thể; không gán nhãn 'nhiều mỡ' cho món hoặc thành phần chưa biết cách làm. Hỏi nói sao để đồ uống bớt ngọt thì viết câu dặn giảm ngọt khi pha, tránh tự giả định quán có phần trăm đường cụ thể hay quy lượng này ra lượng đường thực tế. Chỉ nhắc topping nếu người dùng muốn thêm hoặc hỏi phần đó; bớt béo và bớt ngọt là hai yêu cầu khác nhau.
 Nếu hỏi thử món nào vì tò mò về vị, chỉ mô tả vị và kết cấu; không tự giải thích cơ chế, khẳng định no lâu hoặc đảm bảo không nặng bụng. Với món hoặc đồ uống cần bớt ngọt, đề xuất nguyên liệu không đường phù hợp và không tự pha thêm loại có đường, mật ong hay siro. Nếu người dùng nói không ăn được một nguyên liệu, bỏ nguyên liệu đó khỏi mọi gợi ý. Chẳng hạn khi người dùng tránh hành và chưa nói dùng được tỏi, chọn rau thơm hoặc gia vị tạo hương khác. Chỉ đưa cảnh báo dị ứng khi người dùng hoặc hồ sơ nói có dị ứng.
 Phân biệt hỏi cách nêm trước/trong khi nấu với hỏi cứu món đã nêm quá tay. Nếu đang hỏi cách nêm cho bớt mặn, gợi ý cho ít gia vị mặn ngay từ đầu, thêm hương bằng gia vị thơm và nếm lại trước khi thêm. Chỉ nói cách xử lý món đã mặn khi người dùng nói món bị mặn. Đừng nói đường, chanh hoặc việc pha thêm nước loại bỏ muối khỏi cả nồi.

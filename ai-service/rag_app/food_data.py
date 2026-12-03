@@ -18,7 +18,7 @@ from rag_app.config import ROOT
 from rag_app.data_quality import review_record
 from rag_app.food_reference import load_food_references
 from rag_app.retrieval import fold
-from rag_app.safety import food_quantity_text, is_intake_advice
+from rag_app.safety import food_quantity_text, is_glycemic_comparison, is_intake_advice
 
 DATA = ROOT/'data/structured'
 SOURCES = {
@@ -295,7 +295,7 @@ class FoodCatalog:
         return [{**self.get(r['id']),'match_score':round(score,2)} for score,_,r in ranked[:limit]]
 
     def looks_like_lookup(self,query):
-        if is_intake_advice(query):
+        if is_intake_advice(query) or is_glycemic_comparison(query):
             return False
         q=food_quantity_text(query)
         return bool(re.search(r'\b(?:nin_foods|nin_dishes|fct2007|usda):[a-z0-9-]+\b',q)
@@ -369,10 +369,14 @@ class FoodCatalog:
                     and all(canonical(f, '') in {'energy', 'protein', 'fat', 'carbohydrate', 'fiber'} for f in fields)):
                 return FoodPlan(operation='sum', items=items, nutrients=fields)
             return None
-        match = re.fullmatch(r'\s*(\d+(?:[.,]\d+)?)\s*(g|gram|gam|kg|ml)\s+(.+?)\s+(?:có\s+)?bao nhiêu\s+(.+?)[?!.]*\s*', question, re.I)
+        quantity = r'(?P<amount>\d+(?:[.,]\d+)?)\s*(?P<unit>g|gram|gam|kg|ml)'
+        suffix = r'\s+(?:có\s+)?bao nhiêu\s+(?P<nutrients>.+?)[?!.]*\s*'
+        match = re.fullmatch(rf'\s*{quantity}\s+(?P<name>.+?){suffix}', question, re.I)
+        if not match:
+            match = re.fullmatch(rf'\s*(?P<name>.+?)\s+{quantity}{suffix}', question, re.I)
         if not match:
             return None
-        amount, unit, name, nutrients = match.groups()
+        amount, unit, name, nutrients = (match[key] for key in ("amount", "unit", "name", "nutrients"))
         if re.search(r'\b(?:va|voi|tong|so sanh|theo|2007|bang|sach)\b', fold(name)):
             return None
         fields = [s.strip(' ?!.') for s in re.split(r'\s+và\s+|,', nutrients, flags=re.I)]

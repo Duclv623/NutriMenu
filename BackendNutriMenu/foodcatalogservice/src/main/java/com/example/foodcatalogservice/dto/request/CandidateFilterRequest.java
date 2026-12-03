@@ -29,5 +29,5 @@ public class CandidateFilterRequest {
     @Builder.Default
     private Set<MealSlot> requiredMealSlots = EnumSet.allOf(MealSlot.class);
     @Builder.Default
-    private Integer maxCandidatesPerRole = 25;
+    private Integer maxCandidatesPerRole = 100;
 }

@@ -15,6 +15,8 @@ export type Ingredient = {
   sourceAmountText?: string | null;
 };
 export type Food = {
+  estimatedGi?: number | null;
+  glycemicLoad?: number | null;
   giLevel?: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
   listed?: boolean;
   id: string;
@@ -36,6 +38,7 @@ export type Food = {
   role?: string;
   servingRules?: { min: number; max: number; step: number };
   ingredientsComplete?: boolean;
+  exclusionIngredientsComplete?: boolean;
   ingredientBasis?: "raw" | "cooked" | "source";
   sourceRecordId?: string | null;
   recipeSource?: string;
@@ -43,6 +46,7 @@ export type Food = {
   nutritionBasis?: string | null;
   carbohydrateDefinition?: string | null;
   nutritionQualityJson?: string | null;
+  browseStudyReference?: boolean;
   solverEligible?: boolean | null;
   catalogSelectable?: boolean;
   isHistoricalOnly?: boolean;
@@ -126,12 +130,16 @@ export type Citation = {
   section?: string;
   pdf_pages?: number[];
 };
+export type FoodChoice = { id: string; name: string; dataset?: string };
+
 export type Message = {
   id: string;
   role: "user" | "assistant";
   text: string;
   citations?: Citation[];
   warnings?: string[];
+  clarificationQuestion?: string;
+  foodChoices?: FoodChoice[];
   feedback?: string;
   remoteId?: string;
   historySaved?: boolean;

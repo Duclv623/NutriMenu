@@ -3,33 +3,35 @@
   "datasetId": "nin-bulk-20261126",
   "sourceCount": 1023,
   "exportedBrowsableCount": 1023,
-  "generalEligibleCount": 599,
-  "generalPendingCount": 424,
+  "generalEligibleCount": 628,
+  "generalPendingCount": 395,
   "clinicalCompletenessClaimed": false,
-  "medicalEligibleCount": 2,
+  "medicalEligibleCount": 8,
   "medicalRoleCounts": {
-    "PROTEIN_DISH": 2
+    "PROTEIN_DISH": 8
   },
   "glycemicStatusCounts": {
-    "MISSING": 981,
-    "REFERENCE_PENDING_MATCH": 40,
-    "NOT_APPLICABLE_ZERO_CARBOHYDRATE": 2
+    "MISSING": 927,
+    "REFERENCE_PENDING_MATCH": 35,
+    "LOW_CARB_GL_SCREENING": 53,
+    "NOT_APPLICABLE_ZERO_CARBOHYDRATE": 8
   },
   "generalRoleCounts": {
     "COMPOSITE_DISH": 258,
-    "SNACK": 148,
-    "PROTEIN_DISH": 130,
-    "VEGGIE_DISH": 18,
+    "SNACK": 157,
+    "PROTEIN_DISH": 140,
+    "VEGGIE_DISH": 30,
     "MAIN_STARCH": 24,
-    "SOUP": 21
+    "SOUP": 19
   },
-  "eggSoyAbsenceConfirmedGeneralCount": 57,
+  "eggSoyAbsenceConfirmedGeneralCount": 94,
   "eggSoyAbsenceConfirmedRoleCounts": {
-    "SNACK": 22,
-    "MAIN_STARCH": 15,
-    "PROTEIN_DISH": 15,
+    "SNACK": 35,
+    "MAIN_STARCH": 16,
+    "PROTEIN_DISH": 29,
     "COMPOSITE_DISH": 2,
-    "VEGGIE_DISH": 3
+    "SOUP": 1,
+    "VEGGIE_DISH": 11
   },
   "blockerCounts": {
     "OCR_UNCERTAINTY_PENDING_REVIEW": 140,
@@ -37,25 +39,25 @@
     "MISSING_SOURCE_sodiumMg": 85,
     "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS": 217,
     "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED": 268,
-    "MISSING_SOURCE_fatG": 44,
+    "MISSING_SOURCE_fatG": 28,
     "MISSING_SOURCE_proteinG": 3,
-    "MISSING_SOURCE_totalCarbG": 30,
-    "ROLE_UNRESOLVED": 43,
+    "MISSING_SOURCE_totalCarbG": 22,
+    "ROLE_UNRESOLVED": 17,
     "MISSING_SOURCE_caloriesKcal": 3
   },
   "unknownFieldCounts": {
-    "fiberG": 709,
+    "fiberG": 690,
     "potassiumMg": 443,
     "estimatedGi": 1023,
     "purineMg": 1023,
     "saturatedFatG": 1023,
-    "glycemicLoad": 1021,
-    "cholesterolMg": 331,
+    "glycemicLoad": 1015,
+    "cholesterolMg": 293,
     "sodiumMg": 85,
-    "fatG": 36,
+    "fatG": 28,
     "proteinG": 3,
-    "totalCarbG": 24,
-    "netCarbG": 24,
+    "totalCarbG": 22,
+    "netCarbG": 22,
     "caloriesKcal": 3
   },
   "imageHashValidatedCount": 1023,
@@ -3924,7 +3926,7 @@
       "code": "NIN_BULK_HAN_113108",
       "sourceCode": "HAN-113108",
       "nameVi": "Cánh gà nướng",
-      "role": "SOUP",
+      "role": "PROTEIN_DISH",
       "generalEligible": false,
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
@@ -4335,7 +4337,6 @@
       "blockers": [],
       "unknownFields": [
         "fiberG",
-        "cholesterolMg",
         "potassiumMg",
         "estimatedGi",
         "purineMg",
@@ -4345,7 +4346,6 @@
       "medicalEligible": false,
       "medicalBlockers": [
         "MISSING_fiberG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -4373,8 +4373,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -4382,12 +4380,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "REFERENCE_PENDING_MATCH",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -4578,11 +4574,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "PRESENT",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -5562,7 +5558,6 @@
       "unknownFields": [
         "fatG",
         "fiberG",
-        "cholesterolMg",
         "potassiumMg",
         "estimatedGi",
         "purineMg",
@@ -5574,7 +5569,6 @@
         "MISSING_SOURCE_fatG",
         "MISSING_fiberG",
         "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -5585,9 +5579,9 @@
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -5779,7 +5773,6 @@
       "blockers": [],
       "unknownFields": [
         "fiberG",
-        "cholesterolMg",
         "potassiumMg",
         "estimatedGi",
         "purineMg",
@@ -5789,7 +5782,6 @@
       "medicalEligible": false,
       "medicalBlockers": [
         "MISSING_fiberG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -10272,11 +10264,9 @@
       "code": "NIN_BULK_HAP_213023",
       "sourceCode": "HAP-213023",
       "nameVi": "Bì bò",
-      "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "ROLE_UNRESOLVED"
-      ],
+      "role": "PROTEIN_DISH",
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "fiberG",
         "potassiumMg",
@@ -10287,7 +10277,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
@@ -10387,10 +10376,8 @@
       "sourceCode": "HAP-213026",
       "nameVi": "Sủi dìn",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "ROLE_UNRESOLVED"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "fiberG",
         "potassiumMg",
@@ -10401,7 +10388,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
@@ -12109,7 +12095,6 @@
       "blockers": [],
       "unknownFields": [
         "fiberG",
-        "cholesterolMg",
         "potassiumMg",
         "estimatedGi",
         "purineMg",
@@ -12119,7 +12104,6 @@
       "medicalEligible": false,
       "medicalBlockers": [
         "MISSING_fiberG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -13522,7 +13506,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "potassiumMg",
         "estimatedGi",
         "purineMg",
@@ -13531,11 +13514,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -13559,8 +13541,7 @@
       "generalEligible": false,
       "blockers": [
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
-        "MISSING_SOURCE_totalCarbG"
+        "ROLE_UNRESOLVED"
       ],
       "unknownFields": [
         "potassiumMg",
@@ -13573,7 +13554,6 @@
       "medicalBlockers": [
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
         "ROLE_UNRESOLVED",
-        "MISSING_SOURCE_totalCarbG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -15498,7 +15478,7 @@
       "code": "NIN_BULK_SFF_112030",
       "sourceCode": "SFF-112030",
       "nameVi": "Cánh gà nướng (5 cái)",
-      "role": "SOUP",
+      "role": "PROTEIN_DISH",
       "generalEligible": false,
       "blockers": [
         "OCR_UNCERTAINTY_PENDING_REVIEW"
@@ -17123,7 +17103,7 @@
       "code": "NIN_BULK_SFF_113060",
       "sourceCode": "SFF-113060",
       "nameVi": "Cà phê trứng",
-      "role": "PROTEIN_DISH",
+      "role": "SNACK",
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
@@ -17236,7 +17216,7 @@
       "code": "NIN_BULK_SFF_113069",
       "sourceCode": "SFF-113069",
       "nameVi": "Cánh gà tẩm bột chiên",
-      "role": "SOUP",
+      "role": "PROTEIN_DISH",
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
@@ -19041,9 +19021,7 @@
       "generalEligible": false,
       "blockers": [
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_proteinG",
-        "MISSING_SOURCE_fatG",
         "MISSING_SOURCE_sodiumMg"
       ],
       "unknownFields": [
@@ -19057,9 +19035,7 @@
       "medicalEligible": false,
       "medicalBlockers": [
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_proteinG",
-        "MISSING_SOURCE_fatG",
         "MISSING_SOURCE_sodiumMg",
         "MISSING_proteinG",
         "MISSING_sodiumMg",
@@ -20068,7 +20044,7 @@
       "code": "NIN_BULK_SFF_211037",
       "sourceCode": "SFF-211037",
       "nameVi": "Cà phê dừa",
-      "role": "PROTEIN_DISH",
+      "role": "SNACK",
       "generalEligible": false,
       "blockers": [
         "OCR_UNCERTAINTY_PENDING_REVIEW"
@@ -20563,11 +20539,9 @@
       "code": "NIN_BULK_SFF_211071",
       "sourceCode": "SFF-211071",
       "nameVi": "Bì bò",
-      "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "ROLE_UNRESOLVED"
-      ],
+      "role": "PROTEIN_DISH",
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "fiberG",
         "estimatedGi",
@@ -20577,7 +20551,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
@@ -21145,10 +21118,8 @@
       "sourceCode": "SFF-211114",
       "nameVi": "Sủi dìn",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "ROLE_UNRESOLVED"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "fiberG",
         "estimatedGi",
@@ -21158,7 +21129,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
@@ -22627,9 +22597,9 @@
       "perAllergenStatus": {
         "ALLERGEN_EGG": "PRESENT",
         "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -23358,7 +23328,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -23413,9 +23383,9 @@
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "NEEDS_REVIEW",
@@ -23614,7 +23584,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -23648,7 +23618,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -23682,7 +23652,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "PRESENT",
@@ -23826,14 +23796,14 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "NEEDS_REVIEW",
@@ -23894,7 +23864,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -23929,7 +23899,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -24067,7 +24037,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -24218,13 +24188,13 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "PRESENT",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "PRESENT",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -24331,7 +24301,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -24395,7 +24365,6 @@
       ],
       "unknownFields": [
         "caloriesKcal",
-        "fiberG",
         "cholesterolMg",
         "potassiumMg",
         "estimatedGi",
@@ -24408,7 +24377,6 @@
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
         "MISSING_SOURCE_caloriesKcal",
         "MISSING_caloriesKcal",
-        "MISSING_fiberG",
         "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
@@ -24481,7 +24449,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "PRESENT",
@@ -24515,7 +24483,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -24632,11 +24600,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -24724,10 +24692,8 @@
       "sourceCode": "VPF-000056",
       "nameVi": "Thịt lợn ba chỉ kho tàu",
       "role": "PROTEIN_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_totalCarbG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
@@ -24736,17 +24702,16 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_totalCarbG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "PRESENT",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "PRESENT",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -24808,7 +24773,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -24835,7 +24800,6 @@
       ],
       "unknownFields": [
         "totalCarbG",
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -24846,7 +24810,6 @@
       "medicalBlockers": [
         "MISSING_SOURCE_totalCarbG",
         "MISSING_netCarbG",
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -24918,13 +24881,13 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "PRESENT",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -24977,12 +24940,9 @@
       "code": "NIN_BULK_VPF_000063",
       "sourceCode": "VPF-000063",
       "nameVi": "Bí đỏ luộc",
-      "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "ROLE_UNRESOLVED",
-        "MISSING_SOURCE_fatG"
-      ],
+      "role": "VEGGIE_DISH",
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
@@ -24991,21 +24951,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
-        "MISSING_SOURCE_fatG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "REFERENCE_PENDING_MATCH",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -25016,15 +24974,13 @@
       "code": "NIN_BULK_VPF_000064",
       "sourceCode": "VPF-000064",
       "nameVi": "Bí xanh luộc",
-      "role": "SNACK",
+      "role": "VEGGIE_DISH",
       "generalEligible": false,
       "blockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_fatG"
       ],
       "unknownFields": [
         "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -25032,10 +24988,8 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_fatG",
         "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -25046,9 +25000,9 @@
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -25079,11 +25033,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "PRESENT",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -25097,11 +25051,10 @@
       "code": "NIN_BULK_VPF_000066",
       "sourceCode": "VPF-000066",
       "nameVi": "Củ cải luộc",
-      "role": "SNACK",
+      "role": "VEGGIE_DISH",
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -25109,7 +25062,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -25133,10 +25085,9 @@
       "code": "NIN_BULK_VPF_000067",
       "sourceCode": "VPF-000067",
       "nameVi": "Dạ dày luộc",
-      "role": "SNACK",
+      "role": "PROTEIN_DISH",
       "generalEligible": false,
       "blockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_totalCarbG"
       ],
       "unknownFields": [
@@ -25151,7 +25102,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_totalCarbG",
         "MISSING_netCarbG",
         "MISSING_fiberG",
@@ -25266,13 +25216,10 @@
       "code": "NIN_BULK_VPF_000070",
       "sourceCode": "VPF-000070",
       "nameVi": "Đậu đũa luộc",
-      "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "ROLE_UNRESOLVED"
-      ],
+      "role": "VEGGIE_DISH",
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -25280,21 +25227,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -25306,10 +25251,8 @@
       "sourceCode": "VPF-000071",
       "nameVi": "Đậu cove luộc",
       "role": "VEGGIE_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
@@ -25318,20 +25261,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "REFERENCE_PENDING_MATCH",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "PRIOR_VISUALLY_REVIEWED_SOURCE_RECIPE_EXACT_IMAGE_HASH",
       "cropStatus": "READY",
@@ -25356,16 +25298,16 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "PRESENT",
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "NEEDS_REVIEW",
@@ -25376,10 +25318,9 @@
       "code": "NIN_BULK_VPF_000073",
       "sourceCode": "VPF-000073",
       "nameVi": "Đuôi lợn luộc",
-      "role": "SNACK",
+      "role": "PROTEIN_DISH",
       "generalEligible": false,
       "blockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_totalCarbG"
       ],
       "unknownFields": [
@@ -25393,7 +25334,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_totalCarbG",
         "MISSING_netCarbG",
         "MISSING_fiberG",
@@ -25490,10 +25430,9 @@
       "code": "NIN_BULK_VPF_000076",
       "sourceCode": "VPF-000076",
       "nameVi": "Ghẹ hấp",
-      "role": "SNACK",
+      "role": "PROTEIN_DISH",
       "generalEligible": false,
       "blockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_totalCarbG"
       ],
       "unknownFields": [
@@ -25507,7 +25446,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_totalCarbG",
         "MISSING_netCarbG",
         "MISSING_fiberG",
@@ -25535,10 +25473,8 @@
       "sourceCode": "VPF-000077",
       "nameVi": "Giá đỗ luộc",
       "role": "VEGGIE_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
@@ -25547,7 +25483,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -25558,9 +25493,9 @@
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "PRIOR_VISUALLY_REVIEWED_SOURCE_RECIPE_EXACT_IMAGE_HASH",
       "cropStatus": "READY",
@@ -25607,10 +25542,9 @@
       "code": "NIN_BULK_VPF_000079",
       "sourceCode": "VPF-000079",
       "nameVi": "Lưỡi lợn luộc",
-      "role": "SNACK",
+      "role": "PROTEIN_DISH",
       "generalEligible": false,
       "blockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_totalCarbG"
       ],
       "unknownFields": [
@@ -25624,7 +25558,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_totalCarbG",
         "MISSING_netCarbG",
         "MISSING_fiberG",
@@ -25665,16 +25598,16 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "PRESENT",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -25686,13 +25619,9 @@
       "sourceCode": "VPF-000081",
       "nameVi": "Ngọn su su luộc",
       "role": "VEGGIE_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -25700,22 +25629,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
-        "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -25805,10 +25731,8 @@
       "sourceCode": "VPF-000084",
       "nameVi": "Rau bắp cải luộc",
       "role": "VEGGIE_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
@@ -25817,7 +25741,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -25845,7 +25768,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -25853,7 +25775,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -25918,7 +25839,6 @@
       ],
       "unknownFields": [
         "fatG",
-        "cholesterolMg",
         "potassiumMg",
         "estimatedGi",
         "purineMg",
@@ -25929,7 +25849,6 @@
       "medicalBlockers": [
         "MISSING_SOURCE_fatG",
         "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -25940,9 +25859,9 @@
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -25954,10 +25873,8 @@
       "sourceCode": "VPF-000088",
       "nameVi": "Rau ngót luộc",
       "role": "VEGGIE_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
@@ -25966,20 +25883,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "PRIOR_VISUALLY_REVIEWED_SOURCE_RECIPE_EXACT_IMAGE_HASH",
       "cropStatus": "READY",
@@ -26028,7 +25944,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -26036,11 +25951,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -26078,11 +25992,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "PRESENT",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "PRESENT",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -26199,28 +26113,16 @@
       "sourceCode": "VPF-000095",
       "nameVi": "Thịt lợn ba chỉ luộc",
       "role": "PROTEIN_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_totalCarbG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "totalCarbG",
-        "fiberG",
         "estimatedGi",
         "purineMg",
-        "saturatedFatG",
-        "netCarbG",
-        "glycemicLoad"
+        "saturatedFatG"
       ],
-      "medicalEligible": false,
-      "medicalBlockers": [
-        "MISSING_SOURCE_totalCarbG",
-        "MISSING_netCarbG",
-        "MISSING_fiberG",
-        "MISSING_glycemicLoad",
-        "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
-      ],
-      "glycemicStatus": "MISSING",
+      "medicalEligible": true,
+      "medicalBlockers": [],
+      "glycemicStatus": "NOT_APPLICABLE_ZERO_CARBOHYDRATE",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -26241,23 +26143,16 @@
       "sourceCode": "VPF-000096",
       "nameVi": "Thịt lợn nạc vai luộc",
       "role": "PROTEIN_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_totalCarbG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
-        "saturatedFatG",
-        "glycemicLoad"
+        "saturatedFatG"
       ],
-      "medicalEligible": false,
-      "medicalBlockers": [
-        "MISSING_SOURCE_totalCarbG",
-        "MISSING_glycemicLoad",
-        "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
-      ],
-      "glycemicStatus": "MISSING",
+      "medicalEligible": true,
+      "medicalBlockers": [],
+      "glycemicStatus": "NOT_APPLICABLE_ZERO_CARBOHYDRATE",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -26278,37 +26173,25 @@
       "sourceCode": "VPF-000097",
       "nameVi": "Thịt lợn thăn luộc",
       "role": "PROTEIN_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_totalCarbG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "totalCarbG",
-        "fiberG",
         "estimatedGi",
         "purineMg",
-        "saturatedFatG",
-        "netCarbG",
-        "glycemicLoad"
+        "saturatedFatG"
       ],
-      "medicalEligible": false,
-      "medicalBlockers": [
-        "MISSING_SOURCE_totalCarbG",
-        "MISSING_netCarbG",
-        "MISSING_fiberG",
-        "MISSING_glycemicLoad",
-        "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
-      ],
-      "glycemicStatus": "MISSING",
+      "medicalEligible": true,
+      "medicalBlockers": [],
+      "glycemicStatus": "NOT_APPLICABLE_ZERO_CARBOHYDRATE",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "NEEDS_REVIEW",
@@ -26375,7 +26258,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -26409,16 +26292,16 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "PRESENT",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "PRIOR_VISUALLY_REVIEWED_SOURCE_RECIPE_EXACT_IMAGE_HASH",
       "cropStatus": "READY",
@@ -26443,13 +26326,13 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "PRESENT",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -26511,7 +26394,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -26519,8 +26402,8 @@
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "PRESENT",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -26545,7 +26428,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -26579,7 +26462,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -26652,7 +26535,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -26686,13 +26569,13 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "PRESENT",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "PRESENT",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -26756,16 +26639,16 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "PRESENT",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -26780,7 +26663,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -26788,11 +26670,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -26971,23 +26852,16 @@
       "sourceCode": "VPF-000116",
       "nameVi": "Cá thu rán",
       "role": "PROTEIN_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_totalCarbG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
-        "saturatedFatG",
-        "glycemicLoad"
+        "saturatedFatG"
       ],
-      "medicalEligible": false,
-      "medicalBlockers": [
-        "MISSING_SOURCE_totalCarbG",
-        "MISSING_glycemicLoad",
-        "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
-      ],
-      "glycemicStatus": "MISSING",
+      "medicalEligible": true,
+      "medicalBlockers": [],
+      "glycemicStatus": "NOT_APPLICABLE_ZERO_CARBOHYDRATE",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -27021,13 +26895,13 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
         "ALLERGEN_SEAFOOD": "PRESENT",
         "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "PRESENT",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -27049,7 +26923,6 @@
       ],
       "unknownFields": [
         "totalCarbG",
-        "fiberG",
         "sodiumMg",
         "cholesterolMg",
         "potassiumMg",
@@ -27064,7 +26937,6 @@
         "MISSING_SOURCE_totalCarbG",
         "MISSING_SOURCE_sodiumMg",
         "MISSING_netCarbG",
-        "MISSING_fiberG",
         "MISSING_sodiumMg",
         "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
@@ -27128,7 +27000,7 @@
       "code": "NIN_BULK_VPF_000120",
       "sourceCode": "VPF-000120",
       "nameVi": "Cánh gà tẩm bột rán",
-      "role": "SOUP",
+      "role": "PROTEIN_DISH",
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
@@ -27223,7 +27095,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -27262,11 +27134,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "PRESENT",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -27294,7 +27166,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "PRESENT",
@@ -27371,7 +27243,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -27455,11 +27327,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -27690,7 +27562,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -27698,11 +27569,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -27791,23 +27661,16 @@
       "sourceCode": "VPF-000138",
       "nameVi": "Thịt lợn băm viên rán",
       "role": "PROTEIN_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_totalCarbG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
-        "saturatedFatG",
-        "glycemicLoad"
+        "saturatedFatG"
       ],
-      "medicalEligible": false,
-      "medicalBlockers": [
-        "MISSING_SOURCE_totalCarbG",
-        "MISSING_glycemicLoad",
-        "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
-      ],
-      "glycemicStatus": "MISSING",
+      "medicalEligible": true,
+      "medicalBlockers": [],
+      "glycemicStatus": "NOT_APPLICABLE_ZERO_CARBOHYDRATE",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -27864,29 +27727,22 @@
       "sourceCode": "VPF-000140",
       "nameVi": "Thịt lợn rán",
       "role": "PROTEIN_DISH",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_totalCarbG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
-        "saturatedFatG",
-        "glycemicLoad"
+        "saturatedFatG"
       ],
-      "medicalEligible": false,
-      "medicalBlockers": [
-        "MISSING_SOURCE_totalCarbG",
-        "MISSING_glycemicLoad",
-        "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
-      ],
-      "glycemicStatus": "MISSING",
+      "medicalEligible": true,
+      "medicalBlockers": [],
+      "glycemicStatus": "NOT_APPLICABLE_ZERO_CARBOHYDRATE",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -27938,7 +27794,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -27946,11 +27801,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -28020,7 +27874,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -28088,7 +27942,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "PRESENT",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -28201,11 +28055,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
         "ALLERGEN_SEAFOOD": "PRESENT",
         "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "PRESENT",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -28233,16 +28087,16 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "NEEDS_REVIEW",
@@ -28341,16 +28195,16 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -28429,11 +28283,9 @@
       "code": "NIN_BULK_VPF_000156",
       "sourceCode": "VPF-000156",
       "nameVi": "Bí xanh xào",
-      "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "ROLE_UNRESOLVED"
-      ],
+      "role": "VEGGIE_DISH",
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "cholesterolMg",
         "estimatedGi",
@@ -28443,7 +28295,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
@@ -28468,7 +28319,7 @@
       "code": "NIN_BULK_VPF_000157",
       "sourceCode": "VPF-000157",
       "nameVi": "Củ cải xào",
-      "role": "SNACK",
+      "role": "VEGGIE_DISH",
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
@@ -28506,7 +28357,7 @@
       "code": "NIN_BULK_VPF_000158",
       "sourceCode": "VPF-000158",
       "nameVi": "Củ cải xào trứng",
-      "role": "SNACK",
+      "role": "VEGGIE_DISH",
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
@@ -28588,7 +28439,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -28726,7 +28577,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -28804,7 +28655,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -28840,11 +28691,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
         "ALLERGEN_SEAFOOD": "PRESENT",
         "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -28962,11 +28813,9 @@
       "code": "NIN_BULK_VPF_000171",
       "sourceCode": "VPF-000171",
       "nameVi": "Ớt đỏ xào",
-      "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "ROLE_UNRESOLVED"
-      ],
+      "role": "VEGGIE_DISH",
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "potassiumMg",
         "estimatedGi",
@@ -28976,11 +28825,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -29120,7 +28968,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "REFERENCE_PENDING_MATCH",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "UNKNOWN",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -30094,7 +29942,7 @@
       "code": "NIN_BULK_VPF_000200",
       "sourceCode": "VPF-000200",
       "nameVi": "Cà pháo muối",
-      "role": "PROTEIN_DISH",
+      "role": "VEGGIE_DISH",
       "generalEligible": false,
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
@@ -30186,12 +30034,11 @@
       "code": "NIN_BULK_VPF_000202",
       "sourceCode": "VPF-000202",
       "nameVi": "Dưa chuột",
-      "role": "SNACK",
+      "role": "VEGGIE_DISH",
       "generalEligible": false,
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
-        "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED"
+        "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED"
       ],
       "unknownFields": [
         "estimatedGi",
@@ -30203,7 +30050,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -30227,12 +30073,11 @@
       "code": "NIN_BULK_VPF_000203",
       "sourceCode": "VPF-000203",
       "nameVi": "Gỏi ngó sen",
-      "role": "SNACK",
+      "role": "VEGGIE_DISH",
       "generalEligible": false,
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
-        "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED"
+        "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED"
       ],
       "unknownFields": [
         "estimatedGi",
@@ -30244,7 +30089,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -30268,12 +30112,11 @@
       "code": "NIN_BULK_VPF_000204",
       "sourceCode": "VPF-000204",
       "nameVi": "Gỏi xoài",
-      "role": "SNACK",
+      "role": "VEGGIE_DISH",
       "generalEligible": false,
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW"
       ],
       "unknownFields": [
@@ -30286,7 +30129,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
@@ -30655,12 +30497,11 @@
       "code": "NIN_BULK_VPF_000213",
       "sourceCode": "VPF-000213",
       "nameVi": "Salad rau củ",
-      "role": "SNACK",
+      "role": "VEGGIE_DISH",
       "generalEligible": false,
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW"
       ],
       "unknownFields": [
@@ -30674,7 +30515,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW",
         "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
@@ -35898,7 +35738,6 @@
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW"
       ],
       "unknownFields": [
@@ -35914,7 +35753,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW",
         "MISSING_fiberG",
         "MISSING_cholesterolMg",
@@ -35946,7 +35784,6 @@
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW"
       ],
       "unknownFields": [
@@ -35959,7 +35796,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
@@ -35989,7 +35825,6 @@
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "SOURCE_NUTRIENT_QUALITY_FLAGS",
         "OCR_UNCERTAINTY_PENDING_REVIEW"
       ],
@@ -36005,7 +35840,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "SOURCE_NUTRIENT_QUALITY_FLAGS",
         "OCR_UNCERTAINTY_PENDING_REVIEW",
         "MISSING_fiberG",
@@ -36038,7 +35872,6 @@
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW"
       ],
       "unknownFields": [
@@ -36052,7 +35885,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW",
         "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
@@ -36083,7 +35915,6 @@
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW"
       ],
       "unknownFields": [
@@ -36097,7 +35928,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW",
         "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
@@ -36174,7 +36004,6 @@
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW"
       ],
       "unknownFields": [
@@ -36190,7 +36019,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW",
         "MISSING_fiberG",
         "MISSING_cholesterolMg",
@@ -36318,7 +36146,6 @@
       "blockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW"
       ],
       "unknownFields": [
@@ -36331,7 +36158,6 @@
       "medicalBlockers": [
         "INCOMPLETE_OR_NON_GRAM_RECIPE_ITEMS",
         "SOURCE_PORTION_HEADING_OR_ENERGY_MATCH_UNVERIFIED",
-        "ROLE_UNRESOLVED",
         "OCR_UNCERTAINTY_PENDING_REVIEW",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
@@ -37010,11 +36836,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -37046,11 +36872,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -37084,11 +36910,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "UNKNOWN",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -37142,7 +36968,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -37150,20 +36975,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -37182,7 +37006,6 @@
       "unknownFields": [
         "fatG",
         "fiberG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -37193,17 +37016,16 @@
         "MISSING_SOURCE_fatG",
         "MISSING_fiberG",
         "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "PRESENT",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -37235,11 +37057,11 @@
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
         "ALLERGEN_FISH": "UNKNOWN",
         "ALLERGEN_NUT": "PRESENT",
         "ALLERGEN_WHEAT": "UNKNOWN"
@@ -37492,7 +37314,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -37500,11 +37321,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "PRESENT",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -37538,7 +37358,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "PRESENT",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -37562,7 +37382,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -37570,20 +37389,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "PRESENT",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "NEEDS_REVIEW",
@@ -37598,7 +37416,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -37606,11 +37423,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "PRESENT",
         "ALLERGEN_SOY": "UNKNOWN",
@@ -37688,7 +37504,7 @@
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "PRESENT",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -37844,7 +37660,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -37852,7 +37667,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -37880,7 +37694,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "cholesterolMg",
         "estimatedGi",
         "purineMg",
@@ -37889,7 +37702,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
@@ -37918,7 +37730,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -37926,7 +37737,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -37954,7 +37764,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -37962,20 +37771,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "PRESENT",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -38129,7 +37937,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "fiberG",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38137,7 +37944,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_fiberG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -38304,7 +38110,6 @@
       "role": "SNACK",
       "generalEligible": false,
       "blockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_sodiumMg"
       ],
       "unknownFields": [
@@ -38317,7 +38122,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "ROLE_UNRESOLVED",
         "MISSING_SOURCE_sodiumMg",
         "MISSING_fiberG",
         "MISSING_sodiumMg",
@@ -38387,13 +38191,9 @@
       "sourceCode": "VPF-000397",
       "nameVi": "Bưởi",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38401,22 +38201,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
-        "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "REFERENCE_PENDING_MATCH",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -38428,10 +38225,8 @@
       "sourceCode": "VPF-000398",
       "nameVi": "Cam",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
@@ -38440,7 +38235,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -38465,13 +38259,9 @@
       "sourceCode": "VPF-000399",
       "nameVi": "Chôm chôm",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38479,22 +38269,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
-        "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -38510,7 +38297,6 @@
       "blockers": [],
       "unknownFields": [
         "fiberG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38519,7 +38305,6 @@
       "medicalEligible": false,
       "medicalBlockers": [
         "MISSING_fiberG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -38547,7 +38332,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38555,7 +38339,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -38583,7 +38366,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38591,11 +38373,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "REFERENCE_PENDING_MATCH",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -38624,7 +38405,6 @@
       "unknownFields": [
         "fatG",
         "sodiumMg",
-        "cholesterolMg",
         "potassiumMg",
         "estimatedGi",
         "purineMg",
@@ -38637,20 +38417,19 @@
         "MISSING_SOURCE_sodiumMg",
         "MISSING_fatG",
         "MISSING_sodiumMg",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -38716,7 +38495,6 @@
       ],
       "unknownFields": [
         "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38726,7 +38504,6 @@
       "medicalBlockers": [
         "MISSING_SOURCE_fatG",
         "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -38737,9 +38514,9 @@
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -38754,7 +38531,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38762,7 +38538,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -38787,13 +38562,9 @@
       "sourceCode": "VPF-000407",
       "nameVi": "Đu đủ",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38801,9 +38572,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
-        "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -38876,7 +38644,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38884,7 +38651,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -38912,7 +38678,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38920,20 +38685,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "REFERENCE_PENDING_MATCH",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -38948,7 +38712,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -38956,11 +38719,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -39028,7 +38790,6 @@
       ],
       "unknownFields": [
         "sodiumMg",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39038,7 +38799,6 @@
       "medicalBlockers": [
         "MISSING_SOURCE_sodiumMg",
         "MISSING_sodiumMg",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -39049,9 +38809,9 @@
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -39063,13 +38823,9 @@
       "sourceCode": "VPF-000414",
       "nameVi": "Na",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39077,22 +38833,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
-        "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -39110,7 +38863,6 @@
       ],
       "unknownFields": [
         "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39120,20 +38872,19 @@
       "medicalBlockers": [
         "MISSING_SOURCE_fatG",
         "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -39145,13 +38896,9 @@
       "sourceCode": "VPF-000416",
       "nameVi": "Nho ngọt",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39159,22 +38906,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
-        "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "REFERENCE_PENDING_MATCH",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -39186,13 +38930,9 @@
       "sourceCode": "VPF-000417",
       "nameVi": "Ổi",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39200,22 +38940,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
-        "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -39230,7 +38967,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39238,11 +38974,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "LOW_CARB_GL_SCREENING",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -39266,7 +39001,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39274,20 +39008,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -39299,13 +39032,9 @@
       "sourceCode": "VPF-000420",
       "nameVi": "Quýt",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
-        "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39313,22 +39042,19 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
-        "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "REFERENCE_PENDING_MATCH",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -39343,7 +39069,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39351,11 +39076,10 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
-      "glycemicStatus": "MISSING",
+      "glycemicStatus": "REFERENCE_PENDING_MATCH",
       "perAllergenStatus": {
         "ALLERGEN_EGG": "ABSENT_CONFIRMED",
         "ALLERGEN_SOY": "ABSENT_CONFIRMED",
@@ -39379,7 +39103,6 @@
       "generalEligible": true,
       "blockers": [],
       "unknownFields": [
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39387,7 +39110,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -39412,10 +39134,8 @@
       "sourceCode": "VPF-000423",
       "nameVi": "Táo tây",
       "role": "SNACK",
-      "generalEligible": false,
-      "blockers": [
-        "MISSING_SOURCE_fatG"
-      ],
+      "generalEligible": true,
+      "blockers": [],
       "unknownFields": [
         "estimatedGi",
         "purineMg",
@@ -39424,7 +39144,6 @@
       ],
       "medicalEligible": false,
       "medicalBlockers": [
-        "MISSING_SOURCE_fatG",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
@@ -39435,9 +39154,9 @@
         "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
         "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
         "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "PRIOR_VISUALLY_REVIEWED_SOURCE_RECIPE_EXACT_IMAGE_HASH",
       "cropStatus": "READY",
@@ -39455,7 +39174,6 @@
       ],
       "unknownFields": [
         "sodiumMg",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39465,20 +39183,19 @@
       "medicalBlockers": [
         "MISSING_SOURCE_sodiumMg",
         "MISSING_sodiumMg",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -39496,7 +39213,6 @@
       ],
       "unknownFields": [
         "fatG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39506,20 +39222,19 @@
       "medicalBlockers": [
         "MISSING_SOURCE_fatG",
         "MISSING_fatG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],
       "glycemicStatus": "MISSING",
       "perAllergenStatus": {
-        "ALLERGEN_EGG": "UNKNOWN",
-        "ALLERGEN_SOY": "UNKNOWN",
-        "ALLERGEN_SEAFOOD": "UNKNOWN",
-        "ALLERGEN_PEANUT": "UNKNOWN",
-        "ALLERGEN_DAIRY": "UNKNOWN",
-        "ALLERGEN_FISH": "UNKNOWN",
-        "ALLERGEN_NUT": "UNKNOWN",
-        "ALLERGEN_WHEAT": "UNKNOWN"
+        "ALLERGEN_EGG": "ABSENT_CONFIRMED",
+        "ALLERGEN_SOY": "ABSENT_CONFIRMED",
+        "ALLERGEN_SEAFOOD": "ABSENT_CONFIRMED",
+        "ALLERGEN_PEANUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_DAIRY": "ABSENT_CONFIRMED",
+        "ALLERGEN_FISH": "ABSENT_CONFIRMED",
+        "ALLERGEN_NUT": "ABSENT_CONFIRMED",
+        "ALLERGEN_WHEAT": "ABSENT_CONFIRMED"
       },
       "ocrEvidence": "GEMINI_OCR_HASH_SCHEMA_VALIDATED_PENDING_INDEPENDENT_REVIEW",
       "cropStatus": "READY",
@@ -39581,7 +39296,6 @@
       "blockers": [],
       "unknownFields": [
         "fiberG",
-        "cholesterolMg",
         "estimatedGi",
         "purineMg",
         "saturatedFatG",
@@ -39590,7 +39304,6 @@
       "medicalEligible": false,
       "medicalBlockers": [
         "MISSING_fiberG",
-        "MISSING_cholesterolMg",
         "MISSING_glycemicLoad",
         "GI_AND_AVAILABLE_CARBOHYDRATE_EVIDENCE_PENDING"
       ],

@@ -25,7 +25,7 @@ export type ActionData = Record<string, unknown>;
 
 const enumLabels: Record<string, string> = {
   GENERAL_REFERENCE: "Phổ thông",
-  MEDICAL: "Bệnh lý (giới hạn GI / GL)",
+  MEDICAL: "Bệnh lý – Đái tháo đường típ 2",
   MAIN_STARCH: "Tinh bột",
   PROTEIN_DISH: "Món đạm",
   VEGGIE_DISH: "Món rau",
@@ -835,23 +835,29 @@ export function ActionForm({
       }
       if (
         isGeneration(action.path) &&
-        field.endsWith("targetCaloriesKcal") &&
-        typeof value === "string" &&
-        value
+        (field.endsWith("targetCaloriesKcal") || field.endsWith("planningMode"))
       ) {
-        const prefix = field.slice(0, -"targetCaloriesKcal".length);
-        const kcal = Number(value);
-        next[prefix + "targetNetCarbG"] = Math.min(
-          350,
-          (kcal * 0.55) / 4,
-        ).toFixed(1);
-        next[prefix + "targetProteinG"] = Math.max(
-          35,
-          (kcal * 0.175) / 4,
-        ).toFixed(1);
-        next[prefix + "targetFatG"] = Math.min(120, (kcal * 0.275) / 9).toFixed(
-          1,
-        );
+        const keyName = field.endsWith("planningMode")
+          ? "planningMode"
+          : "targetCaloriesKcal";
+        const prefix = field.slice(0, -keyName.length);
+        const kcal = Number(next[prefix + "targetCaloriesKcal"]);
+        const isMedical =
+          (next[prefix + "planningMode"] || "MEDICAL") === "MEDICAL";
+        if (Number.isFinite(kcal) && kcal > 0) {
+          next[prefix + "targetNetCarbG"] = ((kcal * 0.55) / 4).toFixed(1);
+          next[prefix + "targetProteinG"] = Math.max(
+            35,
+            (kcal * (isMedical ? 0.2 : 0.175)) / 4,
+          ).toFixed(1);
+          next[prefix + "targetFatG"] = Math.min(
+            120,
+            (kcal * (isMedical ? 0.25 : 0.275)) / 9,
+          ).toFixed(1);
+        }
+        if (field.endsWith("planningMode")) {
+          next[prefix + "maxDailySodiumMg"] = isMedical ? "2000" : "2400";
+        }
       }
       return next;
     });

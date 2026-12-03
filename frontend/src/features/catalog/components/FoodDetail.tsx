@@ -6,6 +6,9 @@ import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import {
   ingredientAmount,
+  isCurrentCatalogCode,
+  isPublishedGiCode,
+  number,
   isSourceFood,
   planningReady,
   safeUrl,
@@ -70,9 +73,12 @@ function FoodDetailContent({
   const { pending, save } = useFoodPreference();
   const busy = pending.includes(food.id);
   let sourceAnnotations: string[] = [];
-  const currentSource = food.recipeSource?.startsWith("NIN_BULK_");
+  const currentSource = isCurrentCatalogCode(food.recipeSource ?? "");
   let sourceGiStatus = "";
   let measuredGiSourceUrl: string | undefined;
+  let pendingGiReference: { gi: number; url?: string } | undefined;
+  let screeningGl: number | undefined;
+  let referenceNutritionUrl: string | undefined;
   let sourceGlIsBound = false;
   let sourceGiIsBound = false;
   try {
@@ -85,6 +91,19 @@ function FoodDetailContent({
     const measuredGi = quality.perFieldEvidence?.estimatedGi;
     if (measuredGi?.method === "MATCHED_MEASURED_GI" && typeof measuredGi.sourceUrl === "string") {
       measuredGiSourceUrl = safeUrl(measuredGi.sourceUrl);
+    }
+    const glycemicReference = quality.glycemicEvidence?.reference;
+    if (glycemicReference?.referenceMatch && typeof glycemicReference.referenceGi === "number") {
+      pendingGiReference = {
+        gi: glycemicReference.referenceGi,
+        url: typeof glycemicReference.sourceUrl === "string" ? safeUrl(glycemicReference.sourceUrl) : undefined,
+      };
+    }
+    const screeningValue = quality.glycemicEvidence?.screening?.screeningGl;
+    if (typeof screeningValue === "number") screeningGl = screeningValue;
+    const reference = quality.perFieldEvidence?.sodiumMg;
+    if (reference?.method === "SCALED_REFERENCE_COMPOSITION" && typeof reference.sourceUrl === "string") {
+      referenceNutritionUrl = safeUrl(reference.sourceUrl);
     }
     sourceGlIsBound = String(
       quality.perFieldEvidence?.glycemicLoad?.method || "",
@@ -191,7 +210,9 @@ function FoodDetailContent({
       <p>{food.description}</p>
       {isSourceFood(food) && (
         <div className="stack">
-          {!planningReady(food, false, "GENERAL_REFERENCE") && (
+          {food.browseStudyReference ? (
+            <Alert>Mẫu nghiên cứu để tra cứu GI và GL. Dữ liệu chưa đủ để đưa vào thực đơn.</Alert>
+          ) : !planningReady(food, false, "GENERAL_REFERENCE") && (
             <Alert>
               Đang bổ sung định lượng và dữ liệu dinh dưỡng để dùng món này khi
               tạo hoặc đổi thực đơn.
@@ -204,28 +225,42 @@ function FoodDetailContent({
                 chưa biết. Không thay số liệu thiếu bằng 0.
               </Alert>
             )}
-          <p className="fineprint">
+          {!food.browseStudyReference && <p className="fineprint">
             {sourceNutritionNote(food)}{" "}
             {(food.grams === null ||
               food.servingWeightBasis ===
                 "SOURCE_RAW_IMAGE_AMOUNT_NOT_COOKED") &&
               "Chưa có khối lượng món sau chế biến."}
-          </p>
+          </p>}
           {currentSource && (
             <p className="fineprint">
               {sourceGiStatus === "NOT_APPLICABLE_ZERO_CARBOHYDRATE"
                 ? "GI không áp dụng. GL bằng 0 vì khẩu phần đã đối chiếu không có carbohydrate khả dụng."
-                : sourceGiStatus === "MATCHED_MEASURED_GI"
-                  ? <>GI theo phép đo của mẫu đã đối chiếu. GL tính từ carbohydrate khả dụng của khẩu phần.{" "}
+                : sourceGiStatus === "LOW_CARB_GL_SCREENING" || sourceGiStatus === "LOW_CARB_CONSERVATIVE_GL_UPPER_BOUND"
+                  ? `GL sàng lọc${screeningGl === undefined ? "" : ` ${number(screeningGl, 2)}`} theo giả định GI 100 và lượng Glucid theo nguồn NIN. GI và GL của món đang chờ xác minh.`
+                  : sourceGiStatus === "REFERENCE_PENDING_MATCH" && pendingGiReference
+                    ? <>GI {number(pendingGiReference.gi, 2)} của mẫu tham chiếu. Cần xác minh mẫu và lượng carbohydrate khả dụng của khẩu phần NIN trước khi tính GL. {pendingGiReference.url && <a href={pendingGiReference.url} target="_blank" rel="noreferrer">Nguồn GI tham chiếu</a>}</>
+                  : sourceGiStatus === "MATCHED_MEASURED_GI"
+                  ? <>{typeof food.estimatedGi === "number" && typeof food.glycemicLoad === "number"
+                        ? <>GI {number(food.estimatedGi, 2)} · GL {number(food.glycemicLoad, 2)} {food.browseStudyReference ? "theo phần thử" : "mỗi khẩu phần"}.</>
+                        : "GI theo phép đo của mẫu đã đối chiếu. GL tính theo khẩu phần."}{" "}
                       {measuredGiSourceUrl && <a href={measuredGiSourceUrl} target="_blank" rel="noreferrer">Nguồn phép đo GI</a>}</>
                   : "Chưa có dữ liệu GI và GL đã đối chiếu cho món này."}
+            </p>
+          )}
+          {referenceNutritionUrl && (
+            <p className="fineprint">
+              Một số chỉ số dinh dưỡng, gồm natri, được quy đổi từ bảng thành phần thực phẩm.{" "}
+              <a href={referenceNutritionUrl} target="_blank" rel="noreferrer">Xem bảng thành phần</a>
             </p>
           )}
           {sourceGiStatus && !currentSource && (
             <p className="fineprint">
               {sourceGiStatus === "NOT_APPLICABLE_ZERO_CARBOHYDRATE"
                 ? "GI không áp dụng vì món không có carbohydrate khả dụng theo dữ liệu đã đối chiếu."
-                : sourceGiStatus === "MATCHED_MEASURED_GI"
+                : sourceGiStatus === "LOW_CARB_CONSERVATIVE_GL_UPPER_BOUND"
+                  ? "GL dùng giả định GI 100 để sàng lọc. GI và GL của món đang chờ xác minh."
+                  : sourceGiStatus === "MATCHED_MEASURED_GI"
                   ? "GI lấy từ phép đo của mẫu đã đối chiếu. GL tính theo carbohydrate khả dụng của khẩu phần này."
                   : sourceGiStatus === "REFERENCE_PENDING_MATCH" ||
                     sourceGiStatus === "SOURCE_GI_REQUIRES_PORTION_CARB_REVIEW"
@@ -253,7 +288,7 @@ function FoodDetailContent({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Xem nguồn Viện Dinh dưỡng
+              {isPublishedGiCode(food.recipeSource) ? "Xem báo cáo thử nghiệm" : "Xem nguồn Viện Dinh dưỡng"}
             </a>
           )}
         </div>
@@ -266,7 +301,7 @@ function FoodDetailContent({
           liệu và nguy cơ nhiễm chéo trước khi dùng.
         </Alert>
       )}
-      <div className="tabs workflow-tabs" aria-label="Thông tin món ăn">
+      {!food.browseStudyReference && <><div className="tabs workflow-tabs" aria-label="Thông tin món ăn">
         <button
           className={tab === "ingredients" ? "active" : ""}
           aria-pressed={tab === "ingredients"}
@@ -342,7 +377,7 @@ function FoodDetailContent({
             ))}
           </ol>
         </div>
-      )}
+      )}</>}
       {API_MODE === "demo" && (
         <p className="fineprint">
           Công thức và dinh dưỡng minh họa để thử giao diện; cần thay bằng dữ

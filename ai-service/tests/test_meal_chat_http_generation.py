@@ -82,6 +82,25 @@ def test_chat_hands_off_daily_or_weekly_request_without_saving_a_plan(tmp_path):
         gateway.close()
 
 
+def test_chat_hands_off_type_2_generation_and_blocks_other_conditions(tmp_path):
+    service, gateway, _ = service_for_missing_plan(tmp_path)
+    try:
+        supported = service.chat(
+            ChatRequest(message="Tạo thực đơn cho người đái tháo đường típ 2 ngày mai", save_history=False),
+            "generation-owner", "Bearer fixture-token",
+        )
+        assert supported.meal_result["generation"]["planningMode"] == "MEDICAL"
+        outside = service.chat(
+            ChatRequest(message="Tạo thực đơn cho người tiểu đường típ 2 kèm gout", save_history=False),
+            "generation-owner", "Bearer fixture-token",
+        )
+        assert "ngoài phạm vi" in outside.answer
+        assert "generation" not in outside.meal_result
+    finally:
+        service.meals.close()
+        gateway.close()
+
+
 def test_chat_clarifies_unavailable_budget_request_without_generation_card(tmp_path):
     service, gateway, calls = service_for_missing_plan(tmp_path)
     try:
@@ -108,6 +127,9 @@ def test_chat_clarifies_unavailable_budget_request_without_generation_card(tmp_p
     ("Tạo thực đơn từ 29/12 đến 4/1", 7, "2026-12-29"),
     ("Tạo thực đơn từ 01/12 đến hết ngày 07/12", 7, "2026-12-01"),
     ("Tạo thực đơn cho ngày mai", 1, "2026-11-28"),
+    ("Lên thực đơn một tuần bắt đầu từ thứ Hai", 7, "2026-11-30"),
+    ("Tạo thực đơn cho cả tuần từ Chủ nhật", 7, "2026-11-29"),
+    ("Tạo thực đơn cho thứ Hai tuần sau", 1, "2026-11-30"),
     ("Tạo thực đơn ba ngày", None, None),
     ("Tạo thực đơn hai bữa", None, None),
     ("Tạo thực đơn 7 ngày từ 01/12 đến 03/12", None, None),
@@ -139,6 +161,23 @@ def test_correcting_duration_preserves_valid_settings(tmp_path):
                                                     "target": 1700, "planningMode": "GENERAL_REFERENCE"}
     finally:
         gateway.close()
+
+def test_chat_refines_pending_weekday_and_planning_mode(tmp_path):
+    service, gateway, calls = service_for_missing_plan(tmp_path)
+    try:
+        messages = ["Tạo thực đơn 7 ngày, 1800 kcal", "Bắt đầu từ thứ Hai nhé",
+                    "Đổi sang chế độ phổ thông nhé"]
+        session = None
+        for message in messages:
+            reply = service.chat(ChatRequest(message=message, session_id=session, local_date="2026-11-27"),
+                                 "owner", "Bearer test")
+            session = reply.session_id
+        assert reply.meal_result["generation"] == {"days": 7, "date": "2026-11-30",
+                                                   "target": 1800, "planningMode": "GENERAL_REFERENCE"}
+        assert all(call.method == "GET" for call in calls)
+    finally:
+        gateway.close()
+
 
 def test_saved_edit_replaces_action_and_duplicate_confirmation_is_idempotent(monkeypatch):
     db = MagicMock()

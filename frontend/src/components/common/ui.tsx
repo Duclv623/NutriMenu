@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { CatalogNutrients, Food } from "../../types";
-import { isSourceFood, number, planningReady } from "../../utils";
+import { isPublishedGiCode, isSourceFood, number, planningReady } from "../../utils";
 import { foodImageSources } from "../../foodImages";
 export function Button({
   children,
@@ -351,8 +351,10 @@ export function FoodSource({ food }: { food: Food }) {
   if (!isSourceFood(food)) return null;
   return (
     <div className="food-source">
-      <Badge tone="neutral">Viện Dinh dưỡng</Badge>
-      {!planningReady(food, false, "GENERAL_REFERENCE") && (
+      <Badge tone="neutral">{isPublishedGiCode(food.recipeSource) ? "Báo cáo thử nghiệm GI" : "Viện Dinh dưỡng"}</Badge>
+      {food.browseStudyReference ? (
+        <Badge tone="neutral">Tra cứu GI và GL</Badge>
+      ) : !planningReady(food, false, "GENERAL_REFERENCE") && (
         <Badge tone="amber">Chờ bổ sung dữ liệu</Badge>
       )}
     </div>

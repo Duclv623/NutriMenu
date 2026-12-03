@@ -33,18 +33,18 @@ public class PatientProfileMealRequest {
     @NotNull
     private PhysicalActivityLevel activityLevel; // BEDRIDDEN(25), LIGHT(30), MODERATE(35), HEAVY(40)
 
-    // Các bệnh lý nền đi kèm
+    // Legacy request fields. True values are rejected by the type 2 planner.
     @Builder.Default
-    private boolean hasDyslipidemia = false; // Rối loạn mỡ máu -> Cholesterol < 200mg/day
+    private boolean hasDyslipidemia = false;
 
     @Builder.Default
-    private boolean hasHypertension = false; // Tăng huyết áp -> Lọc HIGH_SODIUM & Natri < 2400mg
+    private boolean hasHypertension = false;
 
     @Builder.Default
-    private boolean hasGout = false; // Gout -> Lọc HIGH_PURINE
+    private boolean hasGout = false;
 
     @Builder.Default
-    private boolean hasChronicKidneyDisease = false; // Suy thận -> Lọc HIGH_POTASSIUM & giảm đạm
+    private boolean hasChronicKidneyDisease = false;
 
     @Builder.Default
     private Set<MedicalTag> additionalAllergens = new HashSet<>();
@@ -62,12 +62,12 @@ public class PatientProfileMealRequest {
         private BigDecimal targetGlucidG;         // 55% tổng năng lượng (trong khoảng 50-60%)
         private BigDecimal minGlucidG;            // 50% tổng năng lượng
         private BigDecimal maxGlucidG;            // 60% tổng năng lượng
-        private BigDecimal targetProteinG;        // 17.5% tổng năng lượng (trong khoảng 15-20%)
-        private BigDecimal targetLipidG;          // 27.5% tổng năng lượng (trong khoảng 20-30%)
+        private BigDecimal targetProteinG;        // 20% tổng năng lượng (trong khoảng 15-20%)
+        private BigDecimal targetLipidG;          // 25% tổng năng lượng (trong khoảng 20-25% QĐ 5481)
         private BigDecimal maxGiAllowed;          // <= 50.0
         private BigDecimal maxDailyGl;            // <= 80.0 / ngày
-        private BigDecimal maxDailyCholesterolMg; // < 200mg (có mỡ máu) hoặc < 300mg (không mỡ máu)
-        private BigDecimal maxDailySodiumMg;      // < 2400mg / ngày (6g muối)
+        private BigDecimal maxDailyCholesterolMg;
+        private BigDecimal maxDailySodiumMg;      // < 2000mg / ngày (5g muối - QĐ 5481)
         private BigDecimal minDailyFiberG;        // 20g / ngày
         private BigDecimal targetDailyFiberG;     // 25g / ngày
         private Set<MedicalTag> appliedExcludedTags;

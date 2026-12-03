@@ -821,7 +821,7 @@ export function GenerateModal({
             <option value="" disabled>
               Chọn chế độ thực đơn
             </option>
-            <option value="MEDICAL" disabled={!!medicalIssue}>Bệnh lý (giữ giới hạn GI / GL)</option>
+            <option value="MEDICAL" disabled={!!medicalIssue}>Bệnh lý – Đái tháo đường típ 2</option>
             <option value="GENERAL_REFERENCE">Phổ thông</option>
           </select>
           <small>
@@ -829,7 +829,7 @@ export function GenerateModal({
               ? "Chọn Phổ thông cho kế hoạch bữa ăn hằng ngày, hoặc Bệnh lý để áp dụng thêm giới hạn GI/GL."
               : input.planningMode === "GENERAL_REFERENCE"
                 ? "Lên kế hoạch theo mục tiêu năng lượng, kiểm tra đạm, chất béo, carbohydrate, natri, dị ứng và món không ăn. Không đánh giá GI/GL; một số chỉ số có thể chưa đủ dữ liệu. Món có thể lặp giữa các ngày. Chế độ này không dùng để điều trị bệnh."
-                : "Áp dụng thêm giới hạn GI/GL. Chế độ này cần đủ dữ liệu dinh dưỡng của từng món; nếu chưa có phương án phù hợp, bạn sẽ nhận được thông báo để xem lại lựa chọn."}
+                : "Áp dụng giới hạn GI/GL. Bữa trưa và tối có thể thêm một món canh khi phù hợp với giới hạn dinh dưỡng."}
           </small>
         </label>
         {medicalIssue && <Alert>Bệnh lý · {medicalIssue}</Alert>}
@@ -840,7 +840,7 @@ export function GenerateModal({
               <option value={1}>1 ngày</option>
               <option value={7}>7 ngày liên tiếp</option>
             </select>
-            {days === 7 && <small>Từ {dateLabel(input.date)} đến {dateLabel(addDays(input.date, 6))}. Chỉ tạo khi cả 7 ngày còn trống; các món có thể lặp giữa các ngày.</small>}
+            {days === 7 && <small>Từ {dateLabel(input.date)} đến {dateLabel(addDays(input.date, 6))}. Chỉ tạo khi cả 7 ngày còn trống. {input.planningMode === "MEDICAL" ? "Hệ thống ưu tiên các bộ món khác nhau trong tuần." : "Các món có thể lặp giữa các ngày."}</small>}
           </label>
         )}
         <label>

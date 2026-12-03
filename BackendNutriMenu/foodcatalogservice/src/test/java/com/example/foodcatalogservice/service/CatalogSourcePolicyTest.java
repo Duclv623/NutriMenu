@@ -88,12 +88,14 @@ class CatalogSourcePolicyTest {
         assertEquals(0, CatalogDataSeederConfig.class.getDeclaredMethods().length);
         assertNull(CatalogRetirementConfig.class.getAnnotation(ConditionalOnProperty.class));
         assertNotNull(SourceCatalogSeederConfig.class.getAnnotation(ConditionalOnProperty.class));
-        assertEquals(1023, CatalogSourcePolicy.dishCodes().size());
+        assertEquals(1618, CatalogSourcePolicy.dishCodes().size());
         for (var method : DishRepository.class.getDeclaredMethods()) {
             Query query = method.getAnnotation(Query.class);
             if (query != null) {
-                assertTrue(query.value().contains("CONCAT(CONCAT(d.code, ':'), d.sourceRecordId) IN :sourceIdentities"));
-                assertTrue(query.value().indexOf("CONCAT(CONCAT(d.code, ':'), d.sourceRecordId) IN :sourceIdentities") < query.value().indexOf("ORDER BY"));
+                assertTrue(query.value().contains("CONCAT(CONCAT(CONCAT(CONCAT(d.code, ':'), d.sourceRecordId), ':'), d.sourceUrl) IN :sourceIdentities"));
+                if (query.value().contains("ORDER BY")) {
+                    assertTrue(query.value().indexOf("CONCAT(CONCAT(CONCAT(CONCAT(d.code, ':'), d.sourceRecordId), ':'), d.sourceUrl) IN :sourceIdentities") < query.value().indexOf("ORDER BY"));
+                }
             }
         }
     }

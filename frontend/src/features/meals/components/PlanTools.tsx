@@ -9,7 +9,7 @@ import {
 } from "../../../lib/serviceActions";
 import { useApp } from "../../../store/UserDataProvider";
 import type { Plan, PlanItem } from "../../../types";
-import { addDays, dateLabel, mealProfileIssue, number, sumNutrition } from "../../../utils";
+import { addDays, allowedFood, dateLabel, mealProfileIssue, number, planningReady, sumNutrition } from "../../../utils";
 import { ActionForm, ServiceActionDialog, asObject } from "../../../components/common/ServiceAction";
 import { Alert, Badge, Button, Modal } from "../../../components/common/ui";
 
@@ -56,7 +56,6 @@ export function OptimizerGenerateDialog({
   const fixed = profile
     ? {}
     : {
-        [prefix + "templateCode"]: "STANDARD_4_MEALS",
         [prefix + "weightProfileId"]: "",
       };
   const advanced = profile
@@ -161,7 +160,7 @@ export function OptimizerGenerateDialog({
               profile ? (
                 <p>
                   Bộ tối ưu đọc chiều cao, cân nặng và mức vận động trong hồ sơ.
-                  Các bệnh nền được chọn cho lần tạo này.
+                  Thực đơn tham khảo dành cho người trưởng thành mắc đái tháo đường típ 2.
                 </p>
               ) : weekly ? (
                 <p>Tạo cho bảy ngày liên tiếp. Chọn khoảng ngày còn trống.</p>
@@ -355,12 +354,16 @@ export function PlanToolDialog({
       )
     : serviceAction("optimizer", "POST", MEAL_PLANS + "/{id}/swap-dish");
   fixed[direct ? "{itemId}" : "droppedMealPlanItemId"] = item.id;
+  const occupied = new Set(plan.items.filter((entry) => entry.id !== item.id).map((entry) => entry.dishId));
   const choices = foods
     .filter(
       (option) =>
         option.listed !== false &&
         option.meals.includes(item.meal) &&
-        (!food?.role || food.role === option.role),
+        (!food?.role || food.role === option.role) &&
+        !occupied.has(option.id) &&
+        planningReady(option, false, plan.planningMode) &&
+        allowedFood(option, userData.profile),
     )
     .map((option): [string, string] => [option.id, option.name]);
   return (

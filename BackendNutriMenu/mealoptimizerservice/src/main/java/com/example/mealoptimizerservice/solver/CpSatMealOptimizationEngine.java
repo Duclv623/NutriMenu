@@ -33,14 +33,15 @@ public class CpSatMealOptimizationEngine {
         @Builder.Default private boolean evaluateFiber = true;
         @Builder.Default private boolean evaluateCholesterol = true;
         private BigDecimal targetCaloriesKcal;
+        // Keep the day's energy range when only the uneaten meals are being optimized.
+        @Builder.Default private BigDecimal consumedCaloriesKcal = BigDecimal.ZERO;
         private BigDecimal targetNetCarbG;
         private BigDecimal targetProteinG;
         private BigDecimal targetFatG;
 
         @Builder.Default
         private BigDecimal maxDailyGl = new BigDecimal("80.0");
-        @Builder.Default
-        private BigDecimal maxDailySodiumMg = new BigDecimal("2400.0");
+        private BigDecimal maxDailySodiumMg;
         @Builder.Default
         private BigDecimal maxDailyCholesterolMg = new BigDecimal("300.0");
         @Builder.Default
@@ -50,6 +51,8 @@ public class CpSatMealOptimizationEngine {
         private List<DishSolverDto> candidates;
         private SolverWeightProfile weightProfile;
         private boolean enableRandomPerturbation;
+        @Builder.Default
+        private Collection<Set<Long>> previousMenus = List.of();
 
         // Phục vụ Đổi 1 món lẻ (Partial Re-optimization) & Khóa món (Pin)
         @Builder.Default
@@ -93,6 +96,11 @@ public class CpSatMealOptimizationEngine {
 
         List<DishSolverDto> candidates = ctx.getCandidates();
         List<MealSlotTemplate> slots = ctx.getActiveSlots();
+        BigDecimal dailyTarget = ctx.getTargetCaloriesKcal();
+        BigDecimal consumed = ctx.getConsumedCaloriesKcal();
+        BigDecimal remainingTarget = dailyTarget.subtract(consumed).max(BigDecimal.ZERO);
+        BigDecimal remainingMin = dailyTarget.multiply(new BigDecimal("0.9")).subtract(consumed);
+        BigDecimal remainingMax = dailyTarget.multiply(new BigDecimal("1.1")).subtract(consumed);
 
         // Map lưu biến quyết định: x[m][i] thuộc {0,1} và s[m][i] thuộc {0, min..max}
         Map<MealSlot, Map<Long, BoolVar>> xVars = new EnumMap<>(MealSlot.class);
@@ -151,19 +159,13 @@ public class CpSatMealOptimizationEngine {
             Map<Long, IntVar> slotS = sVars.get(slot);
 
             if (ctx.getPlanningMode() != PlanningMode.GENERAL_REFERENCE) {
-                if (Boolean.TRUE.equals(slotTpl.getAllowCompositeDish())) {
-                    // Bữa sáng: Chọn đúng 1 món COMPOSITE_DISH (Phở, Bún, Cháo, Miến)
-                    List<Literal> compVars = filterVarsByRole(candidates, slotX, DishRole.COMPOSITE_DISH);
-                    if (!compVars.isEmpty()) {
-                        model.addEquality(LinearExpr.sum(compVars.toArray(new Literal[0])), 1);
+                for (DishRole role : DishRole.values()) {
+                    if (role == DishRole.SOUP && slotTpl.medicalSoupOptional()) {
+                        var soups = filterVarsByRole(candidates, slotX, role);
+                        if (!soups.isEmpty()) model.addAtMostOne(soups);
+                    } else {
+                        enforceExactRoleCount(model, candidates, slotX, role, slotTpl.medicalRequiredCount(role));
                     }
-                } else {
-                    // Bữa Trưa / Tối / Bữa Phụ: Ghép mâm theo đúng số lượng DishRole yêu cầu
-                    enforceExactRoleCount(model, candidates, slotX, DishRole.MAIN_STARCH, slotTpl.getReqMainStarch());
-                    enforceExactRoleCount(model, candidates, slotX, DishRole.PROTEIN_DISH, slotTpl.getReqProteinDish());
-                    enforceExactRoleCount(model, candidates, slotX, DishRole.VEGGIE_DISH, slotTpl.getReqVeggieDish());
-                    enforceExactRoleCount(model, candidates, slotX, DishRole.SOUP, slotTpl.getReqSoup());
-                    enforceExactRoleCount(model, candidates, slotX, DishRole.SNACK, slotTpl.getReqSnack());
                 }
             }
 
@@ -196,9 +198,10 @@ public class CpSatMealOptimizationEngine {
                     IntVar portion = slotS.get(dish.getDishId());
                     if (portion != null) mealEnergy.addTerm(portion,dish.getCaloriesX10());
                 }
-                BigDecimal share = ctx.getTargetCaloriesKcal().multiply(slotTpl.getCalorieRatioPct()).divide(new BigDecimal("100"));
-                model.addLinearConstraint(mealEnergy,scaleToX20(share.multiply(new BigDecimal("0.6"))),
-                        scaleToX20(share.multiply(new BigDecimal("1.4"))));
+                BigDecimal ratio = slotTpl.getCalorieRatioPct().movePointLeft(2);
+                BigDecimal mealMin = remainingTarget.multiply(new BigDecimal("0.6")).multiply(ratio);
+                BigDecimal mealMax = remainingTarget.multiply(new BigDecimal("1.4")).max(remainingMax).multiply(ratio);
+                model.addLinearConstraint(mealEnergy, scaleToX20(mealMin), scaleToX20(mealMax));
             }
 
             // Kiểm soát Net Carb & GL từng bữa (Scaled x20)
@@ -252,6 +255,14 @@ public class CpSatMealOptimizationEngine {
             }
         }
 
+        for (Set<Long> previous : ctx.getPreviousMenus()) {
+            LinearExprBuilder difference = LinearExpr.newBuilder();
+            for (var selections : xVars.values()) {
+                selections.forEach((id, selected) -> difference.addTerm(selected, previous.contains(id) ? -1 : 1));
+            }
+            model.addGreaterOrEqual(difference, 1 - previous.size());
+        }
+
         // 4. BIẾN BÙ (SLACK VARIABLES) & TỔNG DINH DƯỠNG CẢ NGÀY
         LinearExprBuilder totalCalX20 = LinearExpr.newBuilder();
         LinearExprBuilder totalCarbX20 = LinearExpr.newBuilder();
@@ -285,16 +296,13 @@ public class CpSatMealOptimizationEngine {
             }
         }
 
-        // 5. RÀNG BUỘC CỨNG TOÀN NGÀY: GL <= 80/day, NATRI < 2400mg/day, CHOLESTEROL < 200/300mg/day
+        // 5. RÀNG BUỘC CỨNG TOÀN NGÀY: GL <= 80/day, NATRI < 2000mg/day (Bệnh lý), CHOLESTEROL < 200/300mg/day
         long maxDailyGlX20 = scaleToX20(ctx.getMaxDailyGl() != null ? ctx.getMaxDailyGl() : new BigDecimal("80.0"));
         if (ctx.getPlanningMode() != PlanningMode.GENERAL_REFERENCE) model.addLessOrEqual(totalGlX20, maxDailyGlX20);
-        else {
-            // General reference bounds: daily energy within 10% of the chosen target.
-            model.addLinearConstraint(totalCalX20, scaleToX20(ctx.getTargetCaloriesKcal().multiply(new BigDecimal("0.9"))),
-                    scaleToX20(ctx.getTargetCaloriesKcal().multiply(new BigDecimal("1.1"))));
-        }
+        model.addLinearConstraint(totalCalX20, scaleToX20(remainingMin), scaleToX20(remainingMax));
 
-        long maxDailySodiumX20 = scaleToX20(ctx.getMaxDailySodiumMg() != null ? ctx.getMaxDailySodiumMg() : new BigDecimal("2400.0"));
+        long maxDailySodiumX20 = scaleToX20(PlanningMode.effectiveDailySodiumMg(
+                ctx.getPlanningMode(), ctx.getMaxDailySodiumMg()));
         model.addLessOrEqual(totalSodiumX20, maxDailySodiumX20);
 
         long maxDailyCholX20 = scaleToX20(ctx.getMaxDailyCholesterolMg() != null ? ctx.getMaxDailyCholesterolMg() : new BigDecimal("300.0"));
@@ -306,7 +314,7 @@ public class CpSatMealOptimizationEngine {
         if (fiberEvaluated) model.addGreaterOrEqual(LinearExpr.newBuilder().add(totalFiberX20).add(fiberUnder), minDailyFiberX20);
         else model.addEquality(fiberUnder,0);
 
-        long targetCalX20 = scaleToX20(ctx.getTargetCaloriesKcal());
+        long targetCalX20 = scaleToX20(remainingTarget);
         long targetCarbX20 = scaleToX20(ctx.getTargetNetCarbG());
         long targetProtX20 = scaleToX20(ctx.getTargetProteinG());
         long targetFatX20 = scaleToX20(ctx.getTargetFatG());

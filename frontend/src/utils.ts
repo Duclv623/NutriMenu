@@ -54,8 +54,10 @@ export const scaleAmount = (amount: number | null | undefined, servingMultiplier
   !Number.isFinite(servingMultiplier)
     ? null
     : amount * servingMultiplier;
+export const isPublishedGiCode = (code?: string | null) => code?.startsWith("GI_PUBLISHED_") === true;
+export const isCurrentCatalogCode = (code: string) => code.startsWith("NIN_BULK_") || isPublishedGiCode(code);
 export const isSourceFood = (food: Food) =>
-  !!food.recipeSource && /^NIN_(REAL|BULK)_/.test(food.recipeSource);
+  !!food.recipeSource && (isCurrentCatalogCode(food.recipeSource) || food.recipeSource.startsWith("NIN_REAL_"));
 export function servingLabel(food: Food, servingMultiplier = 1) {
   const grams = scaleAmount(food.grams, servingMultiplier);
   if (grams !== null)
@@ -195,7 +197,7 @@ export function allowedFood(food: Food, profile: Profile) {
   } else if (food.ingredientsComplete !== undefined && required.some(code => !(code in allergenLabels))) {
     return false;
   }
-  if (food.ingredientsComplete === false && profile.excludedFoods.length) return false;
+  if ((food.exclusionIngredientsComplete ?? food.ingredientsComplete) === false && profile.excludedFoods.length) return false;
   const excludedAllergens = new Set(
     profile.allergies.flatMap((a) => [a, allergyCodes[a] || a]),
   );

@@ -8,8 +8,13 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $checks = [System.Collections.Generic.List[object]]::new()
-$fixturePath = Join-Path $PSScriptRoot 'BackendNutriMenu\foodcatalogservice\src\main\resources\catalog\nin-bulk-20261126\nin-source-import.json'
-$fixture = Get-Content -LiteralPath $fixturePath -Raw -Encoding UTF8 | ConvertFrom-Json
+$catalogPath = Join-Path $PSScriptRoot 'BackendNutriMenu\foodcatalogservice\src\main\resources\catalog'
+$fixture = Get-Content -LiteralPath (Join-Path $catalogPath 'nin-bulk-20261126\nin-source-import.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$expectedCodes = [System.Collections.Generic.HashSet[string]]::new()
+foreach ($relative in 'nin-bulk-20261126\nin-source-import.json', 'published-gi\source-import.json', 'published-gi\atkinson-2021-reference.json') {
+    $source = Get-Content -LiteralPath (Join-Path $catalogPath $relative) -Raw -Encoding UTF8 | ConvertFrom-Json
+    $expectedCodes.UnionWith([string[]]$source.dishes.code)
+}
 
 function Add-Check([string]$Name, [bool]$Passed, [string]$Detail) {
     $checks.Add([pscustomobject]@{ Check = $Name; Status = $(if ($Passed) { 'PASS' } else { 'FAIL' }); Detail = $Detail })
@@ -53,7 +58,7 @@ $ready = Read-Json 'Catalog readiness' "$CatalogUrl/api/v1/internal/dishes/readi
 if ($ready) {
     $current = $ready.datasetId -eq $fixture.datasetId -and $ready.contractVersion -ge 3 -and $ready.optionalNutritionSupported -eq $true -and $ready.perAllergenEvidence -eq $true
     Add-Check 'Current catalog code' $current "Running dataset: $($ready.datasetId). Expected: $($fixture.datasetId). Restart Catalog if different."
-    Add-Check 'Imported catalog rows' ($ready.loadedSourceDishCount -eq @($fixture.dishes).Count) "Loaded $($ready.loadedSourceDishCount) / $(@($fixture.dishes).Count); general eligible $($ready.generalEligibleDishCount); medical eligible $($ready.medicalEligibleDishCount)."
+    Add-Check 'Imported catalog rows' ($ready.loadedSourceDishCount -eq $expectedCodes.Count) "Loaded $($ready.loadedSourceDishCount) / $($expectedCodes.Count); general eligible $($ready.generalEligibleDishCount); medical eligible $($ready.medicalEligibleDishCount)."
 }
 
 $cap = Read-Json 'Optimizer capabilities' "$OptimizerUrl/api/v1/internal/optimizer/capabilities"
@@ -67,9 +72,24 @@ foreach ($allergy in @($false, $true)) {
     $candidates = Read-Json $label "$CatalogUrl/api/v1/internal/dishes/candidates" $body
     if ($null -ne $candidates) {
         $rows = @($candidates)
-        $unexpected = @($rows | Where-Object { $_.code -notlike 'NIN_BULK_*' })
+        $unexpected = @($rows | Where-Object { !$expectedCodes.Contains($_.code) })
         Add-Check $label ($rows.Count -gt 0 -and $unexpected.Count -eq 0) "$($rows.Count) current source candidates; $($unexpected.Count) unexpected old/QA rows."
         Write-Host "`n$label - roles (coverage only, not proof of a feasible plan):"
+        $rows | Group-Object role | Select-Object Name, Count | Format-Table -AutoSize
+    }
+}
+
+foreach ($allergy in @($false, $true)) {
+    $label = $(if ($allergy) { 'Medical with egg + soy exclusions' } else { 'Medical candidates' })
+    $tags = @()
+    if ($allergy) { $tags = @('ALLERGEN_EGG', 'ALLERGEN_SOY') }
+    $body = @{ planningMode = 'MEDICAL'; maxGiAllowed = 50; excludedMedicalTags = $tags; maxCandidatesPerRole = 2147483647 }
+    $candidates = Read-Json $label "$CatalogUrl/api/v1/internal/dishes/candidates" $body
+    if ($null -ne $candidates) {
+        $rows = @($candidates)
+        $unexpected = @($rows | Where-Object { !$expectedCodes.Contains($_.code) })
+        Add-Check $label ($rows.Count -gt 0 -and $unexpected.Count -eq 0) "$($rows.Count) current source candidates; $($unexpected.Count) unexpected old/QA rows."
+        Write-Host "`n$label - $($rows.Count) candidates (coverage, not proof of a feasible plan):"
         $rows | Group-Object role | Select-Object Name, Count | Format-Table -AutoSize
     }
 }
@@ -86,7 +106,7 @@ try {
 
 Write-Host "`nDemo readiness - read-only checks; no accounts, profiles or meal plans were changed."
 $checks | Format-Table -AutoSize -Wrap
-Write-Host 'After PASS: log in, choose Pho thong / tham khao explicitly, keep your allergies, generate a day, regenerate with confirmation, then ask the chatbot about that plan.'
+Write-Host 'After PASS: log in, keep your allergies, choose a planning mode and generate a day. For the medical test case, use the 1800 kcal target, then try a separate seven-day range.'
 Write-Host 'A PASS here checks running versions, imported rows, candidates and photos. It does not certify successful meal generation or chatbot answers.'
 if (@($checks | Where-Object Status -eq 'FAIL').Count -gt 0) { exit 1 }
 exit 0

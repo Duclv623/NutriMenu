@@ -45,6 +45,13 @@ def is_contextual_followup(message, history=None):
             and re.search(r'\b\d{1,2}\s*(?:h\b|gio\b|:\d{2}\b)', fold(message))):
         return True
     q = fold(message)
+    if history and re.fullmatch(r'(?:vay )?(?:nau|lam|che bien) (?:kieu gi|sao|(?:nhu )?the nao|ra sao)[.!? ]*', q):
+        from rag_app.routing import culinary_request
+        last = history[-1]
+        previous = last.get("response", {})
+        return bool(previous.get("cooking_suggestion") or culinary_request(
+            last.get("topic") or previous.get("context_topic") or last["question"]
+        ))
     return is_elliptical_intake_followup(message) or is_portion_description(message) or bool(re.search(
         r'^(?:(?:a|u|the thi)[, ]+)?(?:(?:the|vay|no|nhung)\b|'
         r'con\b.*\b(?:thi sao|bao nhieu|duoc khong|the nao)\b)'

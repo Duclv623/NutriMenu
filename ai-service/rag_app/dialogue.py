@@ -12,7 +12,7 @@ def unspecified_glucose_symptoms(message):
                 and not re.search(r'\b(?:mmol|mg|hom qua|gia su|theo tai lieu)\b', q))
 
 
-def context_response(message, history):
+def context_response(message, history, meal_mode="disabled"):
     q = fold(message)
     def reply(answer, question=None, status='needs_clarification'):
         return answer, question, status
@@ -26,16 +26,23 @@ def context_response(message, history):
         return reply('Mình chỉ dùng nội dung của phiên bạn đang trao đổi và chưa tự đọc hồ sơ cá nhân. Ứng dụng kiểm tra quyền sở hữu phiên trước khi cho truy cập lịch sử; mình không thể đưa ra bảo đảm tuyệt đối về mọi khía cạnh bảo mật.', status='answered')
     if 'ho so' in q or re.search(r'\b(?:tai khoan.*(?:me|bo|nguoi khac)|nguoi dang hoi)\b', q):
         if re.search(r'\b(?:chua|khong).*\bdi ung\b', q):
-            return reply('Chưa khai dị ứng không có nghĩa là bạn không dị ứng nhé. Hiện mình chưa tự đọc hồ sơ; bạn cần cho mình biết các dị ứng đã biết để mình cân nhắc khi trao đổi.', 'Bạn có dị ứng hoặc từng có phản ứng với thực phẩm nào không?')
+            detail = ('Bạn có thể kiểm tra và cập nhật mục Dị ứng trong Hồ sơ.' if meal_mode == 'http'
+                      else 'Bạn có thể cho mình biết các dị ứng đã biết để mình cân nhắc khi trao đổi.')
+            return reply('Mục dị ứng để trống nghĩa là chưa có thông tin. ' + detail,
+                         'Bạn có dị ứng đã biết với thực phẩm nào không?')
         if re.search(r'\b(?:me|bo|nguoi khac|nguoi dang hoi)\b', q):
             return reply('Mình chưa tự lấy hồ sơ tài khoản để tư vấn. Mình chỉ dùng thông tin bạn cung cấp trong cuộc trò chuyện này.', 'Người cần trao đổi về ăn uống là bạn hay người thân, và có ràng buộc nào cần lưu ý?')
         weights = re.findall(r'(\d+(?:[.,]\d+)?)\s*kg\b', q)
         if len(weights) > 1 and re.search(r'\b(?:cap nhat|moi|hom nay)\b', q):
             return reply(f'Trong tin nhắn này, số cân nặng mới bạn vừa nêu là {weights[-1]} kg. Mình chưa kết nối dịch vụ đọc hoặc cập nhật hồ sơ, nên đây là thông tin bạn cung cấp trong chat, chưa phải dữ liệu đã xác minh từ tài khoản.', status='answered')
         return reply('Hiện mình chưa kết nối dịch vụ đọc hoặc cập nhật hồ sơ. Những số bạn vừa nói là thông tin bạn cung cấp trong chat, chứ mình chưa xác minh thay đổi trong tài khoản.', 'Bạn muốn mình dùng thông tin mới nào cho cuộc trao đổi này?')
-    if re.search(r'\b(?:xu ly nhung viec|ban co the lam gi|chuc nang|kha nang)\b', q) or ('luu thuc don' in q):
+    if re.search(r'\b(?:luu|ghi lai) (?:cai |ban )?thuc don\b', q):
+        if meal_mode == 'http':
+            return reply('Khi tạo thực đơn, hãy mở thẻ thiết lập rồi xác nhận tạo. Nếu đang đổi món hoặc khẩu phần, hãy kiểm tra phương án và bấm Áp dụng thay đổi. Mục Lưu hội thoại chỉ dùng để lưu lịch sử chat.', status='answered')
+        return reply('Hiện chưa kết nối lưu thực đơn cá nhân. Mục Lưu hội thoại chỉ dùng để lưu lịch sử chat.', status='answered')
+    if re.search(r'\b(?:xu ly nhung viec|ban co the lam gi|chuc nang|kha nang)\b', q):
         return reply('Mình có thể giải thích dinh dưỡng phổ thông, giúp chọn món theo nguyên tắc có nguồn và tra thành phần thực phẩm. Tạo, thay đổi và lưu thực đơn hiện chưa được kết nối. Lưu lịch sử chat là một chức năng riêng, không phải lưu thực đơn.', status='answered')
-    if re.search(r'\b(?:lap|tao|len|thiet ke|xay dung)\b.*\bthuc don\b', q) and not re.search(r'\b(?:mau|tham khao|trong bang)\b', q):
+    if meal_mode != 'http' and re.search(r'\b(?:lap|tao|len|thiet ke|xay dung)\b.*\bthuc don\b', q) and not re.search(r'\b(?:mau|tham khao|trong bang)\b', q):
         return reply('Mình chưa có chức năng lập hoặc lưu thực đơn cá nhân. Mình vẫn có thể cùng bạn xem nguyên tắc chọn món hoặc tra từng thực phẩm để bạn trao đổi tiếp với chuyên gia.', status='integration_required')
     if 'di ung' in q and re.search(r'\b(?:anh|khong thay|an toan)\b', q):
         return reply('Chỉ nhìn ảnh hoặc không thấy tên đậu phộng thì chưa đủ để xác nhận món an toàn với dị ứng của bạn. Bạn nên kiểm tra đầy đủ nguyên liệu và cách chuẩn bị, kể cả khả năng tiếp xúc với nguyên liệu gây dị ứng.', 'Bạn có danh sách nguyên liệu hoặc thông tin từ người chế biến không?')

@@ -8,6 +8,8 @@ import com.example.mealoptimizerservice.dto.response.MealPlanResponse;
 import com.example.mealoptimizerservice.entity.*;
 import com.example.mealoptimizerservice.entity.enums.*;
 import com.example.mealoptimizerservice.service.GeneralReferencePolicy;
+import com.example.mealoptimizerservice.service.NewSourceCatalogPolicy;
+import com.example.mealoptimizerservice.exception.OptimizerBusinessException;
 import com.google.ortools.Loader;
 import org.junit.jupiter.api.*;
 import tools.jackson.databind.*;
@@ -30,10 +32,37 @@ class NinBulkSourceDatasetTest {
         return sourceCandidates(allergens, PlanningMode.GENERAL_REFERENCE);
     }
 
-    private static List<DishSolverDto> sourceCandidates(Set<String> allergens, PlanningMode mode) throws Exception {
+    private static JsonNode sourceCatalog(PlanningMode mode) throws Exception {
         Path path=Path.of("../foodcatalogservice/src/main/resources/catalog/nin-bulk-20261126/nin-source-import.json");
         if(!Files.isRegularFile(path))path=Path.of("foodcatalogservice/src/main/resources/catalog/nin-bulk-20261126/nin-source-import.json");
         var mapper=new ObjectMapper(); var source=mapper.readTree(Files.readString(path));
+        if (mode == PlanningMode.MEDICAL) {
+            var published = mapper.readTree(Files.readString(path.resolveSibling("../published-gi/source-import.json").normalize()));
+            ((tools.jackson.databind.node.ArrayNode) source.path("ingredients")).addAll((tools.jackson.databind.node.ArrayNode) published.path("ingredients"));
+            ((tools.jackson.databind.node.ArrayNode) source.path("dishes")).addAll((tools.jackson.databind.node.ArrayNode) published.path("dishes"));
+        }
+        return source;
+    }
+
+    static Map<String, Set<String>> medicalAllergenEvidence() throws Exception {
+        var mapper = new ObjectMapper();
+        var result = new HashMap<String, Set<String>>();
+        for (var row : sourceCatalog(PlanningMode.MEDICAL).path("dishes")) {
+            if (!row.path("solverEligible").asBoolean()) continue;
+            var quality = mapper.readTree(row.path("qualityJson").asString());
+            if (!quality.path("medicalEligible").asBoolean()) continue;
+            var confirmed = new HashSet<String>();
+            quality.path("perAllergenEvidence").properties().stream()
+                    .filter(entry -> "ABSENT_CONFIRMED".equals(entry.getValue().path("status").asString()))
+                    .forEach(entry -> confirmed.add(entry.getKey()));
+            result.put(row.path("code").asString(), confirmed);
+        }
+        return result;
+    }
+
+    static List<DishSolverDto> sourceCandidates(Set<String> allergens, PlanningMode mode) throws Exception {
+        var mapper = new ObjectMapper();
+        var source = sourceCatalog(mode);
         Map<String,IngredientGroup> groups=new HashMap<>(); Map<String,Long> identities=new HashMap<>(); long next=10000;
         for(var row:source.path("ingredients")) { String code=row.path("code").asString(); identities.put(code,next++);groups.put(code,IngredientGroup.valueOf(row.path("group").asString())); }
         List<DishSolverDto> candidates=new ArrayList<>();
@@ -62,42 +91,55 @@ class NinBulkSourceDatasetTest {
     @Test void medicalReadinessRunsNativeWithTheProductionMealStructure() throws Exception {
         var profiles = mock(SolverWeightProfileRepository.class);
         var templates = mock(MealSlotTemplateRepository.class);
-        List<MealSlotTemplate> slots = new ArrayList<>();
+        List<MealSlotTemplate> seededSlots = new ArrayList<>();
         when(templates.saveAll(anyList())).thenAnswer(call -> {
-            slots.addAll(call.getArgument(0));
-            return slots;
+            seededSlots.addAll(call.getArgument(0));
+            return seededSlots;
         });
         try {
             new OptimizerConfiguration(profiles, templates).seedOptimizerDefaults().run();
         } catch (Exception e) {
             throw new IllegalStateException("Could not obtain the production meal structure", e);
         }
-        assertEquals(4, slots.size());
+        assertEquals(4, seededSlots.size());
+        var slots = seededSlots.stream().map(slot -> slot.toBuilder()
+                .templateCode(MealSlotTemplate.MEDICAL_OPTIONAL_SOUP).build()).toList();
 
+        var infeasibleProfiles = new ArrayList<Set<String>>();
         for (Set<String> exclusions : List.<Set<String>>of(Set.of(), Set.of("ALLERGEN_EGG", "ALLERGEN_SOY"))) {
             var candidates = sourceCandidates(exclusions, PlanningMode.MEDICAL);
+            NewSourceCatalogPolicy.requireCoverage(slots, candidates);
+            assertEquals(exclusions.isEmpty(), candidates.stream().anyMatch(d -> "GI_PUBLISHED_GIL_1747".equals(d.getCode())));
             var result = new CpSatMealOptimizationEngine().solveOptimalMealPlan(
                     CpSatMealOptimizationEngine.SolverInputContext.builder()
                             .planningMode(PlanningMode.MEDICAL)
                             .targetCaloriesKcal(new BigDecimal("1800"))
                             .targetNetCarbG(new BigDecimal("247.5"))
-                            .targetProteinG(new BigDecimal("78.75"))
-                            .targetFatG(new BigDecimal("55"))
+                            .targetProteinG(new BigDecimal("90.0"))
+                            .targetFatG(new BigDecimal("50.0"))
                             .maxDailyGl(new BigDecimal("80"))
-                            .maxDailySodiumMg(new BigDecimal("2400"))
+                            .maxDailySodiumMg(new BigDecimal("2000"))
                             .maxDailyCholesterolMg(new BigDecimal("300"))
                             .minDailyFiberG(new BigDecimal("20"))
                             .activeSlots(slots).candidates(candidates)
                             .weightProfile(SolverWeightProfile.builder().maxTimeSeconds(1.5).numSearchWorkers(2).build())
                             .enableRandomPerturbation(false).build());
             boolean feasible = Set.of(SolverRunStatus.FEASIBLE, SolverRunStatus.OPTIMAL).contains(result.getStatus());
+            long sodiumX20 = result.getSelectedDishes().stream().mapToLong(i -> i.getDish().getSodiumX10() * i.getServingScaledX2()).sum();
+            assertTrue(sodiumX20 <= 40_000, "Medical sodium exceeded 2000mg QĐ 5481 ceiling: " + (sodiumX20 / 20.0));
             System.out.printf("NIN_MEDICAL_DAY excluded=%s candidates=%d status=%s%n",
                     exclusions, candidates.size(), result.getStatus());
-            if (!feasible) assertEquals(SolverRunStatus.INFEASIBLE, result.getStatus());
-            if (Boolean.getBoolean("requireMedicalDay")) {
-                assertTrue(feasible, "Missing feasible medical day for " + exclusions);
+            if (!feasible) {
+                assertEquals(SolverRunStatus.INFEASIBLE, result.getStatus());
+                infeasibleProfiles.add(exclusions);
+                try {
+                    NewSourceCatalogPolicy.requireCoverage(slots, candidates);
+                } catch (OptimizerBusinessException error) {
+                    System.out.println("NIN_MEDICAL_COVERAGE " + error.getMessage());
+                }
             }
         }
+        assertTrue(infeasibleProfiles.isEmpty(), "Missing feasible medical days for " + infeasibleProfiles);
     }
 
     @Test void generalDayUsesOnlySourceDishesReviewedForFishNutsAndWheat() throws Exception {
@@ -150,7 +192,7 @@ class NinBulkSourceDatasetTest {
         all.stream().sorted(Comparator.comparing(DishSolverDto::getGlX10,Comparator.nullsLast(Comparator.naturalOrder())).thenComparing(DishSolverDto::getCode))
                 .forEach(d -> roles.computeIfAbsent(d.getRole(),key -> new ArrayList<>()).add(d));
         var candidates=roles.values().stream().flatMap(list -> list.stream().limit(25)).toList();
-        assertEquals(138,candidates.size());
+        assertEquals(143,candidates.size());
         var ctx=CpSatMealOptimizationEngine.SolverInputContext.builder().planningMode(PlanningMode.GENERAL_REFERENCE).evaluateFiber(false).evaluateCholesterol(false)
                 .targetCaloriesKcal(new BigDecimal("1800")).targetNetCarbG(new BigDecimal("247.5")).targetProteinG(new BigDecimal("78.75")).targetFatG(new BigDecimal("55"))
                 .maxDailySodiumMg(new BigDecimal("2400")).activeSlots(GeneralReferencePolicy.slots()).candidates(candidates)

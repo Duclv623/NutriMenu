@@ -1,16 +1,32 @@
 import { json, request } from "../../../lib/api";
-import type { Conversation, MealResult } from "../../../types";
+import type { Conversation, FoodChoice, MealResult } from "../../../types";
 import { localDate, uid } from "../../../utils";
+type LookupResult = {
+  display_suppressed?: boolean;
+  unresolved?: { candidates?: FoodChoice[] }[];
+};
+
 export type ChatResponse = {
   session_id: string;
   message_id: string;
   answer: string;
   citations: import("../../../types").Citation[];
   warnings: string[];
+  clarification_question?: string | null;
+  food_result?: LookupResult | null;
+  reference_result?: LookupResult | null;
   history_saved?: boolean;
   meal_edit_cancelled?: boolean;
   meal_result?: MealResult | null;
 };
+
+export function foodChoices(response: ChatResponse): FoodChoice[] {
+  const choices = [response.food_result, response.reference_result].flatMap(result =>
+    result?.display_suppressed ? [] : result?.unresolved?.flatMap(item => item.candidates || []) || [],
+  );
+  return [...new Map(choices.map(choice => [choice.id, choice])).values()];
+}
+
 const ragBase = import.meta.env.VITE_RAG_BASE_URL || "/api/chatbot";
 export const rag = {
   chat: (
@@ -118,7 +134,11 @@ export async function loadConversation(id: string): Promise<Conversation> {
       .find((turn) => turn.response.meal_result?.context?.plan_id)?.response
       .meal_result?.context?.plan_id,
     messages: turns.flatMap((turn, index) => [
-      { id: `${turn.id}:user`, role: "user" as const, text: turn.question },
+      {
+        id: `${turn.id}:user`,
+        role: "user" as const,
+        text: (index && foodChoices(turns[index - 1].response).find(choice => choice.id === turn.question)?.name) || turn.question,
+      },
       {
         id: turn.id,
         remoteId: turn.id,
@@ -126,6 +146,8 @@ export async function loadConversation(id: string): Promise<Conversation> {
         text: turn.response.answer,
         citations: turn.response.citations,
         warnings: turn.response.warnings,
+        clarificationQuestion: turn.response.clarification_question || undefined,
+        foodChoices: foodChoices(turn.response),
         historySaved: true,
         mealResult: turn.response.meal_result && index < lastCancellation
           ? { ...turn.response.meal_result, generation: undefined, editor: undefined, choices: [], proposal: null }

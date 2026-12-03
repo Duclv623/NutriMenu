@@ -39,17 +39,17 @@ public class GenerateDailyMealRequest {
     @Builder.Default
     private BigDecimal targetCaloriesKcal = new BigDecimal("1600.0");
 
-    @NotNull @DecimalMin("80.0") @DecimalMax("350.0")
+    @NotNull @DecimalMin("80.0") @DecimalMax("500.0")
     @Builder.Default
     private BigDecimal targetNetCarbG = new BigDecimal("220.0"); // 55% của 1600 kcal
 
     @NotNull @DecimalMin("35.0") @DecimalMax("200.0")
     @Builder.Default
-    private BigDecimal targetProteinG = new BigDecimal("70.0"); // 17.5% của 1600 kcal
+    private BigDecimal targetProteinG = new BigDecimal("80.0"); // 20% của 1600 kcal
 
     @NotNull @DecimalMin("20.0") @DecimalMax("120.0")
     @Builder.Default
-    private BigDecimal targetFatG = new BigDecimal("48.9");     // 27.5% của 1600 kcal
+    private BigDecimal targetFatG = new BigDecimal("44.4");     // 25% của 1600 kcal (QĐ 5481)
 
     @Builder.Default
     @DecimalMin("0.0") @DecimalMax("100.0")
@@ -59,7 +59,7 @@ public class GenerateDailyMealRequest {
     private BigDecimal maxDailyGl = new BigDecimal("80.0");     // Ràng buộc GL <= 80/ngày
 
     @Builder.Default
-    private BigDecimal maxDailySodiumMg = new BigDecimal("2400.0"); // Natri < 2400mg/ngày (6g muối)
+    private BigDecimal maxDailySodiumMg = new BigDecimal("2000.0"); // Natri < 2000mg/ngày (5g muối - QĐ 5481)
 
     @Builder.Default
     private BigDecimal maxDailyCholesterolMg = new BigDecimal("300.0"); // < 300mg (hoặc < 200mg nếu mỡ máu)

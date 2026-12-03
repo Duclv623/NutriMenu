@@ -9,11 +9,15 @@ import json
 ROOT = Path(__file__).resolve().parents[1]
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def audit_published_glycemic_samples(path):
+def audit_published_glycemic_samples(path, catalog_path):
     evidence = json.loads(path.read_text('utf-8'), parse_float=Decimal)
     assert evidence['schemaVersion'] == 1
     observed = set()
     counts = Counter()
+    published = json.loads(catalog_path.read_text('utf-8'), parse_float=Decimal)
+    assert published['schemaVersion'] == 1
+    approved = {dish['code']: dish for dish in published['dishes']}
+    imported_codes = set()
     for sample in evidence['samples']:
         assert sample['id'] not in observed, sample['id']
         observed.add(sample['id'])
@@ -33,10 +37,58 @@ def audit_published_glycemic_samples(path):
             counts['withCalculatedStudyGl'] += 1
         else:
             assert portion['calculatedGl'] is None, sample['id']
-        assert sample['missingEvidence'], sample['id']
+        assert sample['missingEvidence'] or sample.get('matchedProductEvidence'), sample['id']
         if gi <= 50:
             counts['withinCatalogGiLimit'] += 1
-    return {'total': len(observed), **counts, 'sourceFileSha256': digest(path)}
+        if code := sample.get('catalogCode'):
+            assert code.startswith('GI_PUBLISHED_') and code not in imported_codes, code
+            dish = approved[code]
+            values = dish['nutrition']
+            assert dish['sourceUrl'] == sample['sourceUrl'] and dish['dishRole'] == sample['role'], code
+            assert dish['portionEvidenceComplete'] and dish['solverEligible'], code
+            assert carbs is not None and values['estimatedGi'] == gi and values['netCarbG'] == carbs, code
+            assert Decimal(values['glycemicLoad']) == study_gl, code
+            assert all(values[field] is not None for field in (
+                'caloriesKcal', 'fiberG', 'sodiumMg', 'cholesterolMg', 'proteinG', 'fatG')), code
+            if composition := sample.get('compositionEvidence'):
+                quality = json.loads(dish['qualityJson'], parse_float=Decimal)
+                assert quality['compositionEvidence'] == composition and composition['sourceUrl'].startswith('https://'), code
+                for field, per_100g in composition['valuesPer100g'].items():
+                    scaled = (Decimal(per_100g) * Decimal(portion['quantity']) / 100).quantize(
+                        Decimal('0.01'), rounding=ROUND_HALF_UP)
+                    assert values[field] == scaled, (code, field)
+                    assert quality['perFieldEvidence'][field]['method'] == 'SCALED_REFERENCE_COMPOSITION', (code, field)
+            imported_codes.add(code)
+    assert imported_codes == approved.keys() and len(imported_codes) == len(published['dishes'])
+    return {'total': len(observed), **counts, 'importedCatalogDishes': len(imported_codes),
+            'sourceFileSha256': digest(path), 'catalogFileSha256': digest(catalog_path)}
+
+
+def audit_external_study_catalog(path):
+    catalog = json.loads(path.read_text('utf-8'), parse_float=Decimal)
+    assert catalog['schemaVersion'] == 1 and catalog['datasetId'] == 'published-gi'
+    assert not catalog['ingredients']
+    counts = Counter()
+    codes = set()
+    for dish in catalog['dishes']:
+        code = dish['code']
+        quality = json.loads(dish['qualityJson'], parse_float=Decimal)
+        sample = quality['study']
+        n = dish['nutrition']
+        assert code not in codes and code == f"GI_PUBLISHED_ATK21_{sample['item']:04d}", code
+        codes.add(code)
+        assert dish['sourceRecordId'] == f"ATK21-T1-{sample['item']:04d}", code
+        assert dish['sourceUrl'].startswith('https://') and dish['sourceUrl'].endswith(f"#page={sample['page']}"), code
+        assert set(n) == {'estimatedGi', 'netCarbG', 'glycemicLoad'} and n['netCarbG'] in {25, 50}, code
+        assert 0 < n['estimatedGi'] == sample['gi'] <= 55 and n['netCarbG'] == sample['availableCarbG'] <= sample['grams'], code
+        expected_gl = (Decimal(n['estimatedGi']) * Decimal(n['netCarbG']) / 100).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        assert n['glycemicLoad'] == expected_gl, code
+        assert (quality['browseStudyReference'] and dish['portionEvidenceComplete'] and not dish['solverEligible']
+                and not quality['generalEligible'] and not quality['medicalEligible']
+                and not dish['allergenEvidenceComplete'] and not dish['mealSlots'] and not dish['recipeItems']), code
+        assert quality['glycemicEvidence']['status'] == 'MATCHED_MEASURED_GI', code
+        counts[dish['dishRole']] += 1
+    return {'sampleCount': len(codes), 'roleCounts': dict(counts), 'catalogFileSha256': digest(path)}
 
 
 def verify(legacy_root=None):
@@ -76,7 +128,27 @@ def verify(legacy_root=None):
               'imageMappings':len(images),
               'uniqueImageFiles':len({a['localAssetPath'] for a in images.values()}),
               'ragSourcesVerified':verified_sources,'catalogSha256':digest(catalog_path)}
-    result['publishedResearchSamples'] = audit_published_glycemic_samples(folder / 'published-glycemic-samples.json')
+    approved_path = folder.parent / 'published-gi/source-import.json'
+    reference_path = folder.parent / 'published-gi/atkinson-2021-reference.json'
+    result['publishedResearchSamples'] = audit_published_glycemic_samples(
+        folder / 'published-glycemic-samples.json', approved_path)
+    result['externalStudyCatalog'] = audit_external_study_catalog(reference_path)
+    approved = json.loads(approved_path.read_text('utf-8'), parse_float=Decimal)['dishes']
+    reference = {dish['code']: dish for dish in json.loads(reference_path.read_text('utf-8'))['dishes']}
+    promoted = [dish for dish in approved if dish['code'] in reference]
+    for dish in promoted:
+        sample = reference[dish['code']]
+        quality = json.loads(dish['qualityJson'], parse_float=Decimal)
+        assert dish['sourceRecordId'] == sample['sourceRecordId'] and dish['sourceUrl'] == sample['sourceUrl'], dish['code']
+        assert all(dish['nutrition'][key] == value for key, value in sample['nutrition'].items()), dish['code']
+        if match := quality.get('matchedProductEvidence'):
+            carbs = match['labelNutrientsPer100g']['availableCarbG'] * quality['study']['grams'] / 100
+            assert abs(carbs - dish['nutrition']['netCarbG']) <= Decimal('0.02'), dish['code']
+        else:
+            assert quality['compositionEvidence']['valuesPer100g'], dish['code']
+    result['externalStudyCatalog']['promotedSampleCount'] = len(promoted)
+    result['activeCatalogDishes'] = (len(dishes) + result['publishedResearchSamples']['importedCatalogDishes']
+                                    + result['externalStudyCatalog']['sampleCount'] - len(promoted))
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return result
 

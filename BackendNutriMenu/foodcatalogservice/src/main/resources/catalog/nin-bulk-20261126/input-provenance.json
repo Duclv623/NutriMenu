@@ -17,8 +17,16 @@
   },
   "inputFiles": [
     {
+      "path": "../ai-service/data/structured/fct2007/foods.json",
+      "sha256": "d8cc7b3f7a92c3c5622bc07337330b99ba8ee85d0fab86a4fee63c4a6b01c937"
+    },
+    {
+      "path": "../ai-service/data/structured/nin_foods_2026-10-06/foods_full.json",
+      "sha256": "01f275dc8b656b6075ab5a89fb3f7c9c55702b3af637716f617bfcd3375088ce"
+    },
+    {
       "path": "foodcatalogservice/src/main/resources/catalog/nin-bulk-20261126/glycemic-reference-review.json",
-      "sha256": "abc1da4f3b1fc2de301f79fbdcd51ade17945cbc9715609cd29e8c36111ce7bd"
+      "sha256": "5c8ee96d9b273eefcc0130060f6c732e592fb56051601d649ba228558c530381"
     },
     {
       "path": "foodcatalogservice/src/main/resources/catalog/nin-bulk-staging-20261125/api-runs/bulk-20261125/dishes-source.json",
@@ -12133,6 +12141,6 @@
       "sha256": "a2bd4de0437df65615f894832d9c8f5c41a3ba5f7b6a875c7207aefe9798147a"
     }
   ],
-  "builderSha256": "6ccea68df6fea8dc39f4fb3155b53a81ec62a36feab905f40bcc17923727b7f4",
+  "builderSha256": "20d08cfadc49e65145c41d91e8a1f65fae4d632142065870e1c555d06fe6705c",
   "approvedIngredientReferenceSha256": "db6819f39da6a2730af3e29c2a8a84d4c7a5bd6feea81b129b040045d31addd3"
 }

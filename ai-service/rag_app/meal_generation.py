@@ -9,6 +9,14 @@ CREATE_MENU = re.compile(
     r"\b(?:tao|sinh|lap|len|xay dung|goi y|soan)(?: (?:lai|giup|cho|minh|toi|em|mot|moi|1|cai))* "
     r"(?:thuc don|menu|ke hoach (?:bua an|an uong))\b"
 )
+WEEKDAY = re.compile(r"\bthu (hai|ba|tu|nam|sau|bay|[2-7])\b|\bchu nhat\b")
+WEEK_DURATION = re.compile(r"\b(?:mot|ca|1) tuan\b")
+TYPE_2 = re.compile(r"\b(tieu duong|dai thao duong|dtd) (?:tip|tuyp|tiep|type|loai) 2\b")
+MEDICAL_MENU = re.compile(r"\b(?:benh ly|kiem tra gi/gl|tieu duong|dai thao duong|kiem soat duong huyet)\b")
+UNSUPPORTED_CONDITION = re.compile(
+    r"\b(?:(?:tieu duong|dai thao duong|dtd) (?:tip|tuyp|tiep|type|loai) 1|"
+    r"tieu duong thai ky|dai thao duong thai ky|tang huyet ap|roi loan mo mau|gout|suy than|benh than man)\b"
+)
 
 
 def plan_date(text, today):
@@ -20,7 +28,7 @@ def plan_date(text, today):
         day, month, year = match.groups()
         return date(int(year or today.year), int(month), int(day))
     weekdays = {"hai": 0, "2": 0, "ba": 1, "3": 1, "tu": 2, "4": 2, "nam": 3, "5": 3, "sau": 4, "6": 4, "bay": 5, "7": 5}
-    weekday = re.search(r"\bthu (hai|ba|tu|nam|sau|bay|[2-7])\b|\bchu nhat\b", text)
+    weekday = WEEKDAY.search(text)
     next_week = re.search(r"\btuan (?:toi|sau)\b", text)
     if weekday:
         index = weekdays[weekday[1]] if weekday[1] else 6
@@ -47,6 +55,10 @@ NUMBER_WORDS = {"mot": 1, "hai": 2, "ba": 3, "bon": 4, "tu": 4, "nam": 5,
 
 def generation_settings(message, today, previous=None):
     text = fold(message)
+    if UNSUPPORTED_CONDITION.search(text):
+        return None, "Chế độ Bệnh lý chỉ hỗ trợ đái tháo đường típ 2. Yêu cầu vừa nêu nằm ngoài phạm vi tạo thực đơn."
+    # The 2 in "típ 2 ngày mai" names the condition, not the number of days.
+    text = TYPE_2.sub("dai thao duong", text)
     text = re.sub(r"(?<!thu )\b(" + "|".join(NUMBER_WORDS) + r")(?= (?:ngay|bua|phut|nguoi)\b)",
                   lambda m: str(NUMBER_WORDS[m[1]]), text)
     draft = dict(previous or {})
@@ -67,7 +79,9 @@ def generation_settings(message, today, previous=None):
         if interval and draft["days"] != int(count[1]):
             return None, "Số ngày và khoảng ngày bạn chọn chưa khớp. Bạn muốn tạo cho khoảng nào?"
         draft["days"] = int(count[1])
-    elif not interval and re.search(r"\b(?:mot|ca|1) tuan\b|\btuan (?:toi|sau|nay)\b", text) and not re.search(r"\b(?:thu (?:hai|ba|tu|nam|sau|bay|[2-7])|chu nhat)\b", text):
+    elif not interval and (WEEK_DURATION.search(text) or (
+        not WEEKDAY.search(text) and re.search(r"\btuan (?:toi|sau|nay)\b", text)
+    )):
         draft["days"] = 7
     if target := re.search(r"\b(\d{1,2}(?:[., ]\d{3})|\d+)\s*(?:kcal|calo)\b", text):
         value = int(re.sub(r"\D", "", target[1]))
@@ -77,7 +91,7 @@ def generation_settings(message, today, previous=None):
         draft["target"] = value
     if re.search(r"\b(?:pho thong|tham khao chung)\b", text):
         draft["planningMode"] = "GENERAL_REFERENCE"
-    elif re.search(r"\b(?:benh ly|kiem tra gi/gl)\b", text):
+    elif MEDICAL_MENU.search(text):
         draft["planningMode"] = "MEDICAL"
     if draft.get("days", 1) not in (1, 7):
         draft.pop("days", None)

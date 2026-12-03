@@ -1,6 +1,8 @@
 package com.example.mealoptimizerservice.service;
 
 import com.example.mealoptimizerservice.dto.request.GenerateDailyMealRequest;
+import com.example.mealoptimizerservice.entity.MealSlotTemplate;
+import com.example.mealoptimizerservice.entity.enums.MedicalTag;
 import com.example.mealoptimizerservice.entity.enums.PlanningMode;
 import com.example.mealoptimizerservice.exception.OptimizerBusinessException;
 import org.junit.jupiter.api.Test;
@@ -13,7 +15,16 @@ class GeneralReferencePolicyTest {
         GeneralReferencePolicy.normalize(request);
         assertEquals(PlanningMode.MEDICAL,request.getPlanningMode());
         assertEquals(0,new BigDecimal("50").compareTo(request.getMaxGiAllowed()));
-        assertEquals("STANDARD_4_MEALS",request.getTemplateCode());
+        assertEquals(MealSlotTemplate.MEDICAL_OPTIONAL_SOUP, request.getTemplateCode());
+    }
+    @Test void rejectsLegacyConditionFiltersButKeepsSodiumAndAllergyFilters() {
+        var request = GenerateDailyMealRequest.builder().patientContraindications(
+                java.util.Set.of(MedicalTag.HIGH_SODIUM, MedicalTag.ALLERGEN_EGG)).build();
+        GeneralReferencePolicy.normalize(request);
+        assertEquals(java.util.Set.of(MedicalTag.HIGH_SODIUM, MedicalTag.ALLERGEN_EGG), request.getPatientContraindications());
+        request.setPatientContraindications(java.util.Set.of(MedicalTag.HIGH_PURINE));
+        assertEquals(422, assertThrows(OptimizerBusinessException.class,
+                () -> GeneralReferencePolicy.normalize(request)).getStatus().value());
     }
     @Test void generalPolicyIsServerOwnedAndDoesNotModifyOtherRequests() {
         var clinical = GenerateDailyMealRequest.builder().build();
@@ -25,12 +36,28 @@ class GeneralReferencePolicyTest {
         assertEquals(new BigDecimal("2400"),general.getMaxDailySodiumMg());
         assertEquals(new BigDecimal("50.0"),clinical.getMaxGiAllowed());
         assertEquals(PlanningMode.MEDICAL,clinical.getPlanningMode());
+        assertEquals(0, new BigDecimal("2000").compareTo(clinical.getMaxDailySodiumMg()));
+        assertEquals(0, new BigDecimal("80").compareTo(clinical.getTargetProteinG()));
+        assertEquals(0, new BigDecimal("44.4").compareTo(clinical.getTargetFatG()));
     }
     @Test void medicalCannotSelectGeneralTemplateOrRelaxGi() {
         var request=GenerateDailyMealRequest.builder().templateCode(GeneralReferencePolicy.TEMPLATE).build();
         assertThrows(OptimizerBusinessException.class,()->GeneralReferencePolicy.normalize(request));
         request.setTemplateCode("STANDARD_4_MEALS"); request.setMaxGiAllowed(new BigDecimal("100"));
         assertThrows(OptimizerBusinessException.class,()->GeneralReferencePolicy.normalize(request));
+    }
+    @Test void medicalSodiumCapAllowsLowerLimitsButRejectsHigherLimits() {
+        var request = GenerateDailyMealRequest.builder().maxDailySodiumMg(null).build();
+        GeneralReferencePolicy.normalize(request);
+        assertEquals(0, new BigDecimal("2000").compareTo(request.getMaxDailySodiumMg()));
+
+        request.setMaxDailySodiumMg(new BigDecimal("1800"));
+        GeneralReferencePolicy.normalize(request);
+        assertEquals(new BigDecimal("1800"), request.getMaxDailySodiumMg());
+
+        request.setMaxDailySodiumMg(new BigDecimal("2000.01"));
+        assertEquals(400, assertThrows(OptimizerBusinessException.class,
+                () -> GeneralReferencePolicy.normalize(request)).getStatus().value());
     }
     @Test void nullModeIsRejected() {
         var request=GenerateDailyMealRequest.builder().planningMode(null).build();

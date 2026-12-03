@@ -9,6 +9,8 @@ import com.example.mealoptimizerservice.exception.OptimizerBusinessException;
 import org.springframework.http.HttpStatus;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 
 /** Production selection policy; historical snapshots remain readable. */
@@ -16,7 +18,7 @@ public final class NewSourceCatalogPolicy {
     private NewSourceCatalogPolicy() {}
 
     public static boolean isNewSource(String code) {
-        return code != null && code.startsWith("NIN_BULK_");
+        return code != null && (code.startsWith("NIN_BULK_") || code.startsWith("GI_PUBLISHED_"));
     }
 
     public static List<DishSolverDto> onlyNewSource(List<DishSolverDto> dishes) {
@@ -31,7 +33,16 @@ public final class NewSourceCatalogPolicy {
     }
 
     public static void requireCoverage(List<MealSlotTemplate> slots, List<DishSolverDto> dishes) {
+        List<String> missing = coverageGaps(slots, dishes);
+        if (!missing.isEmpty()) throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_ENTITY,
+                "Danh mục sau khi lọc chưa đủ để tạo thực đơn: thiếu " + String.join(", ", missing) + ".");
+    }
+
+    static List<String> coverageGaps(List<MealSlotTemplate> slots, List<DishSolverDto> dishes) {
         List<String> missing = new ArrayList<>();
+        var requiredInDay = new EnumMap<DishRole, Integer>(DishRole.class);
+        var missingInMeal = EnumSet.noneOf(DishRole.class);
+        var eligible = onlyNewSource(dishes);
         for (MealSlotTemplate slot : slots) {
             String meal = switch (slot.getMealSlot()) {
                 case BREAKFAST -> "bữa sáng";
@@ -40,35 +51,50 @@ public final class NewSourceCatalogPolicy {
                 default -> "bữa phụ";
             };
             if (GeneralReferencePolicy.TEMPLATE.equals(slot.getTemplateCode()) && slot.getReqMainStarch() > 0) {
-                boolean composite = has(dishes,slot.getMealSlot(),DishRole.COMPOSITE_DISH);
-                boolean traditional = has(dishes,slot.getMealSlot(),DishRole.MAIN_STARCH)
-                        && has(dishes,slot.getMealSlot(),DishRole.PROTEIN_DISH);
+                boolean composite = count(eligible, slot.getMealSlot(), DishRole.COMPOSITE_DISH) > 0;
+                boolean traditional = count(eligible, slot.getMealSlot(), DishRole.MAIN_STARCH) > 0
+                        && count(eligible, slot.getMealSlot(), DishRole.PROTEIN_DISH) > 0;
                 if (!composite && !traditional) missing.add("món hoàn chỉnh hoặc bộ tinh bột và đạm cho " + meal);
-                check(missing,dishes,slot.getMealSlot(),DishRole.VEGGIE_DISH,slot.getReqVeggieDish(),meal,"món rau");
+                if (count(eligible, slot.getMealSlot(), DishRole.VEGGIE_DISH) < slot.getReqVeggieDish())
+                    missing.add("món rau cho " + meal);
                 continue;
             }
-            if (Boolean.TRUE.equals(slot.getAllowCompositeDish()))
-                check(missing, dishes, slot.getMealSlot(), DishRole.COMPOSITE_DISH, 1, meal, "món ăn hoàn chỉnh");
-            check(missing, dishes, slot.getMealSlot(), DishRole.MAIN_STARCH, slot.getReqMainStarch(), meal, "món tinh bột");
-            check(missing, dishes, slot.getMealSlot(), DishRole.PROTEIN_DISH, slot.getReqProteinDish(), meal, "món đạm");
-            check(missing, dishes, slot.getMealSlot(), DishRole.VEGGIE_DISH, slot.getReqVeggieDish(), meal, "món rau");
-            check(missing, dishes, slot.getMealSlot(), DishRole.SOUP, slot.getReqSoup(), meal, "món canh");
-            check(missing, dishes, slot.getMealSlot(), DishRole.SNACK, slot.getReqSnack(), meal, "món ăn phụ");
+            for (DishRole role : DishRole.values()) {
+                int required = slot.medicalRequiredCount(role);
+                if (required <= 0) continue;
+                requiredInDay.merge(role, required, Integer::sum);
+                if (count(eligible, slot.getMealSlot(), role) < required) {
+                    missing.add(label(role) + " cho " + meal);
+                    missingInMeal.add(role);
+                }
+            }
         }
-        if (!missing.isEmpty()) throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_ENTITY,
-                "Dữ liệu mới chưa đủ để tạo thực đơn: thiếu " + String.join(", ", missing)
-                        + ". Không sử dụng dữ liệu cũ để bù. Cần bổ sung dữ liệu dinh dưỡng và khẩu phần từ nguồn mới.");
+        requiredInDay.forEach((role, required) -> {
+            if (missingInMeal.contains(role) || required < 2) return;
+            long distinct = eligible.stream().filter(d -> d.getRole() == role)
+                    .filter(d -> d.getValidMealSlots() != null)
+                    .filter(d -> slots.stream().anyMatch(slot -> slot.medicalRequiredCount(role) > 0
+                            && d.getValidMealSlots().contains(slot.getMealSlot())))
+                    .map(DishSolverDto::getDishId).distinct().count();
+            if (distinct < required)
+                missing.add(label(role) + " (cần " + required + " món khác nhau, hiện có " + distinct + ")");
+        });
+        return missing;
     }
 
-    private static boolean has(List<DishSolverDto> dishes, MealSlot slot, DishRole role) {
-        return dishes.stream().anyMatch(d -> isNewSource(d.getCode()) && d.getRole() == role
-                && d.getValidMealSlots() != null && d.getValidMealSlots().contains(slot));
+    private static String label(DishRole role) {
+        return switch (role) {
+            case MAIN_STARCH -> "món tinh bột";
+            case PROTEIN_DISH -> "món đạm";
+            case VEGGIE_DISH -> "món rau";
+            case SOUP -> "món canh";
+            case SNACK -> "món ăn phụ";
+            case COMPOSITE_DISH -> "món ăn hoàn chỉnh";
+        };
     }
 
-    private static void check(List<String> missing, List<DishSolverDto> dishes, MealSlot slot,
-            DishRole role, Integer required, String meal, String label) {
-        if (required != null && required > 0 && dishes.stream().filter(d -> isNewSource(d.getCode())
-                && d.getRole() == role && d.getValidMealSlots() != null && d.getValidMealSlots().contains(slot)).count() < required)
-            missing.add(label + " cho " + meal);
+    private static long count(List<DishSolverDto> dishes, MealSlot slot, DishRole role) {
+        return dishes.stream().filter(d -> d.getRole() == role && d.getValidMealSlots() != null
+                && d.getValidMealSlots().contains(slot)).map(DishSolverDto::getDishId).distinct().count();
     }
 }

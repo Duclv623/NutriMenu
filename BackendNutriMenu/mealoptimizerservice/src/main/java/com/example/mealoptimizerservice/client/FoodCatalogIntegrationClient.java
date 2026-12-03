@@ -54,7 +54,8 @@ public class FoodCatalogIntegrationClient {
             List<DishSolverDto> dishes = restClient.post()
                     .uri(DISHES_PATH + "/candidates")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(new CandidateFilter(userId, maxGi, contraindications, excludedDishIds, requiredMealSlots,planningMode))
+                    .body(new CandidateFilter(userId, maxGi, contraindications, excludedDishIds, requiredMealSlots,
+                            planningMode, planningMode == PlanningMode.MEDICAL ? 150 : 100))
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<DishSolverDto>>() {});
             if (dishes == null) {
@@ -133,6 +134,6 @@ public class FoodCatalogIntegrationClient {
             BigDecimal maxGiAllowed,
             Set<MedicalTag> excludedMedicalTags,
             Set<Long> excludedRecentDishIds,
-            Set<MealSlot> requiredMealSlots, PlanningMode planningMode) {
+            Set<MealSlot> requiredMealSlots, PlanningMode planningMode, Integer maxCandidatesPerRole) {
     }
 }

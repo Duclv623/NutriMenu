@@ -5,6 +5,7 @@ import com.example.mealoptimizerservice.client.MealAccountClient;
 import com.example.mealoptimizerservice.client.MealAccountClient.*;
 import com.example.mealoptimizerservice.dto.request.*;
 import com.example.mealoptimizerservice.dto.response.*;
+import com.example.mealoptimizerservice.entity.MealSlotTemplate;
 import com.example.mealoptimizerservice.entity.enums.*;
 import com.example.mealoptimizerservice.mapper.MealPlanMapper;
 import com.example.mealoptimizerservice.dao.repository.MealPlanRepository;
@@ -77,7 +78,7 @@ public class PersonalMealPlanService {
             throw new OptimizerBusinessException(CONFLICT, "Đã có thực đơn ngày này. Chọn Tạo lại và xác nhận thay thế.");
         }
         var input = generationInput(token, profile, request, previousProfileVersion);
-        var result = optimizer.generateOptimalDailyMealPlan(account.serviceUserId(), input);
+        var result = optimizer.generatePersonalDailyMealPlan(account.serviceUserId(), input);
         if (result.getSolverStatus() != SolverRunStatus.OPTIMAL && result.getSolverStatus() != SolverRunStatus.FEASIBLE)
             throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Solver chưa tìm được thực đơn sử dụng được");
         eligible(accounts.account(token).profile(), request.profileVersion());
@@ -99,7 +100,7 @@ public class PersonalMealPlanService {
         }
         var input = generationInput(token, account.profile(), request, null);
         var results = optimizer.generateWeeklyMealPlans(account.serviceUserId(), GenerateWeeklyMealRequest.builder()
-                .startDate(request.date()).dailyTargetTemplate(input).build());
+                .startDate(request.date()).dailyTargetTemplate(input).build(), false);
         if (results.size() != 7 || results.stream().anyMatch(p -> p.getSolverStatus() != SolverRunStatus.OPTIMAL && p.getSolverStatus() != SolverRunStatus.FEASIBLE))
             throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Chưa tạo được đủ 7 ngày phù hợp. Không lưu một phần thực đơn.");
         eligible(accounts.account(token).profile(), request.profileVersion());
@@ -109,12 +110,19 @@ public class PersonalMealPlanService {
     private GenerateDailyMealRequest generationInput(String token, Profile profile, GenerateMealPlanRequestDTO request, Long previousProfileVersion) {
         boolean replacing = request.replacePlanId() != null;
         double target = request.target();
+        boolean medical = request.planningMode() == PlanningMode.MEDICAL;
+        double protRatio = medical ? .20 : .175;
+        double fatRatio = medical ? .25 : .275;
         var input = GenerateDailyMealRequest.builder().planDate(request.date()).sourceProfileVersion(profile.version())
+                .templateCode(medical
+                        ? MealSlotTemplate.MEDICAL_OPTIONAL_SOUP
+                        : GeneralReferencePolicy.TEMPLATE)
                 .planningMode(request.planningMode()).replacePlanId(request.replacePlanId())
                 .expectedVersion(replacing ? request.baseVersion() - 1 : null)
                 .replacementConfirmed(request.replacementConfirmed()).previousProfileVersion(previousProfileVersion)
                 .targetCaloriesKcal(BigDecimal.valueOf(target)).targetNetCarbG(round(target * .55 / 4))
-                .targetProteinG(round(target * .175 / 4)).targetFatG(round(target * .275 / 9))
+                .targetProteinG(round(target * protRatio / 4)).targetFatG(round(target * fatRatio / 9))
+                .maxDailySodiumMg(new BigDecimal(medical ? "2000.0" : "2400.0"))
                 .patientContraindications(allergyTags(profile)).excludedDishIds(exclusions(token, profile)).build();
         var errors = validator.validate(input);
         if (!errors.isEmpty()) throw new OptimizerBusinessException(BAD_REQUEST, errors.iterator().next().getMessage());
@@ -250,11 +258,15 @@ public class PersonalMealPlanService {
     private static final tools.jackson.databind.ObjectMapper CATALOG_JSON = new tools.jackson.databind.ObjectMapper();
 
     private boolean hasIncompleteSourceRecipe(JsonNode dish) {
-        if (!dish.path("code").asString("").startsWith("NIN_BULK_")) return false;
+        if (!NewSourceCatalogPolicy.isNewSource(dish.path("code").asString(""))) return false;
         try {
             var quality = CATALOG_JSON.readTree(dish.path("nutritionQualityJson").asString(""));
-            return quality == null || !quality.isObject() || !quality.path("nonQuantifiedSourceAnnotations").isEmpty()
-                    || !quality.path("blockingOcrUncertainties").isEmpty();
+            if (quality == null || !quality.isObject() || !quality.path("nonQuantifiedSourceAnnotations").isEmpty())
+                return true;
+            String imageHash = quality.path("imageSha256").asString("");
+            boolean reviewed = !imageHash.isBlank()
+                    && imageHash.equals(quality.path("ingredientListReview").path("imageSha256").asString(""));
+            return !quality.path("blockingOcrUncertainties").isEmpty() && !reviewed;
         } catch (RuntimeException invalidQuality) {
             return true;
         }

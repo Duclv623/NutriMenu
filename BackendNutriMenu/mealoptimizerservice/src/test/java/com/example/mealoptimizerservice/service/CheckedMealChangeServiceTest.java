@@ -42,7 +42,7 @@ class CheckedMealChangeServiceTest {
         item.setIsLocked(false); item.setStatus(MealItemStatus.PLANNED);
         CheckedMealChangeService.writeItem(item,original,2);
         plan=MealPlan.builder().id(7L).userId(99L).version(0L).changePolicyRecorded(true)
-            .planDate(LocalDate.of(2026,11,21)).targetCaloriesKcal(new BigDecimal("400"))
+            .planDate(LocalDate.of(2026,11,21)).targetCaloriesKcal(new BigDecimal("575"))
             .targetNetCarbG(new BigDecimal("45")).targetProteinG(new BigDecimal("20"))
             .targetFatG(new BigDecimal("10")).solverStatus(SolverRunStatus.FEASIBLE)
             .items(new ArrayList<>(List.of(item))).build();
@@ -118,8 +118,13 @@ class CheckedMealChangeServiceTest {
     @Test void generalEnergyBoundsAlsoApplyToCheckedChanges() {
         plan.setPlanningMode(PlanningMode.GENERAL_REFERENCE);
         plan.setTemplateCode(GeneralReferencePolicy.TEMPLATE);
+        plan.setTargetCaloriesKcal(new BigDecimal("400"));
         request.setNewServingScaledX2(6); // 1200 kcal, far beyond saved 400 kcal target.
         rejected(HttpStatus.UNPROCESSABLE_ENTITY,()->service.preview(99L,7L,request));
+    }
+    @Test void medicalEnergyBoundsApplyToCheckedChanges() {
+        request.setNewServingScaledX2(2); // 400 kcal and meal carbs/GL within limits.
+        rejected(HttpStatus.UNPROCESSABLE_ENTITY, () -> service.preview(99L, 7L, request));
     }
     @Test void legacyPlanCannotBeRevalidatedAsNew() {
         plan.getItems().getFirst().setDishCode("QA_OLD");
@@ -179,7 +184,7 @@ class CheckedMealChangeServiceTest {
         MealPlanItem untouched=new MealPlanItem(); untouched.setId(12L); untouched.setMealSlot(MealSlot.DINNER);
         untouched.setIsLocked(true); untouched.setStatus(MealItemStatus.PLANNED);
         CheckedMealChangeService.writeItem(untouched,other,2);
-        plan.getItems().add(untouched); plan.recalculateTotalsFromItems();
+        plan.getItems().add(untouched); plan.setTargetCaloriesKcal(new BigDecimal("950")); plan.recalculateTotalsFromItems();
         var templateRepo=mock(MealSlotTemplateRepository.class);
         when(templateRepo.findByTemplateCodeOrderByIdAsc("STANDARD_4_MEALS")).thenReturn(
             List.of(MealSlot.BREAKFAST,MealSlot.DINNER).stream().map(slot -> MealSlotTemplate.builder()

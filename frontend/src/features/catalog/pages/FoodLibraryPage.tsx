@@ -8,6 +8,8 @@ import {
   carbohydrateLabel,
   catalogVisible,
   isSourceFood,
+  isPublishedGiCode,
+  number,
   servingLabel,
 } from "../../../utils";
 import type { Food } from "../../../types";
@@ -70,7 +72,9 @@ export function FoodLibraryPage({
               ? w.favorites.includes(f.id)
               : w.disliked?.includes(f.id))) &&
           (source === "all" ||
-            (source === "nin" ? isSourceFood(f) : !isSourceFood(f))) &&
+            (source === "study" && isPublishedGiCode(f.recipeSource)) ||
+            (source === "nin" && isSourceFood(f) && !isPublishedGiCode(f.recipeSource)) ||
+            (source === "other" && !isSourceFood(f))) &&
           normalize(f.name).includes(query) &&
           (category === "Tất cả" || f.category === category) &&
           (meal === "all" || f.meals.includes(meal as keyof typeof MEALS)) &&
@@ -194,6 +198,9 @@ export function FoodLibraryPage({
           >
             <option value="all">Tất cả nguồn</option>
             <option value="nin">Viện Dinh dưỡng</option>
+            {catalogFoods.some(food => isPublishedGiCode(food.recipeSource)) && (
+              <option value="study">Báo cáo thử nghiệm GI</option>
+            )}
             {API_MODE === "demo" && (
               <option value="other">Danh mục khác</option>
             )}
@@ -285,7 +292,13 @@ export function FoodLibraryPage({
                       <Badge tone="neutral">Không thích</Badge>
                     )}
                   </div>
-                  <Nutrition value={food.nutrition} carbLabel={carbohydrateLabel([food.carbohydrateDefinition])} summary />
+                  {food.browseStudyReference ? (
+                    <p className="fineprint">
+                      GI {number(food.estimatedGi, 2)} · GL {number(food.glycemicLoad, 2)} theo phần thử
+                    </p>
+                  ) : (
+                    <Nutrition value={food.nutrition} carbLabel={carbohydrateLabel([food.carbohydrateDefinition])} summary />
+                  )}
                 </div>
               </article>
             ))}
@@ -332,7 +345,7 @@ export function FoodLibraryPage({
           ]}
           description={
             <p>
-              Danh mục hiện dùng dữ liệu Viện Dinh dưỡng. Tạo món riêng sẽ được mở khi có đủ dữ liệu nguyên liệu để tính dinh dưỡng.
+              Danh mục dùng các nguồn dinh dưỡng đã đối chiếu. Tạo món riêng sẽ được mở khi có đủ dữ liệu nguyên liệu để tính dinh dưỡng.
             </p>
           }
           onResult={(value) => {

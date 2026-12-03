@@ -133,7 +133,9 @@ public class CheckedMealChangeService {
         if (target.getDishId().equals(request.getNewDishId()) && target.getServingScaledX2().equals(request.getNewServingScaledX2()))
             throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Hãy chọn món hoặc khẩu phần khác.");
         Set<MealSlot> slots = plan.getItems().stream().map(MealPlanItem::getMealSlot).collect(Collectors.toSet());
-        List<MealSlotTemplate> active = (GeneralReferencePolicy.isGeneral(plan.getPlanningMode()) ? GeneralReferencePolicy.slots() : templates.findByTemplateCodeOrderByIdAsc(plan.getTemplateCode())).stream()
+        var templateCode = GeneralReferencePolicy.isGeneral(plan.getPlanningMode())
+                ? GeneralReferencePolicy.TEMPLATE : plan.getTemplateCode();
+        List<MealSlotTemplate> active = MealTemplatePolicy.slots(templates, templateCode).stream()
                 .filter(t -> slots.contains(t.getMealSlot())).toList();
         if (!active.stream().map(MealSlotTemplate::getMealSlot).collect(Collectors.toSet()).equals(slots))
             throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Thiếu cấu trúc bữa để kiểm tra thực đơn.");

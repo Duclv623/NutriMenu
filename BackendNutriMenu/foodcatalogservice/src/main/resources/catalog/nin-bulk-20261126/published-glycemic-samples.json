@@ -143,20 +143,36 @@
     },
     {
       "id": "MC2020_MCCAIN_PEAS",
-      "nameVi": "Đậu Hà Lan đông lạnh McCain, mẫu làm nóng bằng vi sóng",
+      "nameVi": "Đậu Hà Lan McCain làm chín bằng lò vi sóng",
       "role": "VEGGIE_DISH",
       "glucoseScaleGi": 42,
-      "sourceUrl": "https://glycemicindex.com/gi-search/",
-      "sourceLocator": "Sydney University GI database; Peas, frozen, heated in the microwave; McCain Foods Australia, 2020",
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=120",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1798, trang PDF 120",
       "studyPortion": {
-        "quantity": null,
-        "unit": null,
-        "availableCarbG": null,
-        "calculatedGl": null
+        "quantity": 238.1,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "10.50"
       },
-      "missingEvidence": [
-        "Cần báo cáo đo gốc và nhãn thành phần/dinh dưỡng tương ứng; bảng tra trích GL quy ước 20 g carbohydrate, không xác nhận khẩu phần thực phẩm."
-      ]
+      "missingEvidence": [],
+      "relatedSources": [
+        "https://www.mccain.com.au/products/categories/veggies/regular-veggies/peas-1kg/",
+        "https://www.mccainfoodservice-anz.com/media/xy3ntxsf/82305-mccain-peas-6x2kg-customer-spec-30102023.pdf"
+      ],
+      "catalogCode": "GI_PUBLISHED_ATK21_1798",
+      "matchedProductEvidence": {
+        "labelUrl": "https://www.mccain.com.au/products/categories/veggies/regular-veggies/peas-1kg/",
+        "rationale": "Khớp nhà sản xuất, đậu Hà Lan đông lạnh loại thường, làm chín bằng lò vi sóng và 10,5 g carbohydrate trên 100 g. Giữ đúng giá trị cholesterol ghi trên trang McCain.",
+        "labelNutrientsPer100g": {
+          "caloriesKcal": 85.0,
+          "proteinG": 5.5,
+          "fatG": 1.2,
+          "saturatedFatG": 0.2,
+          "availableCarbG": 10.5,
+          "fiberG": 5.0,
+          "sodiumMg": 12.0
+        }
+      }
     },
     {
       "id": "NIFC2026_CORN_NOODLE",
@@ -174,6 +190,1740 @@
       "missingEvidence": [
         "GI 58 vượt ngưỡng 50 đang cấu hình cho chế độ Bệnh lý."
       ]
+    },
+    {
+      "id": "YANG2006_STEAMED_STUFFED_BUN",
+      "nameVi": "Bánh bao hấp nhân hành và thịt, mẫu nghiên cứu",
+      "role": "COMPOSITE_DISH",
+      "glucoseScaleGi": 39.1,
+      "sourceUrl": "https://doi.org/10.3748/wjg.v12.i21.3430",
+      "sourceLocator": "Table 2, steamed stuffed bun",
+      "studyPortion": {
+        "quantity": null,
+        "unit": null,
+        "availableCarbG": null,
+        "calculatedGl": null
+      },
+      "missingEvidence": [
+        "Bánh bao nhân thịt trong NIN (VPF-000287) chưa có công thức xác nhận để đối chiếu với mẫu thử.",
+        "Chưa xác minh thành phần, dị ứng và số liệu dinh dưỡng của khẩu phần khớp mẫu."
+      ]
+    },
+    {
+      "id": "YANG2006_MEAT_DUMPLING",
+      "nameVi": "Bánh sủi cảo nhân hành và thịt, mẫu nghiên cứu",
+      "role": "COMPOSITE_DISH",
+      "glucoseScaleGi": 28,
+      "sourceUrl": "https://doi.org/10.3748/wjg.v12.i21.3430",
+      "sourceLocator": "Table 2, dumpling",
+      "studyPortion": {
+        "quantity": null,
+        "unit": null,
+        "availableCarbG": null,
+        "calculatedGl": null
+      },
+      "missingEvidence": [
+        "Mẫu thử là bánh sủi cảo. Mỳ vằn thắn, sủi cảo trong NIN (VPF-000266) gồm cả mì và nước dùng nên cần dữ liệu đo riêng.",
+        "Chưa xác minh công thức, dị ứng và số liệu dinh dưỡng của khẩu phần khớp mẫu."
+      ]
+    },
+    {
+      "id": "ATKINSON2021_TALLEYS_FROZEN_PEAS",
+      "nameVi": "Đậu Hà Lan đông lạnh Talley’s, mẫu New Zealand",
+      "role": "VEGGIE_DISH",
+      "glucoseScaleGi": 29,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf",
+      "sourceLocator": "Supplementary Table 1, item 1797; bảng có lượng carbohydrate khả dụng, không ghi khối lượng phần thử",
+      "studyPortion": {
+        "quantity": null,
+        "unit": null,
+        "availableCarbG": 25,
+        "calculatedGl": "7.25"
+      },
+      "missingEvidence": [
+        "Cần khối lượng thành phẩm, cách làm nóng và mã sản phẩm của mẫu thử.",
+        "Cần xác minh dinh dưỡng và dị ứng theo mã sản phẩm đó."
+      ]
+    },
+    {
+      "id": "ATKINSON2021_AU_CARROTS_BOILED",
+      "nameVi": "Cà rốt luộc nguyên vỏ",
+      "role": "VEGGIE_DISH",
+      "glucoseScaleGi": 32,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=121",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1804, trang PDF 121",
+      "studyPortion": {
+        "quantity": 409.8,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "8.00"
+      },
+      "missingEvidence": [
+        "Các trường ghi SCALED_REFERENCE_COMPOSITION được quy đổi từ nguồn thành phần thực phẩm."
+      ],
+      "catalogCode": "GI_PUBLISHED_ATK21_1804",
+      "compositionEvidence": {
+        "sourceUrl": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg11.pdf#page=436",
+        "sourceLocator": "USDA SR28 11125, cà rốt luộc không muối để ráo, trên 100 g",
+        "basis": "Chất ngoài GI và carbohydrate khả dụng tham chiếu từ cà rốt luộc không muối. Hồ sơ USDA không nêu vỏ hay giống.",
+        "valuesPer100g": {
+          "caloriesKcal": 35,
+          "proteinG": 0.76,
+          "fatG": 0.18,
+          "fiberG": 3,
+          "sodiumMg": 58,
+          "cholesterolMg": 0
+        }
+      }
+    },
+    {
+      "id": "ATKINSON2021_CAMPBELL_CONDENSED_MINESTRONE_US",
+      "nameVi": "Súp minestrone cô đặc Campbell’s Mỹ, pha nước",
+      "role": "SOUP",
+      "glucoseScaleGi": 48,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf",
+      "sourceLocator": "Supplementary Table 1, item 1727; mẫu Mỹ năm 2002 được pha nước trước khi thử",
+      "studyPortion": {
+        "quantity": 450,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "24.00"
+      },
+      "missingEvidence": [
+        "Cần hồ sơ nhãn và tỷ lệ pha đúng mẫu. Phiếu một biến thể Campbell’s Minestrone cùng tên liệt kê trứng và đậu nành, nên cần xác minh trước khi xét hồ sơ dị ứng."
+      ],
+      "relatedSources": [
+        "https://district.schoolnutritionandfitness.com/webstercentralsd/files/NutritionData/Soup/Minestrone_Soup.pdf"
+      ]
+    },
+    {
+      "id": "ATKINSON2021_AU_CAMPBELL_POTATO_BACON",
+      "nameVi": "Súp khoai tây và thịt xông khói Campbell’s Chunky, mẫu Úc",
+      "role": "SOUP",
+      "glucoseScaleGi": 41,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf",
+      "sourceLocator": "Supplementary Table 1, item 1732; sản phẩm Campbell’s Úc, mẫu thử năm 2016",
+      "studyPortion": {
+        "quantity": 625,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "20.50"
+      },
+      "missingEvidence": [
+        "Cần mã và phiên bản công thức của mẫu năm 2016, cùng hồ sơ chất xơ, natri, cholesterol và dị ứng."
+      ],
+      "relatedSources": [
+        "https://www.campbellsanz.com/products/soup/potato-and-bacon-505g"
+      ]
+    },
+    {
+      "id": "PHI2024_MUNG_PEEL_BISCUIT_A",
+      "nameVi": "Bánh quy bổ sung vỏ đậu xanh, mẫu A",
+      "role": "SNACK",
+      "glucoseScaleGi": 31.4,
+      "sourceUrl": "https://doi.org/10.52852/tcncyh.v183i10.2756",
+      "sourceLocator": "Bảng 3; mẫu A; nghiên cứu dùng 50 g carbohydrate theo phiếu kiểm nghiệm",
+      "studyPortion": {
+        "quantity": null,
+        "unit": null,
+        "availableCarbG": null,
+        "calculatedGl": null
+      },
+      "missingEvidence": [
+        "Cần phiếu mẫu xác nhận thành phần, khẩu phần, lượng carbohydrate khả dụng và cách tính đối với chất tạo ngọt.",
+        "Cần công thức và hồ sơ dị ứng của đúng mẫu, cùng các chỉ tiêu dinh dưỡng còn lại."
+      ]
+    },
+    {
+      "id": "PHI2024_MUNG_PEEL_BISCUIT_B",
+      "nameVi": "Bánh quy bổ sung vỏ đậu xanh, mẫu B",
+      "role": "SNACK",
+      "glucoseScaleGi": 34.2,
+      "sourceUrl": "https://doi.org/10.52852/tcncyh.v183i10.2756",
+      "sourceLocator": "Bảng 3; mẫu B; nghiên cứu dùng 50 g carbohydrate theo phiếu kiểm nghiệm",
+      "studyPortion": {
+        "quantity": null,
+        "unit": null,
+        "availableCarbG": null,
+        "calculatedGl": null
+      },
+      "missingEvidence": [
+        "Cần phiếu mẫu xác nhận thành phần, khẩu phần, lượng carbohydrate khả dụng và cách tính đối với chất tạo ngọt.",
+        "Cần công thức và hồ sơ dị ứng của đúng mẫu, cùng các chỉ tiêu dinh dưỡng còn lại."
+      ]
+    },
+    {
+      "id": "GIL2017_HOLISTA_NOODLES",
+      "nameVi": "Mì trứng Holista (mẫu GIL-1747)",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 38,
+      "sourceUrl": "https://www.holistaco.com/pdf/products/certs/noodles/Final_Report_GIL_1747_Holista_noodles.pdf",
+      "sourceLocator": "GIL-1747, tr. 4, 7 và 14; mã xác nhận cùng báo cáo",
+      "studyPortion": {
+        "quantity": 37.3,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "9.50"
+      },
+      "catalogCode": "GI_PUBLISHED_GIL_1747",
+      "missingEvidence": [
+        "Có trứng và lúa mì. Các dị nguyên khác chưa được xác nhận vắng mặt.",
+        "Chưa đối chiếu phiên bản sản phẩm bán hiện nay; dữ liệu áp dụng cho công thức trong báo cáo GIL-1747."
+      ]
+    },
+    {
+      "id": "ATKINSON2021_1284",
+      "nameVi": "Đậu gà Edgell đóng hộp, để ráo",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 35,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=87",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1284, trang PDF 87",
+      "studyPortion": {
+        "quantity": 131.6,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "8.75"
+      },
+      "catalogCode": "GI_PUBLISHED_ATK21_1284",
+      "missingEvidence": [],
+      "matchedProductEvidence": {
+        "labelUrl": "https://edgell.com.au/product/chick-peas/42670",
+        "rationale": "Khớp nhà sản xuất, đậu gà đóng hộp để ráo và 19,0 g carbohydrate trên 100 g. Nhãn ghi có thể chứa lúa mạch.",
+        "labelNutrientsPer100g": {
+          "energyKj": 571.0,
+          "proteinG": 7.2,
+          "fatG": 2.1,
+          "saturatedFatG": 0.3,
+          "availableCarbG": 19.0,
+          "fiberG": 6.0,
+          "sodiumMg": 208.0
+        }
+      }
+    },
+    {
+      "id": "RAMDATH2018_BWL",
+      "nameVi": "Đậu lăng xanh CDC Greenland luộc",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 25,
+      "sourceUrl": "https://www.mdpi.com/2304-8158/7/5/76",
+      "sourceLocator": "Ramdath và cộng sự, 2018, mục 2.1 và Bảng 2, mẫu BWL",
+      "studyPortion": {
+        "quantity": 321.8,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "12.50"
+      },
+      "catalogCode": "GI_PUBLISHED_RAMDATH2018_BWL",
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/172421/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 172421, đậu lăng luộc không muối, trên 100 g",
+        "basis": "Natri và cholesterol tham chiếu từ đậu lăng luộc không muối. Với mẫu nghiền, dùng cùng mật độ natri cho cả phần đã pha nước.",
+        "valuesPer100g": {
+          "sodiumMg": 2,
+          "cholesterolMg": 0
+        }
+      },
+      "missingEvidence": [
+        "Các trường ghi SCALED_REFERENCE_COMPOSITION được quy đổi từ nguồn thành phần thực phẩm."
+      ]
+    },
+    {
+      "id": "RAMDATH2018_BLP",
+      "nameVi": "Đậu lăng xanh CDC Greenland nghiền",
+      "role": "COMPOSITE_DISH",
+      "glucoseScaleGi": 27,
+      "sourceUrl": "https://www.mdpi.com/2304-8158/7/5/76",
+      "sourceLocator": "Ramdath và cộng sự, 2018, mục 2.1 và Bảng 2, mẫu BLP",
+      "studyPortion": {
+        "quantity": 365.3,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "13.50"
+      },
+      "catalogCode": "GI_PUBLISHED_RAMDATH2018_BLP",
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/172421/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 172421, đậu lăng luộc không muối, trên 100 g",
+        "basis": "Natri và cholesterol tham chiếu từ đậu lăng luộc không muối. Với mẫu nghiền, dùng cùng mật độ natri cho cả phần đã pha nước.",
+        "valuesPer100g": {
+          "sodiumMg": 2,
+          "cholesterolMg": 0
+        }
+      },
+      "missingEvidence": [
+        "Các trường ghi SCALED_REFERENCE_COMPOSITION được quy đổi từ nguồn thành phần thực phẩm."
+      ]
+    },
+    {
+      "id": "ATK21-T1-1131",
+      "nameVi": "Ổi tươi cắt miếng",
+      "role": "SNACK",
+      "glucoseScaleGi": 29,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=76",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1131, trang PDF 76",
+      "studyPortion": {
+        "quantity": 280,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "7.25"
+      },
+      "catalogCode": "GI_PUBLISHED_ATK21_1131",
+      "compositionEvidence": {
+        "sourceUrl": "https://www.growables.net/information/TropicalFruit/documents/Guava.pdf#page=1",
+        "sourceLocator": "USDA Basic Report 09139, ổi tươi thông thường, trên 100 g",
+        "basis": "Chất ngoài GI và carbohydrate khả dụng tham chiếu ổi tươi. Dữ liệu USDA trên 280 g cho 24,98 g carbohydrate khả dụng, mẫu GI dùng 25 g.",
+        "valuesPer100g": {
+          "caloriesKcal": 68,
+          "proteinG": 2.55,
+          "fatG": 0.95,
+          "fiberG": 5.4,
+          "saturatedFatG": 0.272,
+          "sodiumMg": 2,
+          "cholesterolMg": 0
+        }
+      },
+      "missingEvidence": [
+        "Các trường ghi SCALED_REFERENCE_COMPOSITION được quy đổi từ nguồn thành phần thực phẩm."
+      ]
+    },
+    {
+      "id": "ATK21-T1-0438",
+      "nameVi": "Cháo yến mạch cắt hạt nấu nước",
+      "role": "COMPOSITE_DISH",
+      "glucoseScaleGi": 48,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=31",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 438, trang PDF 31",
+      "catalogCode": "GI_PUBLISHED_ATK21_0438",
+      "studyPortion": {
+        "quantity": 81.2,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "24.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/2285250/nutrients",
+        "sourceLocator": "USDA FoodData Central 2285250, steel-cut oats khô",
+        "basis": "Số liệu thành phần của yến mạch cắt hạt khô dùng làm tham chiếu. Phần thử 81,2 g tương ứng lượng yến mạch khô; nước nấu không cung cấp carbohydrate.",
+        "valuesPer100g": {
+          "caloriesKcal": 375,
+          "proteinG": 12.5,
+          "fatG": 6.25,
+          "fiberG": 10,
+          "sodiumMg": 0,
+          "cholesterolMg": 0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1153",
+      "nameVi": "Đu đủ chín tươi cắt miếng",
+      "role": "SNACK",
+      "glucoseScaleGi": 38,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=78",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1153, trang PDF 78",
+      "catalogCode": "GI_PUBLISHED_ATK21_1153",
+      "studyPortion": {
+        "quantity": 274,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "9.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=613",
+        "sourceLocator": "USDA SR28 09226, đu đủ tươi phần ăn được",
+        "basis": "Dùng thành phần tham chiếu của đu đủ tươi. GI và carbohydrate lấy riêng từ thử nghiệm đu đủ cắt miếng.",
+        "valuesPer100g": {
+          "caloriesKcal": 43,
+          "proteinG": 0.47,
+          "fatG": 0.26,
+          "fiberG": 1.7,
+          "sodiumMg": 8,
+          "cholesterolMg": 0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1160",
+      "nameVi": "Lê Williams còn giòn",
+      "role": "SNACK",
+      "glucoseScaleGi": 24,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=78",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1160, trang PDF 78",
+      "catalogCode": "GI_PUBLISHED_ATK21_1160",
+      "studyPortion": {
+        "quantity": 260.4,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "6.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=707",
+        "sourceLocator": "USDA SR28 09252, lê tươi Pyrus communis",
+        "basis": "Các chất khác dùng tham chiếu lê tươi cùng loài. GI và carbohydrate lấy từ thử nghiệm trên giống Williams còn giòn.",
+        "valuesPer100g": {
+          "caloriesKcal": 57,
+          "proteinG": 0.36,
+          "fatG": 0.14,
+          "fiberG": 3.1,
+          "sodiumMg": 1,
+          "cholesterolMg": 0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1792",
+      "nameVi": "Chuối plantain xanh luộc",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 39,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=120",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1792, trang PDF 120",
+      "catalogCode": "GI_PUBLISHED_ATK21_1792",
+      "studyPortion": {
+        "quantity": 259.2,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "19.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/168216/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 168216, green plantain boiled",
+        "basis": "Thành phần tham chiếu dùng mục chuối plantain xanh luộc. Carbohydrate và GI giữ theo mẫu luộc Jamaica; bảng thành phần USDA dùng mẫu độc lập.",
+        "valuesPer100g": {
+          "caloriesKcal": 121,
+          "proteinG": 1.09,
+          "fatG": 0.08,
+          "fiberG": 2.6,
+          "sodiumMg": 2,
+          "cholesterolMg": 0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0634",
+      "nameVi": "Cơm gạo tẻ hạt dài (Indica) nấu chín",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 47,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=44",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 634, trang PDF 44",
+      "catalogCode": "GI_PUBLISHED_ATK21_0634",
+      "studyPortion": {
+        "quantity": 64.6,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "23.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/168877/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 168877, gạo trắng hạt dài thông thường sống",
+        "basis": "Tham chiếu gạo trắng hạt dài khô trên 100 g; nước nấu không cung cấp năng lượng hay carbohydrate.",
+        "valuesPer100g": {
+          "caloriesKcal": 365.0,
+          "proteinG": 7.13,
+          "fatG": 0.66,
+          "fiberG": 1.3,
+          "sodiumMg": 5.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0574",
+      "nameVi": "Cơm gạo trắng Basmati nấu chín",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 50,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=40",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 574, trang PDF 40",
+      "catalogCode": "GI_PUBLISHED_ATK21_0574",
+      "studyPortion": {
+        "quantity": 64.8,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "25.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/168877/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 168877, gạo trắng hạt dài thông thường sống",
+        "basis": "Tham chiếu gạo trắng hạt dài khô trên 100 g; nước nấu không thêm carbohydrate.",
+        "valuesPer100g": {
+          "caloriesKcal": 365.0,
+          "proteinG": 7.13,
+          "fatG": 0.66,
+          "fiberG": 1.3,
+          "sodiumMg": 5.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0635",
+      "nameVi": "Cơm gạo tẻ hạt dài đồ (parboiled) nấu chín",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 47,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=45",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 635, trang PDF 45",
+      "catalogCode": "GI_PUBLISHED_ATK21_0635",
+      "studyPortion": {
+        "quantity": 68.3,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "23.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/169758/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 169758, gạo trắng hạt dài đồ không bổ sung vi chất, khô",
+        "basis": "Tham chiếu gạo đồ hạt dài khô trên 100 g; nước nấu không cung cấp năng lượng.",
+        "valuesPer100g": {
+          "caloriesKcal": 374.0,
+          "proteinG": 7.51,
+          "fatG": 1.03,
+          "fiberG": 1.8,
+          "sodiumMg": 5.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0532",
+      "nameVi": "Lúa mạch hạt tròn (Pot barley) luộc",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 25,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=37",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 532, trang PDF 37",
+      "catalogCode": "GI_PUBLISHED_ATK21_0532",
+      "studyPortion": {
+        "quantity": 79.6,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "12.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm.",
+        "Lúa mạch thuộc nhóm ngũ cốc chứa gluten; thận trọng khi lọc không chứa lúa mì/gluten."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/170284/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 170284, lúa mạch tách vỏ (pearled) sống",
+        "basis": "Tham chiếu lúa mạch sống trên 100 g; phần thử 79,6 g quy đổi theo khối lượng khô.",
+        "valuesPer100g": {
+          "caloriesKcal": 352.0,
+          "proteinG": 9.91,
+          "fatG": 1.16,
+          "fiberG": 17.3,
+          "sodiumMg": 9.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.24
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0669",
+      "nameVi": "Bún gạo Quế Lâm luộc chín",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 37,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=47",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 669, trang PDF 47",
+      "catalogCode": "GI_PUBLISHED_ATK21_0669",
+      "studyPortion": {
+        "quantity": 63.5,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "18.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/169742/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 169742, bún gạo khô (Rice noodles, dry)",
+        "basis": "Tham chiếu bún gạo khô trên 100 g; mật độ carbohydrate khả dụng 78,6 g/100 g sát mức 78,74 g/100 g của phần thử 63,5 g.",
+        "valuesPer100g": {
+          "caloriesKcal": 364.0,
+          "proteinG": 5.95,
+          "fatG": 0.56,
+          "fiberG": 1.6,
+          "sodiumMg": 182.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0674",
+      "nameVi": "Bún gạo Giang Tây luộc chín",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 40,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=47",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 674, trang PDF 47",
+      "catalogCode": "GI_PUBLISHED_ATK21_0674",
+      "studyPortion": {
+        "quantity": 63.5,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "20.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/169742/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 169742, bún gạo khô (Rice noodles, dry)",
+        "basis": "Tham chiếu bún gạo khô trên 100 g; GI giữ theo mẫu bún gạo Giang Tây.",
+        "valuesPer100g": {
+          "caloriesKcal": 364.0,
+          "proteinG": 5.95,
+          "fatG": 0.56,
+          "fiberG": 1.6,
+          "sodiumMg": 182.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1493",
+      "nameVi": "Miến đậu xanh Longkou luộc chín",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 39,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=101",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1493, trang PDF 101",
+      "catalogCode": "GI_PUBLISHED_ATK21_1493",
+      "studyPortion": {
+        "quantity": 60.4,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "19.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/174258/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 174258, miến đậu xanh khô (Noodles, chinese, cellophane or long rice, dehydrated)",
+        "basis": "Tham chiếu miến đậu xanh khô trên 100 g; phần thử 60,4 g là khối lượng miến khô trước khi hút nước.",
+        "valuesPer100g": {
+          "caloriesKcal": 351.0,
+          "proteinG": 0.1,
+          "fatG": 0.05,
+          "fiberG": 0.9,
+          "sodiumMg": 9.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.02
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1458",
+      "nameVi": "Mì ống nguyên cám (Pennette integrali) luộc",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 48,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=99",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1458, trang PDF 99",
+      "catalogCode": "GI_PUBLISHED_ATK21_1458",
+      "studyPortion": {
+        "quantity": 74,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "24.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/169738/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 169738, mì ống lúa mì nguyên cám khô (Pasta, whole-wheat, dry)",
+        "basis": "Tham chiếu mì ống lúa mì nguyên cám khô trên 100 g.",
+        "valuesPer100g": {
+          "caloriesKcal": 352.0,
+          "proteinG": 13.87,
+          "fatG": 2.93,
+          "fiberG": 9.2,
+          "sodiumMg": 6.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1470",
+      "nameVi": "Mì Ý lúa mì cứng (Spaghetti Svevo) luộc",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 48,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=100",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1470, trang PDF 100",
+      "catalogCode": "GI_PUBLISHED_ATK21_1470",
+      "studyPortion": {
+        "quantity": 67.5,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "24.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/168927/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 168927, mì pasta khô (Pasta, dry, unenriched)",
+        "basis": "Tham chiếu mì pasta khô trên 100 g; GI giữ theo giống lúa mì cứng Svevo.",
+        "valuesPer100g": {
+          "caloriesKcal": 371.0,
+          "proteinG": 13.04,
+          "fatG": 1.51,
+          "fiberG": 3.2,
+          "sodiumMg": 6.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1477",
+      "nameVi": "Mì Ý giàu tinh bột kháng (Svevo SBEIIa) luộc",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 38,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=100",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1477, trang PDF 100",
+      "catalogCode": "GI_PUBLISHED_ATK21_1477",
+      "studyPortion": {
+        "quantity": 76.6,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "19.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/168927/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 168927, mì pasta khô (Pasta, dry, unenriched)",
+        "basis": "Tham chiếu mì pasta khô trên 100 g; GI thấp nhờ hàm lượng amylose/tinh bột kháng tăng ở dòng SBEIIa.",
+        "valuesPer100g": {
+          "caloriesKcal": 371.0,
+          "proteinG": 13.04,
+          "fatG": 1.51,
+          "fiberG": 3.2,
+          "sodiumMg": 6.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1296",
+      "nameVi": "Đậu lăng đỏ Redberry luộc không muối",
+      "role": "PROTEIN_DISH",
+      "glucoseScaleGi": 13,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=88",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1296, trang PDF 88",
+      "catalogCode": "GI_PUBLISHED_ATK21_1296",
+      "studyPortion": {
+        "quantity": 200,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "3.25"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm.",
+        "Phép thử Table 1 mục 1296 dùng bánh mì trắng chuẩn hóa sang thang glucose (n=10, YSI)."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/172421/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 172421, đậu lăng chín luộc không muối (Lentils, mature seeds, cooked, boiled, without salt)",
+        "basis": "Tham chiếu đậu lăng luộc không muối trên 100 g; phần thử 200 g tương ứng 12,5 g/100 g carb khả dụng, khớp sát mức USDA 12,23 g/100 g.",
+        "valuesPer100g": {
+          "caloriesKcal": 116.0,
+          "proteinG": 9.02,
+          "fatG": 0.38,
+          "fiberG": 7.9,
+          "sodiumMg": 2.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1295",
+      "nameVi": "Đậu lăng Improve luộc không muối",
+      "role": "PROTEIN_DISH",
+      "glucoseScaleGi": 15,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=88",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1295, trang PDF 88",
+      "catalogCode": "GI_PUBLISHED_ATK21_1295",
+      "studyPortion": {
+        "quantity": 206.6,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "3.75"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm.",
+        "Phép thử Table 1 mục 1295 dùng bánh mì trắng chuẩn hóa sang thang glucose (n=10, YSI)."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/172421/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 172421, đậu lăng chín luộc không muối",
+        "basis": "Tham chiếu đậu lăng luộc không muối trên 100 g; mật độ carb khả dụng USDA 12,23 g/100 g khớp gần sát mức 12,10 g/100 g của mẫu thử.",
+        "valuesPer100g": {
+          "caloriesKcal": 116.0,
+          "proteinG": 9.02,
+          "fatG": 0.38,
+          "fiberG": 7.9,
+          "sodiumMg": 2.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1895",
+      "nameVi": "Khoai lang gọt vỏ luộc chín",
+      "role": "VEGGIE_DISH",
+      "glucoseScaleGi": 46,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=127",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1895, trang PDF 127",
+      "catalogCode": "GI_PUBLISHED_ATK21_1895",
+      "studyPortion": {
+        "quantity": 234.6,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "23.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "sourceLocator": "Viện Dinh dưỡng Quốc gia Việt Nam (NIN), mã 2008002, khoai lang luộc trên 100 g",
+        "basis": "Tham chiếu khoai lang luộc Việt Nam trên 100 g; cholesterol = 0 theo thực phẩm thuần thực vật.",
+        "valuesPer100g": {
+          "caloriesKcal": 122.0,
+          "proteinG": 0.78,
+          "fatG": 0.2,
+          "fiberG": 1.27,
+          "sodiumMg": 30.39,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1889",
+      "nameVi": "Khoai lang giống Ganja luộc chín",
+      "role": "VEGGIE_DISH",
+      "glucoseScaleGi": 41,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=126",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1889, trang PDF 126",
+      "catalogCode": "GI_PUBLISHED_ATK21_1889",
+      "studyPortion": {
+        "quantity": 232,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "20.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "sourceLocator": "Viện Dinh dưỡng Quốc gia Việt Nam (NIN), mã 2008002, khoai lang luộc trên 100 g",
+        "basis": "Tham chiếu khoai lang luộc Việt Nam trên 100 g; GI và carb khả dụng giữ theo giống Ganja luộc.",
+        "valuesPer100g": {
+          "caloriesKcal": 122.0,
+          "proteinG": 0.78,
+          "fatG": 0.2,
+          "fiberG": 1.27,
+          "sodiumMg": 30.39,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1893",
+      "nameVi": "Khoai lang giống Watson luộc chín",
+      "role": "VEGGIE_DISH",
+      "glucoseScaleGi": 43,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=127",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1893, trang PDF 127",
+      "catalogCode": "GI_PUBLISHED_ATK21_1893",
+      "studyPortion": {
+        "quantity": 263,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "21.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "sourceLocator": "Viện Dinh dưỡng Quốc gia Việt Nam (NIN), mã 2008002, khoai lang luộc trên 100 g",
+        "basis": "Tham chiếu khoai lang luộc Việt Nam trên 100 g; GI và carb khả dụng giữ theo giống Watson luộc.",
+        "valuesPer100g": {
+          "caloriesKcal": 122.0,
+          "proteinG": 0.78,
+          "fatG": 0.2,
+          "fiberG": 1.27,
+          "sodiumMg": 30.39,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1790",
+      "nameVi": "Chuối xanh bỏ vỏ luộc 10 phút",
+      "role": "VEGGIE_DISH",
+      "glucoseScaleGi": 37,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=120",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1790, trang PDF 120",
+      "catalogCode": "GI_PUBLISHED_ATK21_1790",
+      "studyPortion": {
+        "quantity": 225.2,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "18.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/168216/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 168216, chuối plantain xanh luộc",
+        "basis": "Tham chiếu chuối nấu/plantain xanh luộc cùng chi Musa trên 100 g; GI giữ theo mẫu chuối xanh luộc.",
+        "valuesPer100g": {
+          "caloriesKcal": 121.0,
+          "proteinG": 1.09,
+          "fatG": 0.08,
+          "fiberG": 2.6,
+          "sodiumMg": 2.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1987",
+      "nameVi": "Bún gạo khô Beehoon nấu chín",
+      "role": "COMPOSITE_DISH",
+      "glucoseScaleGi": 35,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=132",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1987, trang PDF 132",
+      "catalogCode": "GI_PUBLISHED_ATK21_1987",
+      "studyPortion": {
+        "quantity": 61.9,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "17.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/169742/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 169742, bún gạo khô (Rice noodles, dry)",
+        "basis": "Tham chiếu bún gạo khô trên 100 g; phần thử 61,9 g cho 50 g carb khả dụng (80,78 g/100 g, sát mức 78,6 g/100 g).",
+        "valuesPer100g": {
+          "caloriesKcal": 364.0,
+          "proteinG": 5.95,
+          "fatG": 0.56,
+          "fiberG": 1.6,
+          "sodiumMg": 182.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1161",
+      "nameVi": "Lê Williams chín mềm",
+      "role": "SNACK",
+      "glucoseScaleGi": 33,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=78",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1161, trang PDF 78",
+      "catalogCode": "GI_PUBLISHED_ATK21_1161",
+      "studyPortion": {
+        "quantity": 260.4,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "8.25"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=707",
+        "sourceLocator": "USDA SR28 09252, lê tươi Pyrus communis",
+        "basis": "Tham chiếu lê tươi cùng loài trên 100 g; GI giữ theo mẫu lê Williams chín mềm.",
+        "valuesPer100g": {
+          "caloriesKcal": 57.0,
+          "proteinG": 0.36,
+          "fatG": 0.14,
+          "fiberG": 3.1,
+          "sodiumMg": 1.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1132",
+      "nameVi": "Ổi tươi xay nhuyễn",
+      "role": "SNACK",
+      "glucoseScaleGi": 47,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=76",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1132, trang PDF 76",
+      "catalogCode": "GI_PUBLISHED_ATK21_1132",
+      "studyPortion": {
+        "quantity": 280,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "11.75"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.growables.net/information/TropicalFruit/documents/Guava.pdf#page=1",
+        "sourceLocator": "USDA Basic Report 09139, ổi tươi thông thường, trên 100 g",
+        "basis": "Tham chiếu ổi tươi trên 100 g; GI giữ riêng cho dạng xay nhuyễn.",
+        "valuesPer100g": {
+          "caloriesKcal": 68.0,
+          "proteinG": 2.55,
+          "fatG": 0.95,
+          "fiberG": 5.4,
+          "sodiumMg": 2.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.272
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1154",
+      "nameVi": "Đu đủ chín xay nhuyễn",
+      "role": "SNACK",
+      "glucoseScaleGi": 42,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=78",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1154, trang PDF 78",
+      "catalogCode": "GI_PUBLISHED_ATK21_1154",
+      "studyPortion": {
+        "quantity": 274,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "10.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=613",
+        "sourceLocator": "USDA SR28 09226, đu đủ tươi phần ăn được",
+        "basis": "Tham chiếu đu đủ tươi trên 100 g; GI giữ riêng cho dạng xay nhuyễn.",
+        "valuesPer100g": {
+          "caloriesKcal": 43.0,
+          "proteinG": 0.47,
+          "fatG": 0.26,
+          "fiberG": 1.7,
+          "sodiumMg": 8.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1149",
+      "nameVi": "Quả xuân đào tươi",
+      "role": "SNACK",
+      "glucoseScaleGi": 43,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=77",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1149, trang PDF 77",
+      "catalogCode": "GI_PUBLISHED_ATK21_1149",
+      "studyPortion": {
+        "quantity": 324.7,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "10.75"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/169914/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 169914, quả xuân đào tươi (Nectarines, raw)",
+        "basis": "Tham chiếu quả xuân đào tươi trên 100 g.",
+        "valuesPer100g": {
+          "caloriesKcal": 44.0,
+          "proteinG": 1.06,
+          "fatG": 0.32,
+          "fiberG": 1.7,
+          "sodiumMg": 0.0,
+          "cholesterolMg": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0937",
+      "nameVi": "Sữa bò tươi nguyên kem không đường",
+      "role": "SNACK",
+      "glucoseScaleGi": 30,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=63",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 937, trang PDF 63",
+      "catalogCode": "GI_PUBLISHED_ATK21_0937",
+      "studyPortion": {
+        "quantity": 548.5,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "7.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/171265/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 171265, sữa bò nguyên kem 3,25% béo",
+        "basis": "Tham chiếu sữa bò tươi nguyên kem 3,25% béo trên 100 g; khẩu phần nửa đơn vị tương ứng khoảng 274 g (~1 cốc).",
+        "valuesPer100g": {
+          "caloriesKcal": 61.0,
+          "proteinG": 3.15,
+          "fatG": 3.25,
+          "fiberG": 0.0,
+          "sodiumMg": 38.0,
+          "cholesterolMg": 10.0,
+          "saturatedFatG": 1.86
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1047",
+      "nameVi": "Sữa chua trắng ít béo không thêm đường",
+      "role": "SNACK",
+      "glucoseScaleGi": 35,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=70",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1047, trang PDF 70",
+      "catalogCode": "GI_PUBLISHED_ATK21_1047",
+      "studyPortion": {
+        "quantity": 431,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "8.75"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng bảng thành phần thực phẩm.",
+        "Phép thử Table 1 mục 1047 đo trên 9 người trưởng thành khỏe mạnh (Henry et al. 2005)."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/170886/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 170886, sữa chua nguyên chất ít béo (Yogurt, plain, low fat)",
+        "basis": "Tham chiếu sữa chua nguyên chất ít béo trên 100 g.",
+        "valuesPer100g": {
+          "caloriesKcal": 63.0,
+          "proteinG": 5.25,
+          "fatG": 1.55,
+          "fiberG": 0.0,
+          "sodiumMg": 46.0,
+          "cholesterolMg": 8.0,
+          "saturatedFatG": 0.88
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-2076",
+      "nameVi": "Bánh mì dẹt Chapatti áp chảo không dầu (Kawan)",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 50,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=137",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 2076, trang PDF 137",
+      "catalogCode": "GI_PUBLISHED_ATK21_2076",
+      "studyPortion": {
+        "quantity": 132.3,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "25.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Thành phần chứa lúa mì và lecithin đậu nành; các dị nguyên khác chưa được nhà sản xuất công bố loại trừ."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.fairprice.com.sg/product/kawan-chapatti-plain-5s-400g-13054107",
+        "sourceLocator": "NTUC FairPrice / Kawan Plain Chapatti (400 g), bảng dinh dưỡng trên khẩu phần 40 g quy đổi về 100 g",
+        "basis": "Quy đổi từ nhãn FairPrice Kawan Chapatti (40 g: 124 kcal, đạm 2,8 g, béo 5,3 g, béo bão hòa 3,6 g, xơ 2,1 g, natri 100 mg, cholesterol 0 mg). Giới hạn maxServingScaledX2 = 1 (~66,15 g) để GL không vượt ngưỡng 24,0 của bữa chính.",
+        "valuesPer100g": {
+          "caloriesKcal": 310.0,
+          "proteinG": 7.0,
+          "fatG": 13.25,
+          "fiberG": 5.25,
+          "sodiumMg": 250.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 9.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0333",
+      "nameVi": "Bánh cuộn nguyên cám hạt chia (Mission)",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 50,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=24",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 333, trang PDF 24",
+      "catalogCode": "GI_PUBLISHED_ATK21_0333",
+      "studyPortion": {
+        "quantity": 127.6,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "25.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Thành phần chứa lúa mì; có thể nhiễm chéo đậu nành trên dây chuyền sản xuất."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.woolworths.com.au/shop/productdetails/389451/mission-chia-wrap",
+        "sourceLocator": "Woolworths Australia / Mission Chia Wrap 384 g, bảng dinh dưỡng trên 100 g",
+        "basis": "Số liệu trực tiếp trên 100 g theo nhãn Woolworths/Mission AU (1.220 kJ = 291,59 kcal, đạm 9,9 g, béo 9,3 g, béo bão hòa 4,5 g, xơ 5,5 g, natri 850 mg; công thức thuần thực vật không cholesterol). Giới hạn maxServingScaledX2 = 1 (~63,8 g) để GL <= 24,0.",
+        "valuesPer100g": {
+          "caloriesKcal": 291.59,
+          "proteinG": 9.9,
+          "fatG": 9.3,
+          "fiberG": 5.5,
+          "sodiumMg": 850.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 4.5
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0332",
+      "nameVi": "Bánh cuộn ngũ cốc nguyên hạt (Old El Paso)",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 50,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=24",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 332, trang PDF 24",
+      "catalogCode": "GI_PUBLISHED_ATK21_0332",
+      "studyPortion": {
+        "quantity": 106.2,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "25.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Sản phẩm chứa lúa mì và gluten; các dị nguyên nhiễm chéo khác chưa được công bố loại trừ."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.woolworths.com.au/shop/productdetails/825849/old-el-paso-wholegrain-tortillas-10-pack",
+        "sourceLocator": "Woolworths Australia / Old El Paso Wholegrain Tortillas, bảng dinh dưỡng trên 100 g",
+        "basis": "Số liệu trực tiếp trên 100 g theo nhãn Woolworths/Old El Paso AU (1.370 kJ = 327,44 kcal, đạm 9,5 g, béo 8,7 g, béo bão hòa 1,6 g, xơ 4,7 g, natri 647 mg; thành phần thuần thực vật không cholesterol). Giới hạn maxServingScaledX2 = 1 (~53,1 g) để GL <= 24,0.",
+        "valuesPer100g": {
+          "caloriesKcal": 327.44,
+          "proteinG": 9.5,
+          "fatG": 8.7,
+          "fiberG": 4.7,
+          "sodiumMg": 647.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 1.6
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0219",
+      "nameVi": "Bánh mì lúa mạch đen lên men chua (Sourdough rye)",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 48,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=16",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 219, trang PDF 16",
+      "catalogCode": "GI_PUBLISHED_ATK21_0219",
+      "studyPortion": {
+        "quantity": 116.7,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "24.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Bánh mì lúa mạch đen có thể phối trộn bột lúa mì và sản xuất trên dây chuyền làm bánh."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://fdc.nal.usda.gov/food-details/172684/nutrients",
+        "sourceLocator": "USDA FoodData Central SR Legacy 172684 (NDB 18060), Bread, rye",
+        "basis": "Tham chiếu USDA SR Legacy 172684 trên 100 g bánh mì lúa mạch đen (259 kcal, carbohydrate khả dụng 42,5 g/100 g tương đồng sát mức 42,84 g/100 g của mẫu thử #219).",
+        "valuesPer100g": {
+          "caloriesKcal": 259.0,
+          "proteinG": 8.5,
+          "fatG": 3.3,
+          "fiberG": 5.8,
+          "sodiumMg": 603.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.6
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0216",
+      "nameVi": "Bánh mì lúa mạch đen Pumpernickel (Van der Meulen)",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 49,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=16",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 216, trang PDF 16",
+      "catalogCode": "GI_PUBLISHED_ATK21_0216",
+      "studyPortion": {
+        "quantity": 135.9,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "24.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Thành phần chứa lúa mạch đen và mầm/cám lúa mì."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.smedesfinefood.nl/van-der-meulen-fries-roggebrood",
+        "sourceLocator": "Van der Meulen Fries Roggebrood / Pumpernickel Rye, bảng dinh dưỡng trên 100 g",
+        "basis": "Quy đổi từ nhãn Van der Meulen Roggebrood trên 100 g (203 kcal, đạm 5,75 g, béo 1,35 g, bão hòa 0,2 g, xơ 10,2 g, muối 0,8 g tương ứng natri 320 mg, cholesterol 0 mg). Giới hạn maxServingScaledX2 = 1 (~68 g) để GL <= 24,0.",
+        "valuesPer100g": {
+          "caloriesKcal": 203.0,
+          "proteinG": 5.75,
+          "fatG": 1.35,
+          "fiberG": 10.2,
+          "sodiumMg": 320.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.2
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-0196",
+      "nameVi": "Bánh mì nguyên cám trộn hạt (Bürgen)",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 39,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=14",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 196, trang PDF 14",
+      "catalogCode": "GI_PUBLISHED_ATK21_0196",
+      "studyPortion": {
+        "quantity": 194.6,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "19.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Nhãn công bố chứa lúa mì, gluten, đậu nành và có thể chứa mè."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.woolworths.com.au/shop/productdetails/95253/burgen-wholemeal-seeds-bread-loaf",
+        "sourceLocator": "Woolworths Australia / Bürgen Wholemeal & Seeds Bread 700 g, bảng dinh dưỡng trên 100 g",
+        "basis": "Số liệu trực tiếp trên 100 g theo nhãn Woolworths/Bürgen AU (1.040 kJ = 248,57 kcal, đạm 12,3 g, béo 7,6 g, bão hòa 0,9 g, xơ 8,3 g, natri 343 mg, thuần thực vật không cholesterol).",
+        "valuesPer100g": {
+          "caloriesKcal": 248.57,
+          "proteinG": 12.3,
+          "fatG": 7.6,
+          "fiberG": 8.3,
+          "sodiumMg": 343.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.9
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1462",
+      "nameVi": "Mì ống Barilla Piccolini bí ngòi và cải bó xôi",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 48,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=99",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1462, trang PDF 99",
+      "catalogCode": "GI_PUBLISHED_ATK21_1462",
+      "studyPortion": {
+        "quantity": 72,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "24.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Thành phần chứa bột semolina lúa mì cứng; nhãn Ý ghi có thể chứa vết trứng và đậu nành."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.conad.it/ricerca-prodotti/barilla-piccolini-mini-penne-rigate-con-zucchine-e-spinaci-400g",
+        "sourceLocator": "Barilla Piccolini Italia (Conad / Sugros), bảng dinh dưỡng trên 100 g khô",
+        "basis": "Số liệu trên 100 g mì khô Barilla Piccolini (359 kcal, đạm 12 g, béo 2 g, bão hòa 0,5 g, xơ 3 g, muối 0,01 g tương ứng natri 4 mg, không thêm trứng nên cholesterol 0 mg).",
+        "valuesPer100g": {
+          "caloriesKcal": 359.0,
+          "proteinG": 12.0,
+          "fatG": 2.0,
+          "fiberG": 3.0,
+          "sodiumMg": 4.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.5
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1499",
+      "nameVi": "Mì ống cong Barilla Piccolini cà chua và cà rốt",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 47,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=101",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1499, trang PDF 101",
+      "catalogCode": "GI_PUBLISHED_ATK21_1499",
+      "studyPortion": {
+        "quantity": 73,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "23.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Thành phần chứa bột semolina lúa mì cứng; nhãn Ý ghi có thể chứa vết trứng và đậu nành."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.carrefour.it/p/barilla-piccolini-mini-pipe-rigate-con-pomodori-e-carote-400-g/8076809515238.html",
+        "sourceLocator": "Barilla Piccolini Italia (Carrefour IT / Sugros), bảng dinh dưỡng trên 100 g khô",
+        "basis": "Số liệu trên 100 g mì khô Barilla Piccolini (359 kcal, đạm 12 g, béo 2 g, bão hòa 0,5 g, xơ 3 g, muối 0,01 g tương ứng natri 4 mg, cholesterol 0 mg).",
+        "valuesPer100g": {
+          "caloriesKcal": 359.0,
+          "proteinG": 12.0,
+          "fatG": 2.0,
+          "fiberG": 3.0,
+          "sodiumMg": 4.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.5
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1502",
+      "nameVi": "Mì xoắn đậu gà Banza",
+      "role": "MAIN_STARCH",
+      "glucoseScaleGi": 44,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=102",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1502, trang PDF 102",
+      "catalogCode": "GI_PUBLISHED_ATK21_1502",
+      "studyPortion": {
+        "quantity": 47.6,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "11.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Làm từ đậu gà, tinh bột đậu Hà Lan, bột sắn và xanthan gum; sản phẩm công bố không chứa 8 nhóm dị nguyên phổ biến và không gluten."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.eatbanza.com/products/rotini",
+        "sourceLocator": "Banza LLC official nutrition panel (56 g dry serving), quy đổi trên 100 g",
+        "basis": "Quy đổi từ nhãn Banza Rotini khẩu phần 56 g khô (190 kcal, đạm 11 g, béo 3 g, bão hòa 0 g, xơ 5 g, natri 10 mg, cholesterol 0 mg). Mì giàu đạm thực vật và không chứa gluten.",
+        "valuesPer100g": {
+          "caloriesKcal": 339.29,
+          "proteinG": 19.64,
+          "fatG": 5.36,
+          "fiberG": 8.93,
+          "sodiumMg": 17.86,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1290",
+      "nameVi": "Đậu thận đỏ Edgell đóng hộp để ráo",
+      "role": "PROTEIN_DISH",
+      "glucoseScaleGi": 36,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=87",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1290, trang PDF 87",
+      "catalogCode": "GI_PUBLISHED_ATK21_1290",
+      "studyPortion": {
+        "quantity": 165.6,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "9.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Đậu đóng hộp có thể có cảnh báo dây chuyền chung với ngũ cốc chứa gluten tùy lô sản xuất."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://edgell.com.au/product/red-kidney-beans/42672",
+        "sourceLocator": "Simplot Australia / Edgell Red Kidney Beans (edgell.com.au), trên 100 g",
+        "basis": "Số liệu trực tiếp trên 100 g theo nhãn Edgell Australia (453 kJ = 108,27 kcal, đạm 7,7 g, béo 0,8 g, bão hòa 0,2 g, xơ 6,0 g, natri 188 mg; đậu nguyên chất không cholesterol).",
+        "valuesPer100g": {
+          "caloriesKcal": 108.27,
+          "proteinG": 7.7,
+          "fatG": 0.8,
+          "fiberG": 6.0,
+          "sodiumMg": 188.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.2
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1299",
+      "nameVi": "Đậu lăng nâu Edgell đóng hộp để ráo",
+      "role": "PROTEIN_DISH",
+      "glucoseScaleGi": 42,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=88",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1299, trang PDF 88",
+      "catalogCode": "GI_PUBLISHED_ATK21_1299",
+      "studyPortion": {
+        "quantity": 182.5,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "10.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Nhãn đậu hộp Úc có thể ghi lưu ý dây chuyền chung với ngũ cốc chứa gluten tùy lô."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://edgell.com.au/product/brown-lentils/42675",
+        "sourceLocator": "Simplot Australia / Edgell Brown Lentils (edgell.com.au), quy chuẩn phần để ráo trên 100 g",
+        "basis": "Số liệu trên 100 g theo nhãn Edgell Australia (429 kJ = 102,53 kcal, đạm 7,2 g, béo 0,6 g, bão hòa 0,1 g, xơ 5,0 g, natri 285 mg; thành phần từ đậu lăng, nước, muối biển, sốt cà chua, không cholesterol).",
+        "valuesPer100g": {
+          "caloriesKcal": 102.53,
+          "proteinG": 7.2,
+          "fatG": 0.6,
+          "fiberG": 5.0,
+          "sodiumMg": 285.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.1
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1304",
+      "nameVi": "Đậu bơ Edgell đóng hộp để ráo",
+      "role": "PROTEIN_DISH",
+      "glucoseScaleGi": 36,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=89",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1304, trang PDF 89",
+      "catalogCode": "GI_PUBLISHED_ATK21_1304",
+      "studyPortion": {
+        "quantity": 163.4,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "9.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Thành phần chính gồm đậu bơ, nước và muối; giữ trạng thái chưa loại trừ tuyệt đối vết ngũ cốc dây chuyền."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://edgell.com.au/product/butter-beans/42674",
+        "sourceLocator": "Woolworths AU / Edgell Butter Beans (phần để ráo trên 100 g)",
+        "basis": "Số liệu trên 100 g đậu bơ để ráo Edgell (407 kJ = 97,28 kcal, đạm 6,4 g, béo 1,1 g, bão hòa 0,2 g, xơ 5,0 g, natri 227 mg, cholesterol 0 mg).",
+        "valuesPer100g": {
+          "caloriesKcal": 97.28,
+          "proteinG": 6.4,
+          "fatG": 1.1,
+          "fiberG": 5.0,
+          "sodiumMg": 227.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.2
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1305",
+      "nameVi": "Đậu trắng Cannellini Edgell đóng hộp để ráo",
+      "role": "PROTEIN_DISH",
+      "glucoseScaleGi": 31,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=89",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1305, trang PDF 89",
+      "catalogCode": "GI_PUBLISHED_ATK21_1305",
+      "studyPortion": {
+        "quantity": 178.6,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "7.75"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Thành phần chỉ gồm đậu Cannellini, nước, muối biển và chất làm rắn 509."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://edgell.com.au/product/cannellini-beans/42673",
+        "sourceLocator": "Simplot Australia / Edgell Cannellini Beans (edgell.com.au), trên 100 g",
+        "basis": "Số liệu trên 100 g theo nhãn Edgell Australia (453 kJ = 108,27 kcal, đạm 7,0 g, béo 0,7 g, bão hòa 0,2 g, xơ 5,7 g, natri 313 mg, không cholesterol).",
+        "valuesPer100g": {
+          "caloriesKcal": 108.27,
+          "proteinG": 7.0,
+          "fatG": 0.7,
+          "fiberG": 5.7,
+          "sodiumMg": 313.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.2
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1306",
+      "nameVi": "Đậu 4 loại trộn Edgell đóng hộp để ráo",
+      "role": "PROTEIN_DISH",
+      "glucoseScaleGi": 37,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=89",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1306, trang PDF 89",
+      "catalogCode": "GI_PUBLISHED_ATK21_1306",
+      "studyPortion": {
+        "quantity": 154.3,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "9.25"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Nhãn Úc ghi hỗn hợp đậu có thể chứa vết lúa mì, đại mạch, đậu nành và đậu lupin."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://edgell.com.au/product/four-bean-mix/42671",
+        "sourceLocator": "Simplot Australia / Edgell Four Bean Mix (edgell.com.au), trên 100 g",
+        "basis": "Số liệu trên 100 g theo nhãn Edgell Australia (526 kJ = 125,72 kcal, đạm 7,0 g, béo 1,4 g, bão hòa 0,3 g, xơ 7,2 g, natri 279 mg, không cholesterol).",
+        "valuesPer100g": {
+          "caloriesKcal": 125.72,
+          "proteinG": 7.0,
+          "fatG": 1.4,
+          "fiberG": 7.2,
+          "sodiumMg": 279.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.3
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1282",
+      "nameVi": "Đậu hầm sốt cà chua (Heinz Beanz)",
+      "role": "COMPOSITE_DISH",
+      "glucoseScaleGi": 40,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=87",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1282, trang PDF 87",
+      "catalogCode": "GI_PUBLISHED_ATK21_1282",
+      "studyPortion": {
+        "quantity": 381.7,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "20.00"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Nhãn ghi không chứa gluten từ thành phần nhưng có thể chứa vết đậu nành."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.woolworths.com.au/shop/productdetails/32919/heinz-beanz-tomato-sauce",
+        "sourceLocator": "Woolworths Australia / Heinz Beanz Tomato Sauce, bảng dinh dưỡng trên 100 g",
+        "basis": "Số liệu trực tiếp trên 100 g theo nhãn Woolworths/Heinz AU (355 kJ = 84,85 kcal, đạm 4,8 g, béo 0,5 g, bão hòa 0,1 g, xơ 4,3 g, natri 330 mg, thuần thực vật không cholesterol). Giới hạn maxServingScaledX2 = 1 (~191 g) để giữ natri bữa ăn ở mức hợp lý (~630 mg).",
+        "valuesPer100g": {
+          "caloriesKcal": 84.85,
+          "proteinG": 4.8,
+          "fatG": 0.5,
+          "fiberG": 4.3,
+          "sodiumMg": 330.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.1
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1068",
+      "nameVi": "Sữa đậu nành Vitasoy Soy Milky nguyên chất",
+      "role": "SNACK",
+      "glucoseScaleGi": 21,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=72",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1068, trang PDF 71",
+      "catalogCode": "GI_PUBLISHED_ATK21_1068",
+      "studyPortion": {
+        "quantity": 800.8,
+        "unit": "mL",
+        "availableCarbG": 25,
+        "calculatedGl": "5.25"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Làm từ đậu nành nguyên hạt; công bố không chứa sữa bò, lactose hay gluten."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://soy.com.au/product/vitasoy-soy-milky-regular/",
+        "sourceLocator": "Vitasoy Australia official / Woolworths AU nutrition panel, trên 100 mL",
+        "basis": "Số liệu theo nhãn Vitasoy Australia trên 100 mL (221 kJ = 52,82 kcal, đạm 3,0 g, béo 3,0 g, bão hòa 0,4 g, xơ 0,2 g, natri 80 mg, không cholesterol; tỷ trọng ~1 g/mL). Giới hạn maxServingScaledX2 = 1 (~400 mL, ~211 kcal, GL = 2,63).",
+        "valuesPer100g": {
+          "caloriesKcal": 52.82,
+          "proteinG": 3.0,
+          "fatG": 3.0,
+          "fiberG": 0.2,
+          "sodiumMg": 80.0,
+          "cholesterolMg": 0.0,
+          "saturatedFatG": 0.4
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1671",
+      "nameVi": "Thanh đậu nành nướng vị táo (Otsuka SOYJOY Apple)",
+      "role": "SNACK",
+      "glucoseScaleGi": 19,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=112",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1671, trang PDF 112",
+      "catalogCode": "GI_PUBLISHED_ATK21_1671",
+      "studyPortion": {
+        "quantity": 130.4,
+        "unit": "g",
+        "availableCarbG": 50,
+        "calculatedGl": "9.50"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Nhãn Otsuka ghi giá trị muối (0,07-0,17 g) và cholesterol (5-11 mg) theo khoảng nên quy đổi bằng điểm giữa; thành phần chứa đậu nành, trứng, sữa và hạnh nhân, không bột mì."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.otsuka.co.jp/en/nutraceutical/products/soyjoy/",
+        "sourceLocator": "Otsuka Pharmaceutical SOYJOY Two Kinds of Apple (30 g/thanh), quy đổi trên 100 g",
+        "basis": "Quy đổi từ nhãn Otsuka 30 g (134 kcal, đạm 4,0 g, béo 7,4 g, bão hòa 3,0 g, xơ 3,9 g; cholesterol trung điểm 8 mg từ khoảng 5-11 mg và natri trung điểm 47,2 mg từ muối 0,07-0,17 g). Giới hạn maxServingScaledX2 = 1 (~65,2 g, 291 kcal < 315 kcal, GL = 4,75).",
+        "valuesPer100g": {
+          "caloriesKcal": 446.67,
+          "proteinG": 13.33,
+          "fatG": 24.67,
+          "fiberG": 13.0,
+          "sodiumMg": 157.48,
+          "cholesterolMg": 26.67,
+          "saturatedFatG": 10.0
+        }
+      }
+    },
+    {
+      "id": "ATK21-T1-1097",
+      "nameVi": "Quả anh đào chua tách hạt ngâm (Always Fresh)",
+      "role": "SNACK",
+      "glucoseScaleGi": 41,
+      "sourceUrl": "https://nutritotal.com.br/pro/wp-content/uploads/2021/09/Tabela1_IG.pdf#page=74",
+      "sourceLocator": "Atkinson 2021, phụ lục 1, mục 1097, trang PDF 73",
+      "catalogCode": "GI_PUBLISHED_ATK21_1097",
+      "studyPortion": {
+        "quantity": 142,
+        "unit": "g",
+        "availableCarbG": 25,
+        "calculatedGl": "10.25"
+      },
+      "missingEvidence": [
+        "Các chất ghi SCALED_REFERENCE_COMPOSITION dùng dữ liệu nhãn/bảng thành phần thực phẩm đã trích dẫn.",
+        "Dùng bảng USDA SR28 NDB 09065 do nhãn thương mại nội địa Úc không in đủ hàm lượng chất xơ."
+      ],
+      "compositionEvidence": {
+        "sourceUrl": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf",
+        "sourceLocator": "USDA SR28 NDB 09065, Cherries, sour, red, canned, light syrup pack (trên 100 g)",
+        "basis": "Tham chiếu USDA SR28 NDB 09065 trên 100 g anh đào chua đóng hộp nước đường nhẹ (75 kcal, đạm 0,74 g, béo 0,10 g, xơ 0,79 g, natri 7,0 mg, cholesterol 0 mg; carbohydrate khả dụng 18,5 g/100 g sát mức 17,61 g/100 g của mẫu thử #1097). Giới hạn maxServingScaledX2 = 1 (~71 g, GL = 5,13).",
+        "valuesPer100g": {
+          "caloriesKcal": 75.0,
+          "proteinG": 0.74,
+          "fatG": 0.1,
+          "fiberG": 0.79,
+          "sodiumMg": 7.0,
+          "cholesterolMg": 0.0
+        }
+      }
     }
   ]
 }

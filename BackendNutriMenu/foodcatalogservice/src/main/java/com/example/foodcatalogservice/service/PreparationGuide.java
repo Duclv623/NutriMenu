@@ -1,13 +1,28 @@
 package com.example.foodcatalogservice.service;
 
 import com.example.foodcatalogservice.entity.Dish;
+import com.example.foodcatalogservice.entity.enums.CookingMethod;
+import tools.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Method-based preparation aid from actual recipe rows, not a tested recipe. */
 public final class PreparationGuide {
+    private static final ObjectMapper MAPPER = new ObjectMapper();
     private PreparationGuide() {}
     public static List<String> steps(Dish dish) {
+        if (dish.getCookingMethod() == CookingMethod.AS_TESTED) {
+            if (dish.getNutritionQualityJson() == null) return List.of();
+            try {
+                var steps = new ArrayList<String>();
+                for (var step : MAPPER.readTree(dish.getNutritionQualityJson()).path("preparationSteps")) {
+                    if (step.isString() && !step.asString().isBlank()) steps.add(step.asString());
+                }
+                return List.copyOf(steps);
+            } catch (RuntimeException invalidEvidence) {
+                return List.of();
+            }
+        }
         if (dish.getIngredients()==null || dish.getIngredients().isEmpty() || dish.getCookingMethod()==null) return List.of();
         List<String> steps = new ArrayList<>();
         String quantities = dish.getIngredients().stream()
@@ -21,6 +36,7 @@ public final class PreparationGuide {
         steps.add("Sơ chế từng loại nguyên liệu riêng; rửa rau củ và cắt thành miếng vừa ăn. Dùng dụng cụ riêng cho nguyên liệu sống và thức ăn đã chín.");
         steps.add(switch(dish.getCookingMethod()) {
             case RAW -> "Dùng nguyên liệu có thể ăn ngay theo hướng dẫn của sản phẩm; không dùng thịt, cá hoặc trứng sống chỉ vì món có nhãn RAW.";
+            case AS_TESTED -> throw new IllegalStateException("Study preparation requires its source");
             case BOILED -> "Luộc nguyên liệu cần lâu chín trước, thêm nguyên liệu nhanh chín sau. Kiểm tra phần thực phẩm cần nấu đã chín trước khi dùng.";
             case STEAMED -> "Xếp nguyên liệu vào dụng cụ hấp, đậy nắp và hấp đến khi chín; kiểm tra phần dày nhất trước khi dùng.";
             case STIR_FRIED -> "Dùng lượng dầu theo công thức nếu có. Xào nguyên liệu cần lâu chín trước, thêm rau và nguyên liệu nhanh chín sau; đảo đến khi chín.";

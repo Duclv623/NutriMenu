@@ -37,7 +37,7 @@ public class SourceCatalogImportService {
             throw new IllegalArgumentException("Unsupported source catalog schema");
         Map<String, Ingredient> identities = new HashMap<>();
         for (SourceIngredient row : file.ingredients()) {
-            requireCode(row.code());
+            requireCode(row.code(), file.datasetId());
             Ingredient ingredient = ingredients.findByVfcCode(row.code()).orElseGet(Ingredient::new);
             ingredient.setVfcCode(row.code()); ingredient.setNameVi(row.nameVi()); ingredient.setIngredientGroup(row.group());
             // Identity rows carry source recipe text, not fabricated per100g data.
@@ -48,7 +48,7 @@ public class SourceCatalogImportService {
             identities.put(row.code(), ingredients.save(ingredient));
         }
         for (SourceDish row : file.dishes()) {
-            requireCode(row.code());
+            requireCode(row.code(), file.datasetId());
             if (row.sourceRecordId() == null || row.imageUrl() == null || row.qualityJson() == null || row.nutrition() == null)
                 throw new IllegalArgumentException("Source identity, image and nutrition evidence required");
             Dish dish = dishes.findByCode(row.code()).orElseGet(Dish::new);
@@ -82,7 +82,9 @@ public class SourceCatalogImportService {
                     && row.sourceRawPortionWeightG().compareTo(row.recipeItems().getFirst().rawWeightG()) == 0;
             dish.setStandardServingCookedG(rawPortion ? row.sourceRawPortionWeightG() : null);
             dish.setServingWeightBasis(rawPortion ? "SOURCE_RAW_IMAGE_AMOUNT_NOT_COOKED" : "UNKNOWN_COOKED_WEIGHT");
-            dish.setDiabeticCookingTip("Nguồn NIN; khẩu phần theo ảnh. Một số giá trị là ước tính có ghi nguồn; dữ liệu thiếu giữ chưa biết. Món chưa đủ dữ liệu không dùng để sinh thực đơn.");
+            dish.setDiabeticCookingTip("PUBLISHED_GI_TEST_PORTION".equals(row.nutritionBasis())
+                    ? "Khẩu phần theo báo cáo thử nghiệm GI. Kiểm tra công thức và cảnh báo dị ứng trong nguồn."
+                    : "Nguồn NIN; khẩu phần theo ảnh. Một số giá trị là ước tính có ghi nguồn; dữ liệu thiếu giữ chưa biết. Món chưa đủ dữ liệu không dùng để sinh thực đơn.");
             dish.setCaloriesKcal(n.caloriesKcal()); dish.setTotalCarbG(n.totalCarbG()); dish.setFiberG(n.fiberG());
             dish.setNetCarbG(n.netCarbG()); dish.setProteinG(n.proteinG()); dish.setFatG(n.fatG());
             dish.setSaturatedFatG(n.saturatedFatG()); dish.setCholesterolMg(n.cholesterolMg()); dish.setSodiumMg(n.sodiumMg());
@@ -127,8 +129,9 @@ public class SourceCatalogImportService {
                 && Objects.equals(i.getSourceAmountText(),r.sourceAmountText()) && Objects.equals(i.getIsMainIngredient(),r.mainIngredient())));
     }
 
-    private static void requireCode(String code) {
-        if (code == null || !code.matches("NIN_(REAL|BULK)_[A-Za-z0-9_]+")) throw new IllegalArgumentException("Dedicated source code required");
+    private static void requireCode(String code, String datasetId) {
+        String pattern = "published-gi".equals(datasetId) ? "GI_PUBLISHED_[A-Za-z0-9_]+" : "NIN_(REAL|BULK)_[A-Za-z0-9_]+";
+        if (code == null || !code.matches(pattern)) throw new IllegalArgumentException("Dedicated source code required");
     }
 
     private static Set<MedicalTag> sourceTags(Nutrition n) {

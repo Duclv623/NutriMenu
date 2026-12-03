@@ -582,7 +582,7 @@ public class FoodCatalogService {
         var medical=CandidateFilterRequest.builder().maxGiAllowed(new BigDecimal("50"))
                 .excludedMedicalTags(Set.of()).maxCandidatesPerRole(Integer.MAX_VALUE).build();
         return Map.of("contractVersion",3,"optionalNutritionSupported",true,"perAllergenEvidence",true,
-                "loadedSourceDishCount",dishRepository.findCandidatesForSolver(CatalogSourcePolicy.dishIdentities(),null,new BigDecimal("100"),EnumSet.allOf(MealSlot.class),false,Set.of(-1L),Set.of(),false).stream().filter(CatalogSourcePolicy::isCurrentSource).count(),
+                "loadedSourceDishCount",dishRepository.countActiveSources(CatalogSourcePolicy.dishIdentities()),
                 "datasetId",CatalogSourcePolicy.datasetId(),
                 "expectedSourceDishCount",CatalogSourcePolicy.dishCodes().size(),
                 "generalEligibleDishCount",getCandidateDishesForSolver(general).size(),
@@ -612,7 +612,7 @@ public class FoodCatalogService {
         Set<MealSlot> slots = (req.getRequiredMealSlots() == null || req.getRequiredMealSlots().isEmpty())
                 ? EnumSet.allOf(MealSlot.class) : req.getRequiredMealSlots();
         int limitPerRole = (req.getMaxCandidatesPerRole() == null || req.getMaxCandidatesPerRole() <= 0)
-                ? 25 : req.getMaxCandidatesPerRole();
+                ? 100 : req.getMaxCandidatesPerRole();
 
         List<Dish> rawCandidates = dishRepository.findCandidatesForSolver(
                 CatalogSourcePolicy.dishIdentities(), req.getUserId(), maxGi, slots, hasExcludedIds, safeExcludedIds, safeExcludedTags, req.getPlanningMode() != PlanningMode.GENERAL_REFERENCE

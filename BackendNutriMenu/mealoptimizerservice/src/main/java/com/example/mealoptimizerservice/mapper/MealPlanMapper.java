@@ -18,7 +18,9 @@ public class MealPlanMapper {
     private final ObjectMapper json;
 
     private static String carbohydrateDefinition(String dishCode) {
-        return dishCode != null && dishCode.startsWith("NIN_") ? "UNSPECIFIED_SOURCE_GLUCID" : null;
+        if (dishCode == null) return null;
+        if (dishCode.startsWith("GI_PUBLISHED_")) return "VERIFIED_AVAILABLE_CARBOHYDRATE";
+        return dishCode.startsWith("NIN_") ? "UNSPECIFIED_SOURCE_GLUCID" : null;
     }
 
     public PersonalMealPlanResponseDTO toResponse(MealAccount account, MealPlanResponse raw) {

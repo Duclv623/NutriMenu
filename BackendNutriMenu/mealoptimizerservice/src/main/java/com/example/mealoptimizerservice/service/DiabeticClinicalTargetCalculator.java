@@ -36,11 +36,15 @@ public class DiabeticClinicalTargetCalculator {
      * Tính toán toàn bộ chỉ tiêu dinh dưỡng trong ngày từ Hồ sơ người bệnh ĐTĐ típ 2:
      * 1. CNLT Nam = cao(m)^2 * 22 | CNLT Nữ = cao(m)^2 * 21
      * 2. Năng lượng = CNLT * (25 | 30 | 35 | 40 kcal) + Hiệu chỉnh Gầy / Béo phì
-     * 3. Glucid: 50-60% (lấy đích 55%), Protein: 15-20% (đích 17.5%), Lipid: 20-30% (đích 27.5%)
-     * 4. GI <= 50, GL <= 80/ngày, Cholesterol < 300mg (hoặc < 200mg nếu rối loạn mỡ máu),
-     *    Natri < 2400mg/ngày, Chất xơ 20-25g/ngày.
+     * 3. Glucid: 50-60% (lấy đích 55%), Protein: 15-20% (đích 20%), Lipid: 20-25% theo QĐ 5481 (đích 25%)
+     * 4. GI <= 50, GL <= 80/ngày, Cholesterol <= 300mg,
+     *    Natri < 2000mg/ngày (5g muối theo QĐ 5481/QĐ-BYT 2020), Chất xơ 20-30g/ngày.
      */
     public ComputedClinicalTargetsDto calculateTargets(PatientProfileMealRequest profile) {
+        if (profile.isHasDyslipidemia() || profile.isHasHypertension()
+                || profile.isHasGout() || profile.isHasChronicKidneyDisease())
+            throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Chế độ bệnh lý chỉ hỗ trợ đái tháo đường típ 2. Bệnh nền đi kèm nằm ngoài phạm vi tạo thực đơn.");
         BigDecimal heightSquared = profile.getHeightMeters().multiply(profile.getHeightMeters());
 
         // 1. Tính Cân nặng lý tưởng (CNLT)
@@ -70,10 +74,13 @@ public class DiabeticClinicalTargetCalculator {
         } else {
             weightStatus = "Cân nặng Chuẩn lý tưởng (18.5 <= BMI < 23)";
         }
+        if (adjustedKcal.compareTo(new BigDecimal("1000")) < 0 || adjustedKcal.compareTo(new BigDecimal("3500")) > 0)
+            throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Mục tiêu kcal tính từ hồ sơ nằm ngoài khoảng đầu vào 1.000–3.500 kcal/ngày của bộ tạo thực đơn.");
 
-        // 4. Tính định lượng Glucid (50-60%, lấy trung tâm 55%), Protein (15-20%, lấy 17.5%), Lipid (20-30%, lấy 27.5%)
+        // 4. Tính định lượng Glucid (50-60%, lấy 55%), Protein (15-20%, lấy 20%), Lipid (20-25% QĐ 5481, lấy 25%)
         BigDecimal carbRatio = new BigDecimal("0.55");
-        BigDecimal protRatio = profile.isHasChronicKidneyDisease() ? new BigDecimal("0.15") : new BigDecimal("0.175");
+        BigDecimal protRatio = new BigDecimal("0.20");
         BigDecimal fatRatio = BigDecimal.ONE.subtract(carbRatio).subtract(protRatio);
 
         BigDecimal targetCarbG = adjustedKcal.multiply(carbRatio).divide(new BigDecimal("4.0"), 1, RoundingMode.HALF_UP);
@@ -83,18 +90,7 @@ public class DiabeticClinicalTargetCalculator {
         BigDecimal targetProtG = adjustedKcal.multiply(protRatio).divide(new BigDecimal("4.0"), 1, RoundingMode.HALF_UP);
         BigDecimal targetFatG = adjustedKcal.multiply(fatRatio).divide(new BigDecimal("9.0"), 1, RoundingMode.HALF_UP);
 
-        // 5. Giới hạn Cholesterol: < 200mg/ngày (nếu rối loạn mỡ máu) hoặc < 300mg/ngày (bình thường)
-        BigDecimal maxCholesterolMg = profile.isHasDyslipidemia()
-                ? new BigDecimal("200.0") : new BigDecimal("300.0");
-
-        // 6. Tập hợp các nhãn cấm theo bệnh lý nền
         Set<MedicalTag> excludedTags = new HashSet<>();
-        excludedTags.add(MedicalTag.HIGH_GI);
-        excludedTags.add(MedicalTag.HIGH_GL);
-        if (profile.isHasHypertension()) excludedTags.add(MedicalTag.HIGH_SODIUM);
-        if (profile.isHasDyslipidemia()) excludedTags.add(MedicalTag.HIGH_SATURATED_FAT);
-        if (profile.isHasGout()) excludedTags.add(MedicalTag.HIGH_PURINE);
-        if (profile.isHasChronicKidneyDisease()) excludedTags.add(MedicalTag.HIGH_POTASSIUM);
         if (profile.getAdditionalAllergens() != null) excludedTags.addAll(profile.getAdditionalAllergens());
 
         return ComputedClinicalTargetsDto.builder()
@@ -110,8 +106,8 @@ public class DiabeticClinicalTargetCalculator {
                 .targetLipidG(targetFatG)
                 .maxGiAllowed(new BigDecimal("50.0"))         // Chọn thực phẩm GI <= 50
                 .maxDailyGl(new BigDecimal("80.0"))           // Đảm bảo GL <= 80/ngày
-                .maxDailyCholesterolMg(maxCholesterolMg)      // < 200mg hoặc < 300mg
-                .maxDailySodiumMg(new BigDecimal("2400.0"))   // Natri < 2400mg/ngày (6g muối)
+                .maxDailyCholesterolMg(new BigDecimal("300.0"))
+                .maxDailySodiumMg(new BigDecimal("2000.0"))   // Natri < 2000mg/ngày (5g muối - QĐ 5481/QĐ-BYT)
                 .minDailyFiberG(new BigDecimal("20.0"))       // Chất xơ tối thiểu 20g/ngày
                 .targetDailyFiberG(new BigDecimal("25.0"))    // Đích chất xơ 25g/ngày
                 .appliedExcludedTags(excludedTags)
@@ -132,7 +128,7 @@ public class DiabeticClinicalTargetCalculator {
                 .maxDailySodiumMg(targets.getMaxDailySodiumMg())
                 .minDailyFiberG(targets.getMinDailyFiberG())
                 .patientContraindications(targets.getAppliedExcludedTags())
-                .templateCode("STANDARD_4_MEALS")
+                .templateCode(MealSlotTemplate.MEDICAL_OPTIONAL_SOUP)
                 .enableRandomPerturbation(true)
                 .build();
     }
