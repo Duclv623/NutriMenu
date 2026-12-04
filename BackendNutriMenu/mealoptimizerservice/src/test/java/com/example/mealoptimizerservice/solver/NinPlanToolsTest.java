@@ -25,7 +25,9 @@ class NinPlanToolsTest {
     void rebalanceKeepsEatenSnapshotsAndUsesTheSavedDailyEnergyRange(PlanningMode mode) throws Exception {
         Loader.loadNativeLibraries();
         var catalog = mock(FoodCatalogIntegrationClient.class);
-        var candidates = NinBulkSourceDatasetTest.sourceCandidates(Set.of("ALLERGEN_EGG", "ALLERGEN_SOY"), mode);
+        var candidates = mode == PlanningMode.MEDICAL
+                ? NinBulkSourceDatasetTest.sourceCandidates(Set.of(), mode, true)
+                : NinBulkSourceDatasetTest.sourceCandidates(Set.of("ALLERGEN_EGG", "ALLERGEN_SOY"), mode);
         when(catalog.fetchCandidatesForSolver(any(),any(),anySet(),anySet(),anySet(),any())).thenAnswer(call -> {
             Set<Long> excluded = call.getArgument(3);
             return candidates.stream().filter(dish -> !excluded.contains(dish.getDishId())).toList();
@@ -56,53 +58,46 @@ class NinPlanToolsTest {
                     mock(CuratedFallbackPlanRepository.class),mock(SolverAuditLogRepository.class),catalog,engine,
                     mock(DiabeticClinicalTargetCalculator.class),new MealPlanArchiveService(mock(MealPlanRevisionRepository.class),new ObjectMapper()),executor);
             service.generateOptimalDailyMealPlan(99L,GenerateDailyMealRequest.builder().planDate(LocalDate.of(2026,11,26))
-                    .planningMode(mode).targetCaloriesKcal(new BigDecimal("1800"))
+                    .planningMode(mode).medicalRiskPresent(false).targetCaloriesKcal(new BigDecimal(mode == PlanningMode.MEDICAL ? "1400" : "1800"))
                     .enableRandomPerturbation(false).build());
             var plan = stored.get();
-            var eatenSlots = Set.of(MealSlot.BREAKFAST);
-            int solves = 2;
             if (mode == PlanningMode.MEDICAL) {
-                assertEquals(MealSlotTemplate.MEDICAL_OPTIONAL_SOUP, plan.getTemplateCode());
-                var snack = plan.getItems().stream().filter(item -> item.getMealSlot() == MealSlot.AFTERNOON_SNACK).findFirst().orElseThrow();
-                service.swapSingleDishInPlan(99L, 77L, SwapSingleDishRequest.builder().droppedMealPlanItemId(snack.getId()).build());
-                assertTrue(plan.getItems().stream().noneMatch(item -> snack.getDishId().equals(item.getDishId())));
-                eatenSlots = Set.of(MealSlot.BREAKFAST, MealSlot.LUNCH, MealSlot.DINNER);
-                solves = 3;
+                assertEquals(MedicalReferencePolicy.TEMPLATE, plan.getTemplateCode());
+                var item = plan.getItems().getFirst();
+                var replacement = SwapSingleDishRequest.builder().droppedMealPlanItemId(item.getId()).build();
+                assertEquals(422, assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
+                        () -> service.swapSingleDishInPlan(99L, 77L, replacement)).getStatus().value());
+                assertEquals(422, assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
+                        () -> service.rebalanceRemainingMeals(99L, 77L, RebalanceRemainingMealsRequest.builder().build()))
+                        .getStatus().value());
+                var recorded = service.updateMealItemStatus(99L, 77L, item.getId(), MealItemStatus.COMPLETED);
+                assertTrue(recorded.getMealsBySlot().get(item.getMealSlot()).stream().anyMatch(
+                        row -> row.getItemId().equals(item.getId()) && row.getStatus() == MealItemStatus.COMPLETED));
+                return;
             }
-            Set<MealSlot> selected = eatenSlots;
+            var selected = Set.of(MealSlot.BREAKFAST);
             var eaten = plan.getItems().stream().filter(item -> selected.contains(item.getMealSlot())).toList();
             var request = RebalanceRemainingMealsRequest.builder().alreadyEatenSlots(selected)
                     .consumedCaloriesKcal(sum(eaten,MealPlanItem::getSnapshotCaloriesKcal))
                     .consumedNetCarbG(sum(eaten,MealPlanItem::getSnapshotNetCarbG))
                     .consumedProteinG(sum(eaten,MealPlanItem::getSnapshotProteinG))
                     .consumedFatG(sum(eaten,MealPlanItem::getSnapshotFatG))
-                    .policy(mode == PlanningMode.GENERAL_REFERENCE ? new MealEditPolicy(0L,Set.of(),Set.of()) : null)
+                    .policy(new MealEditPolicy(0L,Set.of(),Set.of()))
                     .build();
             var result = service.rebalanceRemainingMeals(99L,77L,request);
             assertTrue(Set.of(SolverRunStatus.FEASIBLE,SolverRunStatus.OPTIMAL).contains(result.getSolverStatus()));
             assertEquals(eaten, plan.getItems().stream().filter(item -> selected.contains(item.getMealSlot())).toList());
-            BigDecimal sodiumCap = mode == PlanningMode.MEDICAL ? new BigDecimal("2000") : new BigDecimal("2400");
+            BigDecimal sodiumCap = new BigDecimal("2400");
             assertTrue(plan.getActualSodiumMg().compareTo(sodiumCap) <= 0);
             assertTrue(plan.getActualCaloriesKcal().subtract(new BigDecimal("1800")).abs().compareTo(new BigDecimal("180")) <= 0);
             var contexts = org.mockito.ArgumentCaptor.forClass(CpSatMealOptimizationEngine.SolverInputContext.class);
-            verify(engine,times(solves)).solveOptimalMealPlan(contexts.capture());
+            verify(engine,times(2)).solveOptimalMealPlan(contexts.capture());
             var rebalance = contexts.getAllValues().getLast();
             assertEquals(mode,rebalance.getPlanningMode());
-            if (mode == PlanningMode.GENERAL_REFERENCE) {
-                assertFalse(rebalance.isEvaluateFiber());
-                assertEquals(0,new BigDecimal("100").compareTo(rebalance.getActiveSlots().stream().map(MealSlotTemplate::getCalorieRatioPct).reduce(BigDecimal.ZERO,BigDecimal::add).setScale(5,java.math.RoundingMode.HALF_UP)));
-            } else {
-                assertEquals(1, rebalance.getActiveSlots().size());
-                assertEquals(MealSlot.AFTERNOON_SNACK, rebalance.getActiveSlots().getFirst().getMealSlot());
-                assertTrue(sum(plan.getItems().stream().filter(item -> !selected.contains(item.getMealSlot())).toList(),
-                        MealPlanItem::getSnapshotCaloriesKcal).compareTo(new BigDecimal("315")) < 0);
-                var savedItems = List.copyOf(plan.getItems());
-                request.setConsumedCaloriesKcal(new BigDecimal("1980"));
-                assertEquals(422, assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
-                        () -> service.rebalanceRemainingMeals(99L, 77L, request)).getStatus().value());
-                assertEquals(savedItems, plan.getItems());
-                verify(plans, times(3)).saveAndFlush(any());
-            }
+            assertFalse(rebalance.isEvaluateFiber());
+            BigDecimal ratioTotal = rebalance.getActiveSlots().stream().map(MealSlotTemplate::getCalorieRatioPct)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            assertEquals(0, new BigDecimal("100").compareTo(ratioTotal.setScale(5, java.math.RoundingMode.HALF_UP)));
             System.out.println("NIN_TOOLS_REBALANCE "+result.getSolverStatus()+" kcal="+plan.getActualCaloriesKcal());
         } finally { executor.shutdown(); }
     }

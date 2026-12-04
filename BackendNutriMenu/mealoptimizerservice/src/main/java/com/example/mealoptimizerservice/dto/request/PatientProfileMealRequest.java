@@ -18,6 +18,7 @@ public class PatientProfileMealRequest {
 
     @NotNull
     private LocalDate planDate;
+    private Boolean medicalRiskPresent;
 
     @NotNull
     private Gender gender; // MALE (x22) hoặc FEMALE (x21)

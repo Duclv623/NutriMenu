@@ -119,6 +119,7 @@ it("leaves the current plan untouched when generation fails", async () => {
     new Error("Không có phương án phù hợp; giữ thực đơn cũ."),
   );
   const dialog = open();
+  fireEvent.change(within(dialog).getByRole("combobox", { name: /insulin/ }), { target: { value: "false" } });
   fireEvent.click(
     within(dialog).getByRole("checkbox", {
       name: "Tôi xác nhận thay thế thực đơn hiện tại",
@@ -172,12 +173,13 @@ it("does not submit a new day until the user explicitly selects its mode", async
     within(dialog).getByText("Vui lòng chọn chế độ thực đơn trước khi tạo."),
   ).toBeVisible();
   fireEvent.change(mode, { target: { value: "MEDICAL" } });
+  fireEvent.change(within(dialog).getByRole("combobox", { name: /insulin/ }), { target: { value: "false" } });
   fireEvent.click(
     within(dialog).getByRole("button", { name: "Tạo bằng bộ tối ưu" }),
   );
   await waitFor(() =>
     expect(mocks.generate).toHaveBeenCalledWith(
-      expect.objectContaining({ planningMode: "MEDICAL" }),
+      expect.objectContaining({ planningMode: "MEDICAL", medicalRiskPresent: false }),
       workspace.profile.version,
     ),
   );

@@ -64,7 +64,7 @@ export function OptimizerGenerateDialog({
         .map((field) => field.name)
         .filter(
           (name) =>
-            !["planDate", "startDate", prefix + "planningMode", prefix + "targetCaloriesKcal"].includes(
+            !["planDate", "startDate", prefix + "planningMode", prefix + "targetCaloriesKcal", prefix + "medicalRiskPresent"].includes(
               name,
             ),
         );

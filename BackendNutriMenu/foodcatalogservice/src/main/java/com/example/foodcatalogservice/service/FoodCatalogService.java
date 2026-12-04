@@ -615,19 +615,30 @@ public class FoodCatalogService {
                 ? 100 : req.getMaxCandidatesPerRole();
 
         List<Dish> rawCandidates = dishRepository.findCandidatesForSolver(
-                CatalogSourcePolicy.dishIdentities(), req.getUserId(), maxGi, slots, hasExcludedIds, safeExcludedIds, safeExcludedTags, req.getPlanningMode() != PlanningMode.GENERAL_REFERENCE
+                CatalogSourcePolicy.dishIdentities(), req.getUserId(), maxGi, slots, hasExcludedIds, safeExcludedIds, safeExcludedTags, false
         );
 
+        boolean medical = req.getPlanningMode() != PlanningMode.GENERAL_REFERENCE;
         Map<DishRole, List<Dish>> groupedByRole = rawCandidates.stream()
                 .filter(CatalogSourcePolicy::isCurrentSource)
-                .filter(d -> CatalogNutritionQuality.eligibleFor(d, safeExcludedTags, req.getPlanningMode()))
+                .filter(d -> medical ? MedicalReferenceCatalog.eligible(d, maxGi)
+                        && CatalogNutritionQuality.respectsRestrictions(d, safeExcludedTags)
+                        : CatalogNutritionQuality.eligibleFor(d, safeExcludedTags, req.getPlanningMode()))
                 .collect(Collectors.groupingBy(Dish::getDishRole,() -> new EnumMap<>(DishRole.class),Collectors.toList()));
 
         List<DishSolverDto> result = new ArrayList<>();
         for (Map.Entry<DishRole, List<Dish>> entry : groupedByRole.entrySet()) {
             entry.getValue().stream()
                     .limit(limitPerRole)
-                    .map(d -> toSolverDto(d, mergedLikedIds.contains(d.getId())))
+                    .map(d -> {
+                        var dto = toSolverDto(d, mergedLikedIds.contains(d.getId()));
+                        if (medical && dto.getGlX10() == null && MedicalReferenceCatalog.lowGl(d)) {
+                            dto.setGlX10(d.getNetCarbG().multiply(new BigDecimal("11"))
+                                    .setScale(0, RoundingMode.CEILING).longValueExact());
+                            dto.setEstimatedGlycemicLoad(true);
+                        }
+                        return dto;
+                    })
                     .forEach(result::add);
         }
         return result;
@@ -751,6 +762,8 @@ public class FoodCatalogService {
                 .proteinX10(d.getProteinScaledX10())
                 .fatX10(d.getFatScaledX10())
                 .glX10(d.getGlScaledX10())
+                .saturatedFatX10(d.getSaturatedFatG() == null ? null : d.getSaturatedFatG().movePointRight(1)
+                        .setScale(0, RoundingMode.CEILING).longValueExact())
                 .sodiumX10(d.getSodiumScaledX10())
                 .cholesterolX10(d.getCholesterolScaledX10())
                 .standardServingCookedG(d.getStandardServingCookedG())

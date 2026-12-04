@@ -21,6 +21,7 @@ public class GenerateDailyMealRequest {
     private PlanningMode planningMode = PlanningMode.MEDICAL;
 
     private Long sourceProfileVersion;
+    private Boolean medicalRiskPresent;
     @NotNull
     private LocalDate planDate;
 
@@ -53,7 +54,7 @@ public class GenerateDailyMealRequest {
 
     @Builder.Default
     @DecimalMin("0.0") @DecimalMax("100.0")
-    private BigDecimal maxGiAllowed = new BigDecimal("50.0");   // Chọn thực phẩm GI <= 50
+    private BigDecimal maxGiAllowed = com.example.mealoptimizerservice.service.MedicalReferencePolicy.maxGi();
 
     @Builder.Default
     private BigDecimal maxDailyGl = new BigDecimal("80.0");     // Ràng buộc GL <= 80/ngày

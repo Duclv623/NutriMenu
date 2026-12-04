@@ -81,8 +81,14 @@ public class MealPlanItem {
     @Column(name = "snapshot_gl", nullable = true, precision = 5, scale = 2)
     private BigDecimal snapshotGl;
 
+    @Column(name = "snapshot_gl_estimated")
+    private Boolean snapshotGlEstimated;
+
+    @Column(name = "snapshot_saturated_fat_g", precision = 7, scale = 2)
+    private BigDecimal snapshotSaturatedFatG;
+
     @Builder.Default
-    @Column(name = "snapshot_sodium_mg", nullable = false, precision = 7, scale = 2)
+    @Column(name = "snapshot_sodium_mg", precision = 7, scale = 2)
     private BigDecimal snapshotSodiumMg = BigDecimal.ZERO;
 
     @Builder.Default

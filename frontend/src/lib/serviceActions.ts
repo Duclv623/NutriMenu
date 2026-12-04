@@ -11,6 +11,7 @@ export type Field = {
     | "number"
     | "date"
     | "boolean"
+    | "boolean-choice"
     | "select"
     | "multi"
     | "dishIds"
@@ -233,7 +234,9 @@ const targetFields = [
   dishIds("excludedDishIds", "Món cần loại bổ sung"),
   bool("enableRandomPerturbation", "Đa dạng hóa điểm ưu tiên", true),
 ];
-const daily = [date("planDate", "Ngày thực đơn"), ...targetFields];
+export const medicalScreeningQuestion = "Bạn đang mang thai, có bệnh thận, đang dùng insulin hoặc thuốc có thể gây hạ đường huyết?";
+const medicalScreening: Field = { name: "medicalRiskPresent", label: medicalScreeningQuestion, kind: "boolean-choice" };
+const daily = [date("planDate", "Ngày thực đơn"), ...targetFields, medicalScreening];
 const servingNumber = (
   name: string,
   label: string,
@@ -518,6 +521,7 @@ export const serviceActions: Action[] = [
   ]),
   meal("POST", "/generate-from-profile", "Tạo thực đơn theo hồ sơ", [
     date("planDate", "Ngày thực đơn"),
+    medicalScreening,
   ]),
   meal("POST", "/generate-daily", "Tạo thực đơn một ngày", daily),
   meal("POST", "/{id}/swap-dish", "Tự tìm món thay thế", [
@@ -542,7 +546,7 @@ export const serviceActions: Action[] = [
   ]),
   meal("POST", "/generate-weekly", "Tạo thực đơn bảy ngày", [
     date("startDate", "Ngày bắt đầu"),
-    ...prefixFields("dailyTargetTemplate", targetFields),
+    ...prefixFields("dailyTargetTemplate", [...targetFields, medicalScreening]),
   ]),
   meal("POST", "/{id}/change-preview", "Xem trước phương án đổi món", change),
   meal("POST", "/{id}/change-apply", "Áp dụng phương án đã xem trước", change),

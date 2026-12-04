@@ -40,7 +40,8 @@ public class MealPlanMapper {
                         row.getFatG(), row.getFiberG(), row.getSodiumMg());
                 destination.add(new Item(row.getDishNameVi(), row.getItemId().toString(), row.getDishId().toString(), meal,
                         row.getServingMultiplier(), Boolean.TRUE.equals(row.getIsLocked()),
-                        row.getStatus() == MealItemStatus.COMPLETED, nutrition, carbohydrateDefinition(row.getDishCode())));
+                        row.getStatus() == MealItemStatus.COMPLETED, nutrition, carbohydrateDefinition(row.getDishCode()),
+                        row.isEstimatedGlycemicLoad()));
             }
         });
         String id = raw.getPlanId().toString();
@@ -51,7 +52,8 @@ public class MealPlanMapper {
                 : raw.getCreatedAt().atZone(ZoneId.systemDefault()).toInstant().toString();
         return new PersonalMealPlanResponseDTO(id, raw.getPlanDate().toString(), profileVersion, raw.getVersion() + 1,
                 items, raw.getPlanningMode().name(), raw.getSolverStatus().name(), "api", raw.getTargetCaloriesKcal(), raw.getMedicalWarnings(),
-                skipped, raw.getUserRating(), raw.getUserFeedback(), created, raw.isValidationPassed(), Objects.toString(raw.getChangeSignature(), ""));
+                skipped, raw.getUserRating(), raw.getUserFeedback(), created, raw.isValidationPassed(),
+                Objects.toString(raw.getChangeSignature(), ""), raw.isMedicalReference());
     }
 
     private ObjectNode object(Object... values) {

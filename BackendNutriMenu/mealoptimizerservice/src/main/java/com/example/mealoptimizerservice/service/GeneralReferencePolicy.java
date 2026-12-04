@@ -36,9 +36,10 @@ public final class GeneralReferencePolicy {
             request.setTargetFatG(energy.multiply(new BigDecimal("0.275")).divide(new BigDecimal("9"), 2, java.math.RoundingMode.HALF_UP));
         } else {
             if (TEMPLATE.equals(request.getTemplateCode())) throw new OptimizerBusinessException(HttpStatus.BAD_REQUEST, "Mẫu phổ thông cần chế độ phổ thông.");
-            if (request.getMaxGiAllowed() == null || request.getMaxGiAllowed().compareTo(new BigDecimal("50")) > 0
+            if (request.getMaxGiAllowed() == null || request.getMaxGiAllowed().compareTo(MedicalReferencePolicy.maxGi()) > 0
                     || request.getMaxDailyGl() == null || request.getMaxDailyGl().compareTo(new BigDecimal("80")) > 0)
-                throw new OptimizerBusinessException(HttpStatus.BAD_REQUEST, "Chế độ bệnh lý giữ giới hạn GI 50 và GL 80.");
+                throw new OptimizerBusinessException(HttpStatus.BAD_REQUEST, "Chế độ bệnh lý giữ giới hạn GI "
+                        + MedicalReferencePolicy.maxGi() + " và GL 80.");
             BigDecimal sodium = request.getMaxDailySodiumMg();
             BigDecimal sodiumLimit = PlanningMode.effectiveDailySodiumMg(PlanningMode.MEDICAL, sodium);
             if (sodium != null && (sodium.signum() < 0 || sodium.compareTo(sodiumLimit) > 0))

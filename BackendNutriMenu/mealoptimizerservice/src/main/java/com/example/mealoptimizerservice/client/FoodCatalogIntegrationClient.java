@@ -122,7 +122,7 @@ public class FoodCatalogIntegrationClient {
 
     private static void requireValidNutrition(List<DishSolverDto> dishes,PlanningMode mode) {
         try {
-            SolverInputDataValidator.validate(dishes,mode);
+            SolverInputDataValidator.validate(dishes, mode, mode == PlanningMode.MEDICAL);
         } catch (IllegalArgumentException error) {
             throw new OptimizerBusinessException(HttpStatus.BAD_GATEWAY,
                     "Food Catalog có món thiếu dữ liệu dinh dưỡng/khẩu phần; không được thay số thiếu bằng 0.");

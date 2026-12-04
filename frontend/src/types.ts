@@ -82,6 +82,7 @@ export type PlanItem = {
   // Snapshot for this item including servingMultiplier; supplied by the optimizer.
   nutrition?: CatalogNutrients;
   carbohydrateDefinition?: string | null;
+  estimatedGlycemicLoad?: boolean;
 };
 export type SolverStatus =
   | "OPTIMAL"
@@ -93,6 +94,7 @@ export type SolverStatus =
 export type PlanningMode = "MEDICAL" | "GENERAL_REFERENCE";
 export type Plan = {
   planningMode?: PlanningMode;
+  medicalReference?: boolean;
   skippedItems?: PlanItem[];
   rating?: number | null;
   feedback?: string | null;
@@ -111,6 +113,7 @@ export type Plan = {
 };
 export type GenerateInput = {
   planningMode?: PlanningMode;
+  medicalRiskPresent?: boolean;
   replacePlanId?: string;
   baseVersion?: number;
   replacementConfirmed?: boolean;

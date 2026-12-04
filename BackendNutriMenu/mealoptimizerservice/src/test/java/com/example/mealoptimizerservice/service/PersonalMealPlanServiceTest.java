@@ -131,12 +131,12 @@ class PersonalMealPlanServiceTest {
     }
 
     @Test void medicalModeEnforcesBytQd5481SodiumAndMacroRatios() {
-        service.generate("Bearer test", new GenerateMealPlanRequestDTO(date, 1800, true, 0, false, 3L, PlanningMode.MEDICAL, null, null, false));
+        service.generate("Bearer test", new GenerateMealPlanRequestDTO(date, 1600, true, 0, false, 3L, PlanningMode.MEDICAL, null, null, false, false));
         var capture = ArgumentCaptor.forClass(GenerateDailyMealRequest.class);
         verify(optimizer).generatePersonalDailyMealPlan(eq(99L), capture.capture());
         assertEquals(0, new BigDecimal("2000").compareTo(capture.getValue().getMaxDailySodiumMg()));
-        assertEquals(0, new BigDecimal("90.0").compareTo(capture.getValue().getTargetProteinG()));
-        assertEquals(0, new BigDecimal("50.0").compareTo(capture.getValue().getTargetFatG()));
+        assertEquals(0, new BigDecimal("80.0").compareTo(capture.getValue().getTargetProteinG()));
+        assertEquals(0, new BigDecimal("44.4").compareTo(capture.getValue().getTargetFatG()));
         var clinicalProfile = com.example.mealoptimizerservice.dto.request.PatientProfileMealRequest.builder()
                 .planDate(date)
                 .gender(com.example.mealoptimizerservice.entity.enums.Gender.FEMALE)

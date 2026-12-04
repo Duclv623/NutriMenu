@@ -108,6 +108,13 @@ class MealRegenerationServiceTest {
                 .status(SolverRunStatus.INFEASIBLE).selectedDishes(List.of()).breakdown(MathematicalBreakdownDto.builder().build()).build());
         assertEquals(422,postBody(JSON,99L)); untouched(); verify(plans,never()).findOwnedForUpdate(any(),any());
     }
+    @Test void solverCrashReportsInternalErrorAndKeepsExistingPlan() throws Exception {
+        when(engine.solveOptimalMealPlan(any())).thenThrow(new IllegalStateException("CP-SAT model construction failed"));
+
+        assertEquals(500, postBody(JSON, 99L));
+        untouched();
+        verify(plans, never()).findOwnedForUpdate(any(), any());
+    }
     @Test void staleVersionDoesNotArchiveOrWrite() throws Exception {
         assertEquals(409,postBody(JSON.replace("\"expectedVersion\":4","\"expectedVersion\":3"),99L)); untouched();
     }

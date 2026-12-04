@@ -119,6 +119,10 @@ public final class CatalogNutritionQuality {
     public static boolean eligibleFor(Dish d, Set<MedicalTag> excluded) { return eligibleFor(d,excluded,PlanningMode.MEDICAL); }
     public static boolean eligibleFor(Dish d, Set<MedicalTag> excluded, PlanningMode mode) {
         if (mode==PlanningMode.GENERAL_REFERENCE ? !generalEligible(d) : !baseEligible(d)) return false;
+        return respectsRestrictions(d, excluded);
+    }
+
+    static boolean respectsRestrictions(Dish d, Set<MedicalTag> excluded) {
         if (excluded == null) return true;
         if (excluded.contains(MedicalTag.HIGH_PURINE) && d.getPurineMg() == null) return false;
         if (excluded.contains(MedicalTag.HIGH_POTASSIUM) && d.getPotassiumMg() == null) return false;

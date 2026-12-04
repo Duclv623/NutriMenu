@@ -56,6 +56,10 @@ public class MealPlanToolsService {
         if (daily.getExcludedDishIds() != null) excluded.addAll(daily.getExcludedDishIds());
         daily.setExcludedDishIds(excluded);
         validate(daily);
+        if (daily.getPlanningMode() == PlanningMode.MEDICAL) {
+            MedicalReferencePolicy.requireScreening(profile.pregnant() ? Boolean.TRUE : daily.getMedicalRiskPresent());
+            MedicalReferencePolicy.requireProfileEnergy(daily.getTargetCaloriesKcal(), profile.height());
+        }
     }
 
     public MealPlanResponse daily(String token, long version, GenerateDailyMealRequest daily) {
@@ -101,8 +105,10 @@ public class MealPlanToolsService {
             default -> throw new OptimizerBusinessException(BAD_REQUEST, "Mức vận động không hợp lệ.");
         });
         validate(input);
+        MedicalReferencePolicy.requireScreening(input.isHasChronicKidneyDisease() ? Boolean.TRUE : input.getMedicalRiskPresent());
         var targets = calculator.calculateTargets(input);
         var daily = calculator.toDailyMealRequest(input, targets);
+        daily.setMedicalRiskPresent(input.getMedicalRiskPresent());
         configure(token, account, daily);
         requireAvailableDates(account.serviceUserId(), daily.getPlanDate(), 1);
         return Map.of("computedClinicalTargets", targets, "optimalMealPlan", optimizer.generateOptimalDailyMealPlan(account.serviceUserId(), daily));

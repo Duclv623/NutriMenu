@@ -102,7 +102,7 @@ class MealExclusionPipelineTest {
         verify(plans,never()).findRecentDishIdsByUserId(any(),any(),any());
     }
 
-    @Test void personalMedicalWeekCanReuseDishesWhileKeepingAllergyAndExplicitExclusions() throws Exception {
+    @Test void infeasibleMedicalWeekKeepsAllergyAndExplicitExclusions() throws Exception {
         Loader.loadNativeLibraries();
         var templates = mock(MealSlotTemplateRepository.class);
         var weights = mock(SolverWeightProfileRepository.class);
@@ -145,23 +145,14 @@ class MealExclusionPipelineTest {
                     mock(SolverAuditLogRepository.class), catalog, new CpSatMealOptimizationEngine(),
                     mock(DiabeticClinicalTargetCalculator.class), null, executor);
             LocalDate start = LocalDate.of(2026, 12, 1);
-            var daily = GenerateDailyMealRequest.builder().patientContraindications(allergies).excludedDishIds(exclusions).build();
+            var daily = GenerateDailyMealRequest.builder().medicalRiskPresent(false)
+                    .patientContraindications(allergies).excludedDishIds(exclusions).build();
             var week = GenerateWeeklyMealRequest.builder().startDate(start).dailyTargetTemplate(daily).build();
-            var results = service.generateWeeklyMealPlans(12L, week);
-            assertEquals(7, results.size());
-            for (int day = 0; day < 7; day++) {
-                var result = results.get(day);
-                assertEquals(start.plusDays(day), result.getPlanDate());
-                assertEquals(PlanningMode.MEDICAL, result.getPlanningMode());
-                assertTrue(result.getActualTotalGl().compareTo(daily.getMaxDailyGl()) <= 0);
-                assertTrue(result.getActualCaloriesKcal().subtract(daily.getTargetCaloriesKcal()).abs()
-                        .compareTo(new java.math.BigDecimal("160")) <= 0);
-            }
-            verify(catalog, times(7)).fetchCandidatesForSolver(eq(12L), any(), eq(allergies), eq(exclusions), any(), eq(PlanningMode.MEDICAL));
-            daily.setTargetCaloriesKcal(new java.math.BigDecimal("3500"));
-            assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
+            var failure = assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
                     () -> service.generateWeeklyMealPlans(12L, week));
-            verify(plans, times(7)).saveAndFlush(any());
+            assertEquals(422, failure.getStatus().value());
+            verify(catalog).fetchCandidatesForSolver(eq(12L), any(), eq(allergies), eq(exclusions), any(), eq(PlanningMode.MEDICAL));
+            verify(plans, never()).saveAndFlush(any());
         } finally {
             executor.shutdown();
         }

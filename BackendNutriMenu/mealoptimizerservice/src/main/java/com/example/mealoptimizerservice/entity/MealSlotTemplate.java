@@ -82,7 +82,8 @@ public class MealSlotTemplate {
     }
 
     public boolean medicalSoupOptional() {
-        return MEDICAL_OPTIONAL_SOUP.equals(templateCode)
+        return (MEDICAL_OPTIONAL_SOUP.equals(templateCode)
+                || com.example.mealoptimizerservice.service.MedicalReferencePolicy.TEMPLATE.equals(templateCode))
                 && !Boolean.TRUE.equals(allowCompositeDish)
                 && (mealSlot == MealSlot.LUNCH || mealSlot == MealSlot.DINNER);
     }

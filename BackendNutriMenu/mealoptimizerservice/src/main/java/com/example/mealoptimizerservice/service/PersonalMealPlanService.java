@@ -59,6 +59,7 @@ public class PersonalMealPlanService {
     public PersonalMealPlanResponseDTO generate(String token, GenerateMealPlanRequestDTO request) {
         var account = accountForUpdate(token);
         var profile = account.profile();
+        checkMedicalScope(profile, request);
         eligible(profile, request.profileVersion());
         if (!request.snacks() || request.maxMinutes() != 0 || request.excludeRepeat())
             throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Hiện chỉ hỗ trợ bốn bữa và bộ lọc mặc định");
@@ -88,6 +89,7 @@ public class PersonalMealPlanService {
     /** One optimizer transaction: either all seven plans are saved, or none are. */
     public List<PersonalMealPlanResponseDTO> generateWeekly(String token, GenerateMealPlanRequestDTO request) {
         var account = accountForUpdate(token);
+        checkMedicalScope(account.profile(), request);
         eligible(account.profile(), request.profileVersion());
         if (!request.snacks() || request.maxMinutes() != 0 || request.excludeRepeat())
             throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Hiện chỉ hỗ trợ bốn bữa và bộ lọc mặc định");
@@ -114,6 +116,7 @@ public class PersonalMealPlanService {
         double protRatio = medical ? .20 : .175;
         double fatRatio = medical ? .25 : .275;
         var input = GenerateDailyMealRequest.builder().planDate(request.date()).sourceProfileVersion(profile.version())
+                .medicalRiskPresent(request.medicalRiskPresent())
                 .templateCode(medical
                         ? MealSlotTemplate.MEDICAL_OPTIONAL_SOUP
                         : GeneralReferencePolicy.TEMPLATE)
@@ -127,6 +130,13 @@ public class PersonalMealPlanService {
         var errors = validator.validate(input);
         if (!errors.isEmpty()) throw new OptimizerBusinessException(BAD_REQUEST, errors.iterator().next().getMessage());
         return input;
+    }
+
+    private void checkMedicalScope(Profile profile, GenerateMealPlanRequestDTO request) {
+        if (request.planningMode() != PlanningMode.MEDICAL) return;
+        MedicalReferencePolicy.requireScreening(profile.pregnant() || profile.specialDiet()
+                ? Boolean.TRUE : request.medicalRiskPresent());
+        MedicalReferencePolicy.requireProfileEnergy(BigDecimal.valueOf(request.target()), profile.height());
     }
 
     @Transactional(readOnly=true)

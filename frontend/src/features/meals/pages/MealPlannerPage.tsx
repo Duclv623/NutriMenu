@@ -35,7 +35,7 @@ import {
 import { API_MODE } from "../../../lib/config";
 import { mealPlanService } from "../services/mealPlanService";
 import { generateDemo } from "../services/demoMealPlan";
-import { MEAL_PLANS, callService } from "../../../lib/serviceActions";
+import { MEAL_PLANS, callService, medicalScreeningQuestion } from "../../../lib/serviceActions";
 import { MEALS } from "../../../data/seed";
 import {
   Alert,
@@ -89,6 +89,7 @@ export function MealPlannerPage() {
   const totals = plan ? sumNutrition(plan.items, w.foods) : null;
   const historical = plan && planUsesHistoricalData(plan, w.foods);
   const stale = plan && plan.profileVersion !== w.profile.version;
+  const futureDate = date > localDate();
   const hasSkipped = !!plan?.skippedItems?.length;
   const rejected =
     plan &&
@@ -117,17 +118,19 @@ export function MealPlannerPage() {
     }
   }
   async function complete(item: PlanItem) {
-    if (!plan || date > localDate() || busy) return;
+    if (!plan || stale || futureDate || busy) return;
     const key = `${plan.id}:${item.id}`;
     const selected = !w.completedMeals.includes(key);
-    if (API_MODE === "api") {
-      await setItemStatus(item, selected ? "COMPLETED" : "PLANNED");
-      return;
-    }
     setBusy(item.id);
     try {
+      const updatedPlan = API_MODE === "api"
+        ? await mealPlanService.completeMeal(key, selected)
+        : undefined;
       update((s) => ({
         ...s,
+        plans: updatedPlan
+          ? s.plans.map((p) => (p.id === updatedPlan.id ? updatedPlan : p))
+          : s.plans,
         completedMeals: selected
           ? [...new Set([...s.completedMeals, key])]
           : s.completedMeals.filter((k) => k !== key),
@@ -138,10 +141,7 @@ export function MealPlannerPage() {
       setBusy("");
     }
   }
-  async function setItemStatus(
-    item: PlanItem,
-    status: "PLANNED" | "COMPLETED" | "SKIPPED",
-  ) {
+  async function setItemStatus(item: PlanItem, status: "PLANNED" | "SKIPPED") {
     if (!plan) return;
     setBusy(item.id);
     try {
@@ -305,6 +305,11 @@ export function MealPlannerPage() {
           theo hồ sơ mới.
         </Alert>
       )}
+      {plan && !rejected && futureDate && (
+        <Alert>
+          Bạn có thể ghi nhận đã ăn từ ngày {dateLabel(date, { day: "numeric", month: "numeric" })}.
+        </Alert>
+      )}
       {plan && w.capabilities?.swap === false && (
         <Alert>
           Đổi món tạm thời chưa sẵn sàng. Bạn có thể xem thực đơn và thử lại
@@ -370,6 +375,9 @@ export function MealPlannerPage() {
                                   {food.name}
                                 </button>
                                 <FoodSource food={food} />
+                                {item.estimatedGlycemicLoad && (
+                                  <span className="fineprint">GL thấp ước tính theo quy ước hệ thống</span>
+                                )}
                                 <p>
                                   {number(item.servingMultiplier, 2)} khẩu phần ·{" "}
                                   {servingLabel(food, item.servingMultiplier)}{" "}
@@ -429,6 +437,7 @@ export function MealPlannerPage() {
                               <Button
                                 variant="ghost"
                                 disabled={
+                                  !!plan.medicalReference ||
                                   !!stale ||
                                   !!historical ||
                                   !planningReady(
@@ -472,9 +481,7 @@ export function MealPlannerPage() {
                                 <Button
                                   aria-pressed={completed}
                                   variant={completed ? "primary" : "secondary"}
-                                  disabled={
-                                    !!stale || !!busy || date > localDate()
-                                  }
+                                  disabled={!!stale || !!busy || futureDate}
                                   onClick={() => void complete(item)}
                                 >
                                   <Check size={14} />
@@ -482,7 +489,7 @@ export function MealPlannerPage() {
                                 </Button>
                               </div>
                             </div>
-                            {API_MODE === "api" && (
+                            {API_MODE === "api" && !plan.medicalReference && (
                               <details className="workflow-details planned-more">
                                 <summary>Tùy chọn món</summary>
                                 <div className="actions">
@@ -593,7 +600,7 @@ export function MealPlannerPage() {
                     </Button>
                     <Button
                       variant="secondary"
-                      disabled={!!stale || !!busy || !!historical || hasSkipped}
+                      disabled={!!plan.medicalReference || !!stale || !!busy || !!historical || hasSkipped}
                       onClick={() => setTool({ kind: "rebalance" })}
                     >
                       Cân bằng các bữa còn lại
@@ -703,6 +710,8 @@ export function GenerateModal({
       assertEligible(w.profile);
       if (!input.planningMode)
         throw new Error("Vui lòng chọn chế độ thực đơn trước khi tạo.");
+      if (input.planningMode === "MEDICAL" && input.medicalRiskPresent !== false)
+        throw new Error("Cần sàng lọc trước khi tạo thực đơn bệnh lý tham khảo.");
       if (input.planningMode === "MEDICAL" && medicalIssue) throw new Error(medicalIssue);
       if (replacementBlocked) throw new Error(replacementBlocked);
       if (existingPlan && !replacementConfirmed)
@@ -832,6 +841,17 @@ export function GenerateModal({
                 : "Áp dụng giới hạn GI/GL. Bữa trưa và tối có thể thêm một món canh khi phù hợp với giới hạn dinh dưỡng."}
           </small>
         </label>
+        {input.planningMode === "MEDICAL" && <label>
+          {medicalScreeningQuestion}
+          <select required value={input.medicalRiskPresent === undefined ? "" : String(input.medicalRiskPresent)}
+            onChange={e => setInput({ ...input, medicalRiskPresent: e.target.value === "" ? undefined : e.target.value === "true" })}>
+            <option value="">Chọn câu trả lời</option>
+            <option value="false">Không</option>
+            <option value="true">Có</option>
+          </select>
+        </label>}
+        {input.planningMode === "MEDICAL" && input.medicalRiskPresent &&
+          <Alert error>Ngoài phạm vi thực đơn tham khảo cho đái tháo đường típ 2. Hãy hỏi bác sĩ để được hướng dẫn phù hợp.</Alert>}
         {medicalIssue && <Alert>Bệnh lý · {medicalIssue}</Alert>}
         {(!existingPlan || draft?.days === 7) && (days === 7 || API_MODE === "demo" || w.capabilities?.weeklyGeneration) && (
           <label>
@@ -962,7 +982,7 @@ export function GenerateModal({
             busy={busy}
             type="submit"
             disabled={
-              !input.planningMode || (input.planningMode === "MEDICAL" && !!medicalIssue) ||
+              !input.planningMode || (input.planningMode === "MEDICAL" && (!!medicalIssue || input.medicalRiskPresent !== false)) ||
               !!replacementBlocked ||
               (!!existingPlan && !replacementConfirmed)
             }

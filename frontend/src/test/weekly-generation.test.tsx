@@ -6,12 +6,12 @@ import { addDays, localDate } from "../utils";
 import type { Plan } from "../types";
 import { MealPlannerPage } from "../features/meals/pages/MealPlannerPage";
 
-const mocks = vi.hoisted(() => ({ generateWeekly: vi.fn(), update: vi.fn(), toast: vi.fn() }));
+const mocks = vi.hoisted(() => ({ generateWeekly: vi.fn(), completeMeal: vi.fn(), update: vi.fn(), toast: vi.fn() }));
 let workspace = createDemoData();
 let template: Plan;
 vi.mock("../store/UserDataProvider", () => ({ useApp: () => ({ userData: workspace, update: mocks.update, toast: mocks.toast }) }));
 vi.mock("../lib/config", () => ({ API_MODE: "api", RAG_ENABLED: true }));
-vi.mock("../features/meals/services/mealPlanService", () => ({ mealPlanService: { generateWeekly: mocks.generateWeekly } }));
+vi.mock("../features/meals/services/mealPlanService", () => ({ mealPlanService: { generateWeekly: mocks.generateWeekly, completeMeal: mocks.completeMeal } }));
 beforeEach(() => {
   vi.clearAllMocks();
   workspace = structuredClone(createDemoData());
@@ -54,4 +54,29 @@ it("does not replace local plans when weekly generation fails or returns a parti
   fireEvent.click(within(dialog).getByRole("button", { name: "Tạo thực đơn 7 ngày" }));
   await screen.findByText(/Chưa nhận được đủ các ngày/);
   expect(mocks.update).not.toHaveBeenCalled();
+});
+
+it.each([1, 0, -1])("allows logging a medical meal on eligible dates (offset %s)", async (offset) => {
+  const date = addDays(localDate(), offset);
+  const item = template.items[0];
+  const plan: Plan = { ...template, date, planningMode: "MEDICAL", items: [item] };
+  const updatedPlan = { ...plan, items: [{ ...item, completed: true }] };
+  const key = `${plan.id}:${item.id}`;
+  workspace.plans = [plan];
+  mocks.completeMeal.mockResolvedValue(updatedPlan);
+  render(<MemoryRouter initialEntries={[`/thuc-don?date=${date}`]}><MealPlannerPage /></MemoryRouter>);
+  const button = screen.getByRole("button", { name: "Ghi nhận đã ăn" });
+
+  if (offset > 0) {
+    expect(button).toBeDisabled();
+    expect(screen.getByText(/Bạn có thể ghi nhận đã ăn từ ngày/)).toBeVisible();
+    expect(mocks.completeMeal).not.toHaveBeenCalled();
+    return;
+  }
+
+  expect(button).toBeEnabled();
+  fireEvent.click(button);
+  await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(1));
+  expect(mocks.completeMeal).toHaveBeenCalledWith(key, true);
+  expect(mocks.update.mock.calls[0][0](workspace)).toMatchObject({ plans: [updatedPlan], completedMeals: [key] });
 });

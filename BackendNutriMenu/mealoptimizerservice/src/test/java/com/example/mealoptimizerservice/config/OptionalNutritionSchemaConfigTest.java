@@ -15,7 +15,7 @@ class OptionalNutritionSchemaConfigTest {
         var jdbc=mock(JdbcTemplate.class);var transactions=mock(PlatformTransactionManager.class);
         when(transactions.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
         new OptionalNutritionSchemaConfig().optionalNutritionSchema(jdbc,transactions).run();
-        var sql=ArgumentCaptor.forClass(String.class);verify(jdbc,times(11)).execute(sql.capture());
+        var sql=ArgumentCaptor.forClass(String.class);verify(jdbc,times(12)).execute(sql.capture());
         String allergens=sql.getAllValues().stream().filter(s -> s.contains("DO $allergens$")).findFirst().orElseThrow();
         assertTrue(allergens.contains("meal_plan_contraindications"));
         for (String tag : new String[]{"ALLERGEN_FISH", "ALLERGEN_NUT", "ALLERGEN_WHEAT"})
@@ -30,7 +30,7 @@ class OptionalNutritionSchemaConfigTest {
         assertTrue(status.contains("ALTER TABLE %I.%I DROP CONSTRAINT %I"));
         assertTrue(status.contains("ALTER TABLE %I.%I ADD CONSTRAINT %I CHECK (solver_status IN"));
         assertFalse(status.contains("CASCADE"));assertFalse(status.contains("DROP TABLE"));
-        assertEquals(6,sql.getAllValues().stream().filter(s -> s.contains("DROP NOT NULL")).count());
+        assertEquals(7,sql.getAllValues().stream().filter(s -> s.contains("DROP NOT NULL")).count());
         verify(transactions).commit(any());
     }
 }

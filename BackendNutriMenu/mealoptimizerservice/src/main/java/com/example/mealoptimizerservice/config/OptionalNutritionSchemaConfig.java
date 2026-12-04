@@ -20,7 +20,7 @@ public class OptionalNutritionSchemaConfig {
                 jdbc.execute(allergenMigration);
                 for (String column:new String[]{"actual_fiber_g","actual_total_gl","actual_cholesterol_mg"})
                     jdbc.execute("ALTER TABLE meal_plans ALTER COLUMN "+column+" DROP NOT NULL");
-                for (String column:new String[]{"snapshot_fiber_g","snapshot_gl","snapshot_cholesterol_mg"})
+                for (String column:new String[]{"snapshot_fiber_g","snapshot_gl","snapshot_cholesterol_mg","snapshot_sodium_mg"})
                     jdbc.execute("ALTER TABLE meal_plan_items ALTER COLUMN "+column+" DROP NOT NULL");
                 jdbc.execute("ALTER TABLE meal_plans ADD COLUMN IF NOT EXISTS evaluate_fiber boolean NOT NULL DEFAULT true");
                 jdbc.execute("ALTER TABLE meal_plans ADD COLUMN IF NOT EXISTS evaluate_cholesterol boolean NOT NULL DEFAULT true");

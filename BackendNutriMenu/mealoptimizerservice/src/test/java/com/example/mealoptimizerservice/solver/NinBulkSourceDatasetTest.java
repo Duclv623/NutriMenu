@@ -61,28 +61,53 @@ class NinBulkSourceDatasetTest {
     }
 
     static List<DishSolverDto> sourceCandidates(Set<String> allergens, PlanningMode mode) throws Exception {
+        return sourceCandidates(allergens, mode, false);
+    }
+
+    static List<DishSolverDto> sourceCandidates(Set<String> allergens, PlanningMode mode, boolean reference) throws Exception {
         var mapper = new ObjectMapper();
         var source = sourceCatalog(mode);
+        Path reviewPath = Path.of("../foodcatalogservice/src/main/resources/catalog/nin-bulk-20261126/medical-reference-screening.json");
+        if (!Files.isRegularFile(reviewPath)) reviewPath = Path.of("foodcatalogservice/src/main/resources/catalog/nin-bulk-20261126/medical-reference-screening.json");
+        var review = reference ? mapper.readTree(Files.readString(reviewPath)) : null;
+        var rejected = new HashSet<String>();
+        if (reference) review.path("energyDiscrepancyCodes").forEach(code -> rejected.add(code.asString()));
         Map<String,IngredientGroup> groups=new HashMap<>(); Map<String,Long> identities=new HashMap<>(); long next=10000;
         for(var row:source.path("ingredients")) { String code=row.path("code").asString(); identities.put(code,next++);groups.put(code,IngredientGroup.valueOf(row.path("group").asString())); }
         List<DishSolverDto> candidates=new ArrayList<>();
         for(var row:source.path("dishes")) {
             if(!row.path("solverEligible").asBoolean())continue;
             var quality=mapper.readTree(row.path("qualityJson").asString());
-            if (mode == PlanningMode.MEDICAL && !quality.path("medicalEligible").asBoolean()) continue;
+            String code = row.path("code").asString();
+            var n = row.path("nutrition");
+            boolean reviewedLowGl = reference && review.path("lowGlSourceImageHashes").has(code)
+                    && review.path("lowGlSourceImageHashes").path(code).asString().equals(quality.path("imageSha256").asString())
+                    && n.path("estimatedGi").isNull() && n.path("netCarbG").decimalValue().compareTo(BigDecimal.valueOf(9)) <= 0;
+            if (rejected.contains(code) || mode == PlanningMode.MEDICAL && !reviewedLowGl && !quality.path("medicalEligible").asBoolean()) continue;
+            var gi = scaled(n.path("estimatedGi"));
+            var evidence = quality.path("glycemicEvidence");
+            if (reference && !reviewedLowGl && gi != null && (gi > 500
+                    || !"MATCHED_MEASURED_GI".equals(evidence.path("status").asString())
+                    || !evidence.path("reference").path("sourceUrl").asString().startsWith("https://"))) continue;
             if (!allergens.stream().allMatch(tag -> "ABSENT_CONFIRMED".equals(
                     quality.path("perAllergenEvidence").path(tag).path("status").asString()))) continue;
-            var n=row.path("nutrition"); Set<MealSlot> slots=new HashSet<>();for(var slot:row.path("mealSlots"))slots.add(MealSlot.valueOf(slot.asString()));
+            Set<MealSlot> slots=new HashSet<>();for(var slot:row.path("mealSlots"))slots.add(MealSlot.valueOf(slot.asString()));
             Map<Long,DishSolverDto.RawIngredientNeedDto> ingredients=new LinkedHashMap<>(); IngredientGroup primary=IngredientGroup.MIXED;
             for(var item:row.path("recipeItems")) {
-                String code=item.path("ingredientCode").asString(); long id=identities.get(code);
-                ingredients.put(id,DishSolverDto.RawIngredientNeedDto.builder().ingredientId(id).ingredientNameVi(code).group(groups.get(code)).rawWeightG(item.path("rawWeightG").decimalValue()).build());
-                if(item.path("mainIngredient").asBoolean())primary=groups.get(code);
+                String ingredientCode=item.path("ingredientCode").asString(); long id=identities.get(ingredientCode);
+                ingredients.put(id,DishSolverDto.RawIngredientNeedDto.builder().ingredientId(id).ingredientNameVi(ingredientCode).group(groups.get(ingredientCode)).rawWeightG(item.path("rawWeightG").decimalValue()).build());
+                if(item.path("mainIngredient").asBoolean())primary=groups.get(ingredientCode);
             }
+            Long gl = scaled(n.path("glycemicLoad"));
+            boolean estimated = reviewedLowGl && gl == null;
+            if (estimated) gl = n.path("netCarbG").decimalValue().multiply(BigDecimal.valueOf(11)).setScale(0, RoundingMode.CEILING).longValueExact();
+            var saturated = n.path("saturatedFatG");
+            Long saturatedX10 = saturated.isNumber() ? saturated.decimalValue().movePointRight(1).setScale(0, RoundingMode.CEILING).longValueExact() : null;
             candidates.add(DishSolverDto.builder().dishId(1000L+candidates.size()).code(row.path("code").asString()).nameVi(row.path("nameVi").asString())
                     .role(DishRole.valueOf(row.path("dishRole").asString())).ingredientGroup(primary).validMealSlots(slots)
                     .caloriesX10(scaled(n.path("caloriesKcal"))).netCarbX10(scaled(n.path("netCarbG"))).proteinX10(scaled(n.path("proteinG"))).fatX10(scaled(n.path("fatG"))).sodiumX10(scaled(n.path("sodiumMg")))
-                    .fiberX10(scaled(n.path("fiberG"))).glX10(scaled(n.path("glycemicLoad"))).cholesterolX10(scaled(n.path("cholesterolMg")))
+                    .fiberX10(scaled(n.path("fiberG"))).glX10(gl).cholesterolX10(scaled(n.path("cholesterolMg")))
+                    .estimatedGlycemicLoad(estimated).saturatedFatX10(saturatedX10)
                     .minServingX2(row.path("minServingScaledX2").asInt()).maxServingX2(row.path("maxServingScaledX2").asInt()).stepServingX2(row.path("stepServingScaledX2").asInt())
                     .rawIngredientsPerServing(ingredients).householdUnitLabel(row.path("householdUnitLabel").asString()).build());
         }
@@ -137,6 +162,13 @@ class NinBulkSourceDatasetTest {
                 } catch (OptimizerBusinessException error) {
                     System.out.println("NIN_MEDICAL_COVERAGE " + error.getMessage());
                 }
+            }
+            if (feasible && exclusions.isEmpty()) {
+                var selectedCodes = result.getSelectedDishes().stream().map(dish -> dish.getDish().getCode()).toList();
+                assertTrue(result.getSelectedDishes().stream().anyMatch(dish -> dish.getMealSlot() == MealSlot.BREAKFAST
+                        && Set.of("GI_PUBLISHED_ATK21_0438", "GI_PUBLISHED_ATK21_1987").contains(dish.getDish().getCode())),
+                        selectedCodes::toString);
+                assertFalse(selectedCodes.contains("GI_PUBLISHED_ATK21_0532"), selectedCodes::toString);
             }
         }
         assertTrue(infeasibleProfiles.isEmpty(), "Missing feasible medical days for " + infeasibleProfiles);

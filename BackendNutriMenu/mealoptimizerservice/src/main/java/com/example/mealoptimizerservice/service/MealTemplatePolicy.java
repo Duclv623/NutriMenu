@@ -12,7 +12,7 @@ final class MealTemplatePolicy {
 
     static List<MealSlotTemplate> slots(MealSlotTemplateRepository templates, String code) {
         if (GeneralReferencePolicy.TEMPLATE.equals(code)) return GeneralReferencePolicy.slots();
-        if (!MealSlotTemplate.MEDICAL_OPTIONAL_SOUP.equals(code)) {
+        if (!MealSlotTemplate.MEDICAL_OPTIONAL_SOUP.equals(code) && !MedicalReferencePolicy.TEMPLATE.equals(code)) {
             return templates.findByTemplateCodeOrderByIdAsc(code);
         }
         return templates.findByTemplateCodeOrderByIdAsc(STANDARD).stream()

@@ -96,13 +96,15 @@ public class CheckedMealChangeService {
     private record Validated(MealPlanResponse response, DishSolverDto dish, String signature) {}
 
     private List<DishSolverDto> editCandidates(MealPlan plan, MealEditPolicy policy, Set<MealSlot> slots) {
-        return NewSourceCatalogPolicy.onlyNewSource(catalog.fetchCandidatesForSolver(plan.getUserId(), plan.getMaxGiAllowed(),
+        var candidates = NewSourceCatalogPolicy.onlyNewSource(catalog.fetchCandidatesForSolver(plan.getUserId(), plan.getMaxGiAllowed(),
                 policy.contraindications(), policy.excludedDishIds(), slots, plan.getPlanningMode()));
+        return MedicalReferencePolicy.forLegacyEdits(plan, candidates);
     }
 
     @Transactional(readOnly=true)
     public List<String> options(long user, long planId, long itemId, MealEditPolicy policy) {
         var plan = owned(user, planId, false);
+        MedicalReferencePolicy.requireSupportedEdit(plan);
         var target = editableItem(plan, itemId, policy.expectedVersion());
         var occupied = plan.getItems().stream().filter(item -> !item.getId().equals(itemId))
                 .map(MealPlanItem::getDishId).collect(Collectors.toSet());
@@ -129,6 +131,7 @@ public class CheckedMealChangeService {
     }
 
     private Validated validate(MealPlan plan, CheckedMealChangeRequest request) {
+        MedicalReferencePolicy.requireSupportedEdit(plan);
         var target = editableItem(plan, request.getItemId(), request.getExpectedVersion());
         if (target.getDishId().equals(request.getNewDishId()) && target.getServingScaledX2().equals(request.getNewServingScaledX2()))
             throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Hãy chọn món hoặc khẩu phần khác.");

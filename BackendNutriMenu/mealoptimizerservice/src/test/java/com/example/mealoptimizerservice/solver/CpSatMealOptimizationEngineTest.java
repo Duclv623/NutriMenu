@@ -6,6 +6,7 @@ import com.example.mealoptimizerservice.entity.MealSlotTemplate;
 import com.example.mealoptimizerservice.entity.SolverWeightProfile;
 import com.example.mealoptimizerservice.entity.enums.*;
 import com.example.mealoptimizerservice.service.DiabeticClinicalTargetCalculator;
+import com.example.mealoptimizerservice.service.MedicalReferencePolicy;
 import com.google.ortools.Loader;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -43,7 +44,7 @@ class CpSatMealOptimizationEngineTest {
         assertTrue(targets.getTargetCaloriesKcal().compareTo(new BigDecimal("1200")) >= 0);
         assertTrue(targets.getMaxDailyGl().compareTo(new BigDecimal("80.0")) <= 0);
         assertTrue(targets.getAppliedExcludedTags().isEmpty());
-        assertEquals(MealSlotTemplate.MEDICAL_OPTIONAL_SOUP, calculator.toDailyMealRequest(profile, targets).getTemplateCode());
+        assertEquals(MedicalReferencePolicy.TEMPLATE, calculator.toDailyMealRequest(profile, targets).getTemplateCode());
         profile.setHasHypertension(true);
         assertEquals(422, assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
                 () -> calculator.calculateTargets(profile)).getStatus().value());

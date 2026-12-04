@@ -30,6 +30,8 @@ public class MealPlanItemResponse {
     private BigDecimal proteinG;
     private BigDecimal fatG;
     private BigDecimal glycemicLoad;
+    private boolean estimatedGlycemicLoad;
+    private BigDecimal saturatedFatG;
     private BigDecimal sodiumMg;
     private BigDecimal cholesterolMg;
     private MealItemStatus status;
@@ -53,6 +55,8 @@ public class MealPlanItemResponse {
                 .proteinG(item.getSnapshotProteinG())
                 .fatG(item.getSnapshotFatG())
                 .glycemicLoad(item.getSnapshotGl())
+                .estimatedGlycemicLoad(Boolean.TRUE.equals(item.getSnapshotGlEstimated()))
+                .saturatedFatG(item.getSnapshotSaturatedFatG())
                 .sodiumMg(item.getSnapshotSodiumMg())
                 .cholesterolMg(item.getSnapshotCholesterolMg())
                 .status(item.getStatus())

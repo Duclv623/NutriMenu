@@ -573,6 +573,14 @@ function inputField(
         </div>
       </fieldset>
     );
+  if (field.kind === "boolean-choice")
+    return <label key={field.name}>{field.label}
+      <select value={text} onChange={event => update(event.target.value)}>
+        <option value="">Chọn câu trả lời</option>
+        <option value="false">Không</option>
+        <option value="true">Có</option>
+      </select>
+    </label>;
   if (field.kind === "boolean")
     return (
       <label className="service-checkbox" key={field.name}>
@@ -721,7 +729,7 @@ function serializeValue(field: Field, raw: FieldValue) {
   if (field.kind === "number") return Number(text) * (field.scale ?? 1);
   if (field.kind === "dish" || field.kind === "item" || field.kind === "plan")
     return numberId(text);
-  if (field.kind === "boolean") return text === "true";
+  if (field.kind === "boolean" || field.kind === "boolean-choice") return text === "true";
   if (field.kind === "json") {
     try {
       return JSON.parse(text) as unknown;
@@ -817,7 +825,9 @@ export function ActionForm({
   const destructive =
     action.method === "DELETE" ||
     /\/(manual-replace|swap-dish|rebalance-remaining)$/.test(action.path);
-  const fields = action.fields.filter((field) => !(field.name in fixed));
+  const fields = action.fields.filter((field) => !(field.name in fixed) && (field.kind !== "boolean-choice"
+    || action.path.endsWith("/generate-from-profile")
+    || values[field.name.replace(/medicalRiskPresent$/, "planningMode")] === "MEDICAL"));
   const standard = fields.filter((field) => !advanced.includes(field.name));
   const extra = fields.filter((field) => advanced.includes(field.name));
 

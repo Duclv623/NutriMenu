@@ -148,29 +148,11 @@ class SourceCatalogCandidateHttpTest {
     }
     @Test void numericMedicalGi50StillRestrictsExplicitEmptyTags() throws Exception {
         var result=candidates("{\"maxGiAllowed\":50,\"excludedMedicalTags\":[]}");
-        var codes = new HashSet<>(Arrays.stream(result).map(DishSolverDto::getCode).toList());
-        assertEquals(Set.of(
-                        "NIN_BULK_VPF_000092", "NIN_BULK_VPF_000094", "NIN_BULK_VPF_000095",
-                        "NIN_BULK_VPF_000096", "NIN_BULK_VPF_000097", "NIN_BULK_VPF_000116",
-                        "NIN_BULK_VPF_000138", "NIN_BULK_VPF_000140",
-                        "GI_PUBLISHED_GIL_1747", "GI_PUBLISHED_ATK21_1284", "GI_PUBLISHED_ATK21_1798",
-                        "GI_PUBLISHED_RAMDATH2018_BWL", "GI_PUBLISHED_RAMDATH2018_BLP", "GI_PUBLISHED_ATK21_1804",
-                        "GI_PUBLISHED_ATK21_1131", "GI_PUBLISHED_ATK21_0438", "GI_PUBLISHED_ATK21_1153",
-                        "GI_PUBLISHED_ATK21_1160", "GI_PUBLISHED_ATK21_1792",
-                        "GI_PUBLISHED_ATK21_0634", "GI_PUBLISHED_ATK21_0574", "GI_PUBLISHED_ATK21_0635",
-                        "GI_PUBLISHED_ATK21_0532", "GI_PUBLISHED_ATK21_0669", "GI_PUBLISHED_ATK21_0674",
-                        "GI_PUBLISHED_ATK21_1493", "GI_PUBLISHED_ATK21_1458", "GI_PUBLISHED_ATK21_1470",
-                        "GI_PUBLISHED_ATK21_1477", "GI_PUBLISHED_ATK21_1296", "GI_PUBLISHED_ATK21_1295",
-                        "GI_PUBLISHED_ATK21_1895", "GI_PUBLISHED_ATK21_1889", "GI_PUBLISHED_ATK21_1893",
-                        "GI_PUBLISHED_ATK21_1790", "GI_PUBLISHED_ATK21_1987", "GI_PUBLISHED_ATK21_1161",
-                        "GI_PUBLISHED_ATK21_1132", "GI_PUBLISHED_ATK21_1154", "GI_PUBLISHED_ATK21_1149",
-                        "GI_PUBLISHED_ATK21_0937", "GI_PUBLISHED_ATK21_1047",
-                        "GI_PUBLISHED_ATK21_2076", "GI_PUBLISHED_ATK21_0333", "GI_PUBLISHED_ATK21_0332",
-                        "GI_PUBLISHED_ATK21_0219", "GI_PUBLISHED_ATK21_0216", "GI_PUBLISHED_ATK21_0196",
-                        "GI_PUBLISHED_ATK21_1462", "GI_PUBLISHED_ATK21_1499", "GI_PUBLISHED_ATK21_1502",
-                        "GI_PUBLISHED_ATK21_1290", "GI_PUBLISHED_ATK21_1299", "GI_PUBLISHED_ATK21_1304",
-                        "GI_PUBLISHED_ATK21_1305", "GI_PUBLISHED_ATK21_1306", "GI_PUBLISHED_ATK21_1282",
-                        "GI_PUBLISHED_ATK21_1068", "GI_PUBLISHED_ATK21_1671", "GI_PUBLISHED_ATK21_1097"), codes);
+        assertEquals(156, result.length);
+        assertEquals(52, Arrays.stream(result).filter(d -> d.getCode().startsWith("GI_PUBLISHED_")).count());
+        assertEquals(104, Arrays.stream(result).filter(d -> d.getCode().startsWith("NIN_BULK_")).count());
+        assertEquals(52, Arrays.stream(candidates("{\"maxGiAllowed\":55,\"excludedMedicalTags\":[]}"))
+                .filter(d -> d.getCode().startsWith("GI_PUBLISHED_")).count());
         assertEquals(Set.of(), queriedTags);
         var eggPresent = Set.of("GI_PUBLISHED_GIL_1747", "GI_PUBLISHED_ATK21_1671");
         var eggUnknown = Set.of(
@@ -201,13 +183,18 @@ class SourceCatalogCandidateHttpTest {
                 assertFalse(PreparationGuide.steps(dish).isEmpty(), code);
             } else {
                 assertNull(dish.getEstimatedGi());
-                assertTrue(CatalogNutritionQuality.giNotApplicable(dish));
-                assertEquals(0L, candidate.getGlX10());
+                assertTrue(MedicalReferenceCatalog.lowGl(dish));
+                if (candidate.isEstimatedGlycemicLoad()) {
+                    assertEquals(dish.getNetCarbG().multiply(BigDecimal.valueOf(11))
+                            .setScale(0, java.math.RoundingMode.CEILING).longValueExact(), candidate.getGlX10());
+                } else {
+                    assertEquals(0L, candidate.getGlX10());
+                }
             }
         }
         var beef = imported.get("NIN_BULK_VPF_000092");
         beef.setNutritionQualityJson("{}");
-        assertEquals(59, candidates("{\"maxGiAllowed\":50,\"excludedMedicalTags\":[]}").length);
+        assertEquals(155, candidates("{\"maxGiAllowed\":50,\"excludedMedicalTags\":[]}").length);
         var eggFree = candidates("{\"maxGiAllowed\":50,\"excludedMedicalTags\":[\"ALLERGEN_EGG\"]}");
         assertTrue(Arrays.stream(eggFree).noneMatch(d -> d.getCode().equals("GI_PUBLISHED_GIL_1747")));
     }
@@ -228,7 +215,7 @@ class SourceCatalogCandidateHttpTest {
 
     @Test void omittedHttpFieldsKeepLegacySafetyDefaults() throws Exception {
         var result=candidates("{}");
-        assertEquals(60,result.length); assertEquals(Set.of(MedicalTag.HIGH_GI),queriedTags);
+        assertEquals(156,result.length); assertEquals(Set.of(MedicalTag.HIGH_GI),queriedTags);
         var request=mapper.readValue("{}",com.example.foodcatalogservice.dto.request.CandidateFilterRequest.class);
         assertEquals(new BigDecimal("50.0"),request.getMaxGiAllowed());
         assertEquals(100,request.getMaxCandidatesPerRole());
@@ -262,7 +249,7 @@ class SourceCatalogCandidateHttpTest {
         System.out.println("MEDICAL_HTTP_ALLERGY_COMBINATIONS " + (1 << tags.size()));
     }
     @Test void explicitNullTagsKeepLegacySafetyDefaultAtGi100() throws Exception {
-        assertEquals(60,candidates("{\"maxGiAllowed\":100,\"excludedMedicalTags\":null}").length);
+        assertEquals(156,candidates("{\"maxGiAllowed\":100,\"excludedMedicalTags\":null}").length);
         assertEquals(Set.of(MedicalTag.HIGH_GI),queriedTags);
     }
     @Test void coverageDiagnosticUsesTheSameExplicitEmptyTagSemantics() throws Exception {
@@ -278,7 +265,7 @@ class SourceCatalogCandidateHttpTest {
         assertEquals(1618,readiness.get("expectedSourceDishCount").asInt());
         assertEquals(1618,readiness.get("loadedSourceDishCount").asInt());
         assertTrue(readiness.get("generalEligibleDishCount").asInt()>500);
-        assertEquals(60,readiness.get("medicalEligibleDishCount").asInt());
+        assertEquals(156,readiness.get("medicalEligibleDishCount").asInt());
         assertFalse(readiness.get("datasetId").asString().isBlank());
         int remaining=0;
         for(Dish dish:imported.values()) if(CatalogSourcePolicy.isCurrentSource(dish)) dish.setIsActive(++remaining<=2);

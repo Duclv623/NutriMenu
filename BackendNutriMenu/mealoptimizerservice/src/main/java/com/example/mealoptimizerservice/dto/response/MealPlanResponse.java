@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import com.example.mealoptimizerservice.dto.MathematicalBreakdownDto;
+import com.example.mealoptimizerservice.service.MedicalReferencePolicy;
 
 @Data
 @NoArgsConstructor
@@ -44,6 +45,7 @@ public class MealPlanResponse {
     private String userFeedback;
     private Map<MealSlot, List<MealPlanItemResponse>> mealsBySlot;
     private List<String> medicalWarnings;
+    private boolean medicalReference;
     private MathematicalBreakdownDto mathBreakdown;
 
     public static MealPlanResponse fromEntity(MealPlan plan, MathematicalBreakdownDto math, List<String> warnings) {
@@ -53,6 +55,21 @@ public class MealPlanResponse {
                     .add(MealPlanItemResponse.fromEntity(item));
         }
         List<String> notices = new ArrayList<>(warnings != null ? warnings : Collections.emptyList());
+        boolean reference = MedicalReferencePolicy.TEMPLATE.equals(plan.getTemplateCode());
+        if (reference) {
+            var active = plan.getItems().stream().filter(item -> item.getStatus() != MealItemStatus.SKIPPED).toList();
+            notices.add("Thực đơn tham khảo cho người trưởng thành mắc đái tháo đường típ 2.");
+            if (active.stream().anyMatch(item -> Boolean.TRUE.equals(item.getSnapshotGlEstimated())))
+                notices.add(MedicalReferencePolicy.ESTIMATED_GL + ". Tổng GL có sử dụng giá trị ước tính.");
+            if (active.stream().anyMatch(item -> item.getSnapshotSodiumMg() == null))
+                notices.add("Muối (natri): chưa kiểm tra đầy đủ.");
+            if (active.stream().anyMatch(item -> item.getSnapshotCholesterolMg() == null))
+                notices.add("Cholesterol: chưa kiểm tra đầy đủ.");
+            if (active.stream().anyMatch(item -> item.getSnapshotSaturatedFatG() == null))
+                notices.add("Béo bão hòa: chưa kiểm tra đầy đủ.");
+            if (active.stream().anyMatch(item -> item.getSnapshotFiberG() == null))
+                notices.add("Chất xơ tối đa 30 g: chưa kiểm tra. Mức tối thiểu chỉ tính lượng chất xơ đã biết.");
+        }
         if (plan.getPlanningMode() == PlanningMode.GENERAL_REFERENCE
                 && !notices.contains(com.example.mealoptimizerservice.service.GeneralReferencePolicy.NOTICE))
             notices.add(com.example.mealoptimizerservice.service.GeneralReferencePolicy.NOTICE);
@@ -79,12 +96,14 @@ public class MealPlanResponse {
                 .targetFatG(plan.getTargetFatG())
                 .actualFatG(plan.getActualFatG())
                 .actualTotalGl(plan.getActualTotalGl())
-                .actualSodiumMg(plan.getActualSodiumMg())
+                .actualSodiumMg(reference && plan.getItems().stream().anyMatch(i -> i.getStatus() != MealItemStatus.SKIPPED
+                        && i.getSnapshotSodiumMg() == null) ? null : plan.getActualSodiumMg())
                 .actualCholesterolMg(plan.getActualCholesterolMg())
                 .userRating(plan.getUserRating())
                 .userFeedback(plan.getUserFeedback())
                 .mealsBySlot(grouped)
                 .medicalWarnings(notices)
+                .medicalReference(reference)
                 .mathBreakdown(math)
                 .build();
     }

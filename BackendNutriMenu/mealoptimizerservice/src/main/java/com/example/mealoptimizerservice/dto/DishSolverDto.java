@@ -27,6 +27,8 @@ public class DishSolverDto {
     private Long proteinX10;
     private Long fatX10;
     private Long glX10;
+    private Boolean estimatedGlycemicLoad;
+    private Long saturatedFatX10;
     private Long sodiumX10;
     private Long cholesterolX10;
     private BigDecimal standardServingCookedG;

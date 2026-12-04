@@ -24,7 +24,10 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 import com.example.mealoptimizerservice.dto.request.*;
 import com.example.mealoptimizerservice.dto.response.*;
@@ -188,6 +191,8 @@ public class MealOptimizerService {
     @Transactional(readOnly = true)
     public InfeasibilityDiagnosisResponse explainInfeasibility(Long userId, GenerateDailyMealRequest req) {
         GeneralReferencePolicy.normalize(req);
+        boolean reference = req.getPlanningMode() == PlanningMode.MEDICAL;
+        if (reference) req.setTemplateCode(MedicalReferencePolicy.TEMPLATE);
         List<MealSlotTemplate> slots = getActiveTemplateOrThrow(req.getTemplateCode());
         List<DishSolverDto> candidates = catalogClient.fetchCandidatesForSolver(
                 userId, req.getMaxGiAllowed(), req.getPatientContraindications(), req.getExcludedDishIds(), mealSlotsOf(slots), req.getPlanningMode());
@@ -207,6 +212,7 @@ public class MealOptimizerService {
         List<String> recommendations = new ArrayList<>();
 
         CpSatMealOptimizationEngine.SolverInputContext baseCtx = CpSatMealOptimizationEngine.SolverInputContext.builder()
+                .medicalReference(reference)
                 .targetCaloriesKcal(req.getTargetCaloriesKcal())
                 .targetNetCarbG(req.getTargetNetCarbG())
                 .targetProteinG(req.getTargetProteinG())
@@ -232,6 +238,11 @@ public class MealOptimizerService {
                     .build();
         }
 
+        if (reference) return InfeasibilityDiagnosisResponse.builder()
+                .isFeasibleUnderStandardRules(false)
+                .detectedConflicts(baseRes.getConflictingRules())
+                .actionableRecommendations(List.of())
+                .build();
         baseCtx.setEnforcePerMealCarbAndGlCeiling(false);
         CpSatMealOptimizationEngine.SolverExecutionResult relaxCarbRes = cpSatEngine.solveOptimalMealPlan(baseCtx);
         if (isUsable(relaxCarbRes)) {
@@ -274,6 +285,7 @@ public class MealOptimizerService {
     @Transactional
     public MealPlanResponse updateMealItemStatus(Long userId, Long planId, Long itemId, MealItemStatus status) {
         MealPlan plan = getMealPlanOrThrow(userId, planId);
+        if (status == MealItemStatus.SKIPPED) MedicalReferencePolicy.requireSupportedEdit(plan);
         MealPlanItem target = plan.getItems().stream()
                 .filter(i -> Objects.equals(i.getId(), itemId))
                 .findFirst()
@@ -354,6 +366,7 @@ public class MealOptimizerService {
     @Transactional
     public MealPlanResponse manualReplaceMealItem(Long userId, Long planId, Long itemId, ManualReplaceItemRequest req) {
         MealPlan plan = getMealPlanOrThrow(userId, planId);
+        MedicalReferencePolicy.requireSupportedEdit(plan);
         NewSourceCatalogPolicy.requireNewSourcePlan(plan);
         if (GeneralReferencePolicy.isGeneral(plan.getPlanningMode())) throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_ENTITY,
                 "Thực đơn phổ thông cần dùng chức năng đổi món có kiểm tra; không dùng API tái cân bằng bệnh lý.");
@@ -427,8 +440,10 @@ public class MealOptimizerService {
     // Tính mục tiêu từ hồ sơ ĐTĐ típ 2 và tạo thực đơn.
     @Transactional
     public Map<String, Object> generateDailyFromPatientProfile(Long userId, PatientProfileMealRequest profileReq) {
+        MedicalReferencePolicy.requireScreening(profileReq.isHasChronicKidneyDisease() ? Boolean.TRUE : profileReq.getMedicalRiskPresent());
         ComputedClinicalTargetsDto targets = clinicalCalculator.calculateTargets(profileReq);
         GenerateDailyMealRequest dailyReq = clinicalCalculator.toDailyMealRequest(profileReq, targets);
+        dailyReq.setMedicalRiskPresent(profileReq.getMedicalRiskPresent());
 
         MealPlanResponse mealPlan = generateOptimalDailyMealPlan(userId, dailyReq);
 
@@ -495,6 +510,7 @@ public class MealOptimizerService {
                 userId, Objects.requireNonNullElse(plan.getMaxGiAllowed(), new BigDecimal("50.0")),
                 policy == null ? plan.getContraindications() : policy.contraindications(),
                 policy == null ? plan.getExcludedDishIds() : policy.excludedDishIds(), mealSlotsOf(slots), plan.getPlanningMode());
+        candidates = MedicalReferencePolicy.forLegacyEdits(plan, candidates);
         for (MealPlanItem item : plan.getItems()) {
             if (Objects.equals(item.getId(), droppedItem.getId())) continue;
             DishSolverDto retained = candidates.stream().filter(dish ->
@@ -631,6 +647,7 @@ public class MealOptimizerService {
         List<DishSolverDto> candidates = catalogClient.fetchCandidatesForSolver(
                 userId, Objects.requireNonNullElse(plan.getMaxGiAllowed(), new BigDecimal("50.0")),
                 policy == null ? plan.getContraindications() : policy.contraindications(), exclusions, mealSlotsOf(remainingSlots), plan.getPlanningMode());
+        candidates = MedicalReferencePolicy.forLegacyEdits(plan, candidates);
         if (GeneralReferencePolicy.isGeneral(plan.getPlanningMode())) {
             BigDecimal ratio = remainingSlots.stream().map(MealSlotTemplate::getCalorieRatioPct).reduce(BigDecimal.ZERO, BigDecimal::add);
             remainingSlots = remainingSlots.stream().map(slot -> MealSlotTemplate.builder()
@@ -705,7 +722,7 @@ public class MealOptimizerService {
             LocalDate currentDate = req.getStartDate().plusDays(dayOffset);
 
             GenerateDailyMealRequest dayReq = GenerateDailyMealRequest.builder()
-                    .sourceProfileVersion(req.getDailyTargetTemplate().getSourceProfileVersion())
+                    .medicalRiskPresent(req.getDailyTargetTemplate().getMedicalRiskPresent())
                     .planningMode(req.getDailyTargetTemplate().getPlanningMode())
                     .planDate(currentDate)
                     .sourceProfileVersion(req.getDailyTargetTemplate().getSourceProfileVersion())
@@ -791,6 +808,10 @@ public class MealOptimizerService {
             List<Set<Long>> previousMenus) {
 
         GeneralReferencePolicy.normalize(req);
+        if (req.getPlanningMode() == PlanningMode.MEDICAL) {
+            if (persistToDb) MedicalReferencePolicy.requireScreening(req.getMedicalRiskPresent());
+            req.setTemplateCode(MedicalReferencePolicy.TEMPLATE);
+        }
         boolean replacing = req.getReplacePlanId() != null;
         if (replacing && (!persistToDb || req.getExpectedVersion() == null || !req.isReplacementConfirmed()))
             throw new OptimizerBusinessException(HttpStatus.BAD_REQUEST,"Tạo lại cần xác nhận thay thế và phiên bản thực đơn hiện tại.");
@@ -812,6 +833,7 @@ public class MealOptimizerService {
         SolverWeightProfile wp = getActiveWeightProfile(req.getWeightProfileId());
 
         CpSatMealOptimizationEngine.SolverInputContext ctx = CpSatMealOptimizationEngine.SolverInputContext.builder()
+                .medicalReference(MedicalReferencePolicy.TEMPLATE.equals(req.getTemplateCode()))
                 .targetCaloriesKcal(req.getTargetCaloriesKcal())
                 .targetNetCarbG(req.getTargetNetCarbG())
                 .targetProteinG(req.getTargetProteinG())
@@ -832,7 +854,9 @@ public class MealOptimizerService {
             throw new OptimizerBusinessException(result.getStatus() == SolverRunStatus.INFEASIBLE
                     ? HttpStatus.UNPROCESSABLE_ENTITY : HttpStatus.SERVICE_UNAVAILABLE,
                     result.getStatus() == SolverRunStatus.INFEASIBLE
-                            ? "Danh mục hiện chưa tạo được thực đơn trong khoảng ±10% mục tiêu kcal và đáp ứng các giới hạn dinh dưỡng."
+                            ? "Danh mục chưa có thực đơn đáp ứng các ràng buộc."
+                                + (result.getConflictingRules().isEmpty() ? "" : " Nhóm ràng buộc xung đột: "
+                                    + String.join(", ", result.getConflictingRules()) + ".")
                             : "Bộ giải chưa hoàn tất kiểm tra mục tiêu năng lượng và các giới hạn dinh dưỡng.");
 
         recordAuditLog(userId, operationType, result);
@@ -894,7 +918,7 @@ public class MealOptimizerService {
         if (!previousMenus.isEmpty()) {
             context.setPreviousMenus(new LinkedHashSet<>(previousMenus));
             var solution = executeInsideBulkhead(context);
-            if (isUsable(solution)) return solution;
+            if (isUsable(solution) || context.isMedicalReference()) return solution;
             if (context.getPreviousMenus().size() > 1) {
                 context.setPreviousMenus(List.of(previousMenus.getLast()));
                 solution = executeInsideBulkhead(context);
@@ -936,12 +960,26 @@ public class MealOptimizerService {
     private CpSatMealOptimizationEngine.SolverExecutionResult executeInsideBulkhead(
             CpSatMealOptimizationEngine.SolverInputContext ctx) {
         try {
+            int timeoutSeconds = ctx.isMedicalReference()
+                    ? MedicalReferencePolicy.rule("solverSeconds") + MedicalReferencePolicy.rule("diagnosisSeconds") + 2 : 5;
             return CompletableFuture.supplyAsync(() -> cpSatEngine.solveOptimalMealPlan(ctx), solverExecutor)
-                    .get(5, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            log.error("Lỗi khi thực thi CP-SAT trong Bulkhead ThreadPool", e);
+                    .get(timeoutSeconds, TimeUnit.SECONDS);
+        } catch (RejectedExecutionException e) {
+            log.warn("CP-SAT executor rejected the request", e);
             throw new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE,
                     "Bộ giải tối ưu thực đơn đang quá tải, vui lòng thử lại sau giây lát.");
+        } catch (TimeoutException e) {
+            log.warn("Timed out waiting for CP-SAT", e);
+            throw new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Bộ giải chưa hoàn tất trong thời gian chờ. Vui lòng thử lại.");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Yêu cầu tạo thực đơn bị gián đoạn. Vui lòng thử lại.");
+        } catch (ExecutionException e) {
+            log.error("CP-SAT failed to execute", e.getCause());
+            throw new OptimizerBusinessException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Bộ giải gặp lỗi kỹ thuật khi tạo thực đơn.");
         }
     }
 
@@ -966,7 +1004,9 @@ public class MealOptimizerService {
         item.setSnapshotProteinG(unscaleX20(dish.getProteinX10() * servingScaledX2));
         item.setSnapshotFatG(unscaleX20(dish.getFatX10() * servingScaledX2));
         item.setSnapshotGl(dish.getGlX10()==null ? null : unscaleX20(dish.getGlX10() * servingScaledX2));
-        item.setSnapshotSodiumMg(unscaleX20(dish.getSodiumX10() * servingScaledX2));
+        item.setSnapshotGlEstimated(dish.getEstimatedGlycemicLoad());
+        item.setSnapshotSaturatedFatG(dish.getSaturatedFatX10()==null ? null : unscaleX20(dish.getSaturatedFatX10() * servingScaledX2));
+        item.setSnapshotSodiumMg(dish.getSodiumX10()==null ? null : unscaleX20(dish.getSodiumX10() * servingScaledX2));
         item.setSnapshotCholesterolMg(dish.getCholesterolX10()==null ? null : unscaleX20(dish.getCholesterolX10() * servingScaledX2));
     }
 
@@ -1002,7 +1042,7 @@ public class MealOptimizerService {
         if (plan.getActualSodiumMg() != null && plan.getActualSodiumMg().compareTo(dailySodiumLimit) > 0) {
             warnings.add("Tổng natri cả ngày = " + plan.getActualSodiumMg() + " mg (vượt giới hạn " + dailySodiumLimit + " mg).");
         }
-        if (warnings.isEmpty()) {
+        if (warnings.isEmpty() && !MedicalReferencePolicy.TEMPLATE.equals(plan.getTemplateCode())) {
             warnings.add(String.format(
                     "Tổng GL = %s/ngày | Natri = %smg | Cholesterol = %smg | Chất xơ = %sg.",
                     plan.getActualTotalGl(), plan.getActualSodiumMg(), plan.getActualCholesterolMg(), plan.getActualFiberG()
@@ -1040,13 +1080,18 @@ public class MealOptimizerService {
     }
 
     private MealPlan getMealPlanForEdit(Long userId, Long planId, MealEditPolicy policy) {
-        if (policy == null) return getMealPlanOrThrow(userId, planId);
+        if (policy == null) {
+            MealPlan plan = getMealPlanOrThrow(userId, planId);
+            MedicalReferencePolicy.requireSupportedEdit(plan);
+            return plan;
+        }
         MealPlan plan = mealPlanRepo.findOwnedForUpdate(planId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thực đơn thuộc tài khoản."));
         if (!Boolean.TRUE.equals(plan.getChangePolicyRecorded())
                 || !Objects.equals(plan.getVersion(), policy.expectedVersion())) {
             throw new OptimizerBusinessException(HttpStatus.CONFLICT, "Thực đơn đã đổi hoặc chưa lưu đủ quy tắc kiểm tra.");
         }
+        MedicalReferencePolicy.requireSupportedEdit(plan);
         return plan;
     }
 
@@ -1072,7 +1117,7 @@ public class MealOptimizerService {
     @Transactional(readOnly = true)
     public String medicalCoverage(long user, Set<MedicalTag> allergies, Set<Long> exclusions) {
         var template = GenerateDailyMealRequest.builder().build();
-        var slots = getActiveTemplateOrThrow(MealSlotTemplate.MEDICAL_OPTIONAL_SOUP);
+        var slots = getActiveTemplateOrThrow(MedicalReferencePolicy.TEMPLATE);
         var dishes = catalogClient.fetchCandidatesForSolver(user, template.getMaxGiAllowed(), allergies,
                 exclusions, mealSlotsOf(slots), PlanningMode.MEDICAL);
         try {
