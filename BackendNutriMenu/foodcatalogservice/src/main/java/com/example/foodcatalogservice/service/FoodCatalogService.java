@@ -1,7 +1,7 @@
 package com.example.foodcatalogservice.service;
 
 import com.example.foodcatalogservice.dto.DishSolverDto;
-import com.example.foodcatalogservice.dto.RecipeIngredientBreakdownDto;
+import com.example.foodcatalogservice.dto.RecipeIngredientDto;
 import com.example.foodcatalogservice.dto.request.*;
 import com.example.foodcatalogservice.dto.response.*;
 import com.example.foodcatalogservice.entity.*;
@@ -419,8 +419,8 @@ public class FoodCatalogService {
                 ? String.format("CẢNH BÁO: Nếu ăn %.1f khẩu phần này, tải lượng đường huyết (GL) tăng lên %s (>= 20), dễ gây tăng đường huyết sau ăn!", multiplier, adjGl)
                 : "Lượng đường huyết của khẩu phần này nằm trong ngưỡng an toàn.";
 
-        List<RecipeIngredientBreakdownDto> adjIngredients = d.getIngredients().stream()
-                .map(di -> RecipeIngredientBreakdownDto.builder()
+        List<RecipeIngredientDto> adjIngredients = d.getIngredients().stream()
+                .map(di -> RecipeIngredientDto.builder()
                         .ingredientId(di.getIngredient().getId())
                         .ingredientNameVi(di.getIngredient().getNameVi())
                         .sourceAmountText(di.getSourceAmountText())

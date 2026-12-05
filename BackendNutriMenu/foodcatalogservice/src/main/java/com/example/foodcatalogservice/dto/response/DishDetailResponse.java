@@ -1,5 +1,5 @@
 package com.example.foodcatalogservice.dto.response;
-import com.example.foodcatalogservice.dto.RecipeIngredientBreakdownDto;
+import com.example.foodcatalogservice.dto.RecipeIngredientDto;
 import com.example.foodcatalogservice.entity.Dish;
 import com.example.foodcatalogservice.service.PreparationGuide;
 import com.example.foodcatalogservice.entity.enums.*;
@@ -49,7 +49,7 @@ public class DishDetailResponse {
     private Set<MealSlot> mealSlots;
     private Set<MedicalTag> medicalTags;
     private Long createdByUserId;
-    private List<RecipeIngredientBreakdownDto> recipeBreakdown;
+    private List<RecipeIngredientDto> recipeBreakdown;
     private List<String> preparationSteps;
     private String preparationGuideKind;
     private Integer minServingScaledX2;
@@ -57,8 +57,8 @@ public class DishDetailResponse {
     private Integer stepServingScaledX2;
 
     public static DishDetailResponse fromEntity(Dish d, boolean includeBreakdown) {
-        List<RecipeIngredientBreakdownDto> breakdown = includeBreakdown && d.getIngredients() != null
-                ? d.getIngredients().stream().map(di -> RecipeIngredientBreakdownDto.builder()
+        List<RecipeIngredientDto> breakdown = includeBreakdown && d.getIngredients() != null
+                ? d.getIngredients().stream().map(di -> RecipeIngredientDto.builder()
                 .ingredientId(di.getIngredient().getId())
                 .ingredientNameVi(di.getIngredient().getNameVi())
                 .sourceAmountText(di.getSourceAmountText())

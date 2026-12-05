@@ -13,8 +13,10 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 /**
  * LÕI THUẬT TOÁN QUY HOẠCH NGUYÊN GOOGLE OR-TOOLS CP-SAT
@@ -102,11 +104,34 @@ public class CpSatMealOptimizationEngine {
         @Builder.Default private List<String> conflictingRules = List.of();
     }
 
+    private static final ThreadLocal<Long> EXECUTION_DEADLINE = new ThreadLocal<>();
+
+    public static <T> T runWithDeadline(long deadline, Supplier<T> action) {
+        Long previous = EXECUTION_DEADLINE.get();
+        EXECUTION_DEADLINE.set(deadline);
+        try {
+            return action.get();
+        } finally {
+            if (previous == null) EXECUTION_DEADLINE.remove();
+            else EXECUTION_DEADLINE.set(previous);
+        }
+    }
+
     public SolverExecutionResult solveOptimalMealPlan(SolverInputContext ctx) {
-        return solveOptimalMealPlan(ctx, null);
+        Long deadline = EXECUTION_DEADLINE.get();
+        return solveOptimalMealPlan(ctx, null, deadline != null ? deadline : Long.MAX_VALUE);
+    }
+
+    public SolverExecutionResult solveOptimalMealPlan(SolverInputContext ctx, long deadline) {
+        return solveOptimalMealPlan(ctx, null, deadline);
     }
 
     SolverExecutionResult solveOptimalMealPlan(SolverInputContext ctx, BiConsumer<CpModel, Map<Integer, String>> inspectModel) {
+        Long deadline = EXECUTION_DEADLINE.get();
+        return solveOptimalMealPlan(ctx, inspectModel, deadline != null ? deadline : Long.MAX_VALUE);
+    }
+
+    SolverExecutionResult solveOptimalMealPlan(SolverInputContext ctx, BiConsumer<CpModel, Map<Integer, String>> inspectModel, long deadline) {
         boolean reference = ctx.isMedicalReference();
         SolverInputDataValidator.validate(ctx.getCandidates(),ctx.getPlanningMode(),reference);
         boolean fiberEvaluated = ctx.getPlanningMode()!=PlanningMode.GENERAL_REFERENCE || ctx.isEvaluateFiber();
@@ -427,10 +452,18 @@ public class CpSatMealOptimizationEngine {
         // 7. KÍCH HOẠT CP-SAT SOLVER
         CpSolver solver = new CpSolver();
         double solveSeconds = reference ? MedicalReferencePolicy.rule("solverSeconds") : wp.getMaxTimeSeconds();
-        solver.getParameters().setMaxTimeInSeconds(solveSeconds);
+        double remaining = deadline == Long.MAX_VALUE ? solveSeconds
+                : (deadline - System.nanoTime()) / 1_000_000_000.0;
+        if (remaining <= 0 || Thread.currentThread().isInterrupted()) {
+            throw new CancellationException("Solver deadline reached");
+        }
+        solver.getParameters().setMaxTimeInSeconds(Math.min(solveSeconds, remaining));
         solver.getParameters().setNumSearchWorkers(reference ? MedicalReferencePolicy.rule("solverWorkers") : wp.getNumSearchWorkers());
 
         CpSolverStatus status = solver.solve(model);
+        if (status == CpSolverStatus.UNKNOWN && deadline != Long.MAX_VALUE) {
+            throw new CancellationException("Solver timed out without a solution");
+        }
         long elapsedMs = System.currentTimeMillis() - startTime;
 
         if (status == CpSolverStatus.OPTIMAL || status == CpSolverStatus.FEASIBLE) {
@@ -484,7 +517,7 @@ public class CpSatMealOptimizationEngine {
         };
         List<String> conflicts = List.of();
         if (reference && status == CpSolverStatus.INFEASIBLE) {
-            conflicts = diagnoseConflict(model, assumed);
+            conflicts = diagnoseConflict(model, assumed, deadline);
         }
         log.info("CP-SAT ended with {} after {}ms for {} candidates",status,elapsedMs,candidates.size());
         return SolverExecutionResult.builder()
@@ -500,14 +533,15 @@ public class CpSatMealOptimizationEngine {
                 .build();
     }
 
-    private List<String> diagnoseConflict(CpModel fullModel, Map<Integer, String> rules) {
+    private List<String> diagnoseConflict(CpModel fullModel, Map<Integer, String> rules, long executionDeadline) {
         var remaining = new LinkedHashSet<>(rules.keySet());
         List<Integer> reverseOrder = new ArrayList<>(remaining);
         Collections.reverse(reverseOrder);
-        long deadline = System.nanoTime() + 1_000_000_000L * MedicalReferencePolicy.rule("diagnosisSeconds");
+        long deadline = Math.min(executionDeadline,
+                System.nanoTime() + 1_000_000_000L * MedicalReferencePolicy.rule("diagnosisSeconds"));
         for (int rule : reverseOrder) {
             double secondsLeft = (deadline - System.nanoTime()) / 1_000_000_000.0;
-            if (secondsLeft <= 0) break;
+            if (secondsLeft <= 0 || Thread.currentThread().isInterrupted()) break;
             var proof = fullModel.getClone();
             proof.clearObjective();
             proof.clearAssumptions();

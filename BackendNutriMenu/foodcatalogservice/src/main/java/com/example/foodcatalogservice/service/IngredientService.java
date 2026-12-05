@@ -31,6 +31,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class IngredientService {
+    private final org.springframework.transaction.support.TransactionTemplate transactions;
     private final IngredientRepository ingredientRepository;
     private final DishIngredientRepository dishIngredientRepository;
     private final DishRepository dishRepository;
@@ -72,7 +73,6 @@ public class IngredientService {
         ingredientRepository.deleteById(id);
     }
 
-    @Transactional
     public BulkImportReportResponse bulkImportIngredients(List<UpsertIngredientRequest> items) {
         int inserted = 0;
         int updated = 0;
@@ -81,20 +81,20 @@ public class IngredientService {
         for (int i = 0; i < items.size(); i++) {
             UpsertIngredientRequest req = items.get(i);
             try {
-                Optional<Ingredient> existing = ingredientRepository.findByVfcCode(req.getVfcCode());
-                if (existing.isPresent()) {
-                    Ingredient ing = existing.get();
-                    applyIngredientFields(ing, req);
-                    ingredientRepository.save(ing);
-                    updated++;
-                } else {
-                    Ingredient ing = new Ingredient();
-                    applyIngredientFields(ing, req);
-                    ingredientRepository.save(ing);
-                    inserted++;
-                }
+                boolean wasUpdated = Boolean.TRUE.equals(transactions.execute(status -> {
+                    Optional<Ingredient> existing = ingredientRepository.findByVfcCode(req.getVfcCode());
+                    Ingredient ingredient = existing.orElseGet(Ingredient::new);
+                    applyIngredientFields(ingredient, req);
+                    ingredientRepository.save(ingredient);
+                    if (existing.isPresent()) {
+                        recalculateDishesContainingIngredient(ingredient.getId());
+                    }
+                    return existing.isPresent();
+                }));
+                if (wasUpdated) updated++;
+                else inserted++;
             } catch (Exception e) {
-                errors.add("Dòng " + (i + 1) + " (" + req.getVfcCode() + "): " + e.getMessage());
+                errors.add("Dòng " + (i + 1) + " (" + (req == null ? "?" : req.getVfcCode()) + "): " + e.getMessage());
             }
         }
         return BulkImportReportResponse.builder()

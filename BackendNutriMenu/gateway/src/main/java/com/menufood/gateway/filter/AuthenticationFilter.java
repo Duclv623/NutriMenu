@@ -1,5 +1,6 @@
 package com.menufood.gateway.filter;
 
+import com.menufood.gateway.config.RouteValidator;
 import org.springframework.cloud.gateway.route.Route;
 import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -28,9 +29,11 @@ import java.util.concurrent.TimeoutException;
 @Order(-100)
 public class AuthenticationFilter implements GlobalFilter {
     private final ReactiveJwtDecoder decoder;
+    private final RouteValidator routes;
     private final ObjectMapper json;
 
-    public AuthenticationFilter(ReactiveJwtDecoder decoder, ObjectMapper json) {
+    public AuthenticationFilter(ReactiveJwtDecoder decoder, ObjectMapper json, RouteValidator routes) {
+        this.routes = routes;
         this.decoder = decoder;
         this.json = json;
     }
@@ -41,7 +44,7 @@ public class AuthenticationFilter implements GlobalFilter {
         String path = request.getURI().getRawPath();
         Route route = exchange.getAttribute(ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR);
         boolean admin = route != null && route.getId().startsWith("admin-");
-        if (!admin && isPublic(request.getMethod(), path)) return chain.filter(exchange);
+        if (!admin && routes.isPublic(request.getMethod(), path)) return chain.filter(exchange);
 
         String token = accessToken(request, path);
         if (token == null || token.isBlank()) return reject(exchange, HttpStatus.UNAUTHORIZED);
@@ -57,11 +60,6 @@ public class AuthenticationFilter implements GlobalFilter {
                     var authenticated = request.mutate().headers(h -> h.setBearerAuth(token)).build();
                     return chain.filter(exchange.mutate().request(authenticated).build());
                 });
-    }
-
-    private static boolean isPublic(HttpMethod method, String path) {
-        return (method == HttpMethod.GET && (path.equals("/api/auth/csrf") || path.equals("/api/auth/jwks")))
-                || (method == HttpMethod.POST && (path.equals("/api/auth/login") || path.equals("/api/auth/register")));
     }
 
     private static String accessToken(ServerHttpRequest request, String path) {

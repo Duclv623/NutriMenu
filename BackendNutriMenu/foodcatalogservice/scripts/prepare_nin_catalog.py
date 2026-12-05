@@ -48,7 +48,7 @@ def refresh_manifest(folder):
     application_paths = [
         "foodcatalogservice/src/main/java/com/example/foodcatalogservice/" + name for name in (
             "config/CatalogDataSeederConfig.java", "config/SourceCatalogSeederConfig.java", "config/CatalogRetirementConfig.java",
-            "dto/RecipeIngredientBreakdownDto.java", "dto/response/DishDetailResponse.java",
+            "dto/RecipeIngredientDto.java", "dto/response/DishDetailResponse.java",
             "dto/request/CandidateFilterRequest.java", "dto/request/SolverCoverageDiagnosticRequest.java",
             "controller/InternalSolverCatalogController.java",
             "entity/Dish.java", "entity/DishIngredient.java", "entity/Ingredient.java", "entity/enums/TrafficLightBadge.java",

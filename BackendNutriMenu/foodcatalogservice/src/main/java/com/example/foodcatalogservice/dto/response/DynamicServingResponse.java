@@ -1,5 +1,5 @@
 package com.example.foodcatalogservice.dto.response;
-import com.example.foodcatalogservice.dto.RecipeIngredientBreakdownDto;
+import com.example.foodcatalogservice.dto.RecipeIngredientDto;
 import com.example.foodcatalogservice.entity.enums.TrafficLightBadge;
 import lombok.*;
 
@@ -28,5 +28,5 @@ public class DynamicServingResponse {
     private TrafficLightBadge adjustedBadge;
     private boolean isGlExceededWarning;
     private String medicalWarningMessage;
-    private List<RecipeIngredientBreakdownDto> adjustedIngredients;
+    private List<RecipeIngredientDto> adjustedIngredients;
 }

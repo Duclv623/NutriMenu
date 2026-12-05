@@ -23,11 +23,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 import com.example.mealoptimizerservice.dto.request.*;
 import com.example.mealoptimizerservice.dto.response.*;
@@ -227,7 +222,7 @@ public class MealOptimizerService {
                 .weightProfile(wp)
                 .build();
 
-        CpSatMealOptimizationEngine.SolverExecutionResult baseRes = cpSatEngine.solveOptimalMealPlan(baseCtx);
+        CpSatMealOptimizationEngine.SolverExecutionResult baseRes = executeInsideBulkhead(baseCtx);
         if (baseRes.getStatus()==SolverRunStatus.UNKNOWN || baseRes.getStatus()==SolverRunStatus.MODEL_INVALID)
             throw new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE,"Chưa hoàn tất đánh giá tính khả thi; không kết luận có nghiệm hoặc vô nghiệm.");
         if (baseRes.getStatus() == SolverRunStatus.OPTIMAL || baseRes.getStatus() == SolverRunStatus.FEASIBLE) {
@@ -244,7 +239,7 @@ public class MealOptimizerService {
                 .actionableRecommendations(List.of())
                 .build();
         baseCtx.setEnforcePerMealCarbAndGlCeiling(false);
-        CpSatMealOptimizationEngine.SolverExecutionResult relaxCarbRes = cpSatEngine.solveOptimalMealPlan(baseCtx);
+        CpSatMealOptimizationEngine.SolverExecutionResult relaxCarbRes = executeInsideBulkhead(baseCtx);
         if (isUsable(relaxCarbRes)) {
             conflicts.add("Xung đột tại Ràng buộc [Meal Carb & GL Ceiling]: Khoảng [minNetCarbG, maxNetCarbG] hoặc trần maxGl của từng bữa quá hẹp so với định lượng các món hiện có.");
             recommendations.add("Danh mục hiện chưa có tổ hợp khẩu phần đáp ứng giới hạn carb và GL của từng bữa ở mục tiêu này.");
@@ -959,28 +954,9 @@ public class MealOptimizerService {
 
     private CpSatMealOptimizationEngine.SolverExecutionResult executeInsideBulkhead(
             CpSatMealOptimizationEngine.SolverInputContext ctx) {
-        try {
-            int timeoutSeconds = ctx.isMedicalReference()
-                    ? MedicalReferencePolicy.rule("solverSeconds") + MedicalReferencePolicy.rule("diagnosisSeconds") + 2 : 5;
-            return CompletableFuture.supplyAsync(() -> cpSatEngine.solveOptimalMealPlan(ctx), solverExecutor)
-                    .get(timeoutSeconds, TimeUnit.SECONDS);
-        } catch (RejectedExecutionException e) {
-            log.warn("CP-SAT executor rejected the request", e);
-            throw new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Bộ giải tối ưu thực đơn đang quá tải, vui lòng thử lại sau giây lát.");
-        } catch (TimeoutException e) {
-            log.warn("Timed out waiting for CP-SAT", e);
-            throw new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Bộ giải chưa hoàn tất trong thời gian chờ. Vui lòng thử lại.");
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Yêu cầu tạo thực đơn bị gián đoạn. Vui lòng thử lại.");
-        } catch (ExecutionException e) {
-            log.error("CP-SAT failed to execute", e.getCause());
-            throw new OptimizerBusinessException(HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Bộ giải gặp lỗi kỹ thuật khi tạo thực đơn.");
-        }
+        int timeoutSeconds = ctx.isMedicalReference()
+                ? MedicalReferencePolicy.rule("solverSeconds") + MedicalReferencePolicy.rule("diagnosisSeconds") + 2 : 5;
+        return SolverExecution.run(cpSatEngine, ctx, solverExecutor, timeoutSeconds);
     }
 
     private void populateItemSnapshotFromSolverDto(MealPlanItem item, DishSolverDto dish, int servingScaledX2) {

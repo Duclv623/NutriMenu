@@ -22,8 +22,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
@@ -193,15 +191,7 @@ public class CheckedMealChangeService {
                 .activeSlots(active).candidates(eligible.stream().filter(d -> desiredIds.contains(d.getDishId())).toList())
                 .weightProfile(weights.findFirstByIsDefaultTrue().orElseThrow(() -> error(HttpStatus.SERVICE_UNAVAILABLE,"Thiếu cấu hình solver.")))
                 .fixedServingsBySlot(pins).forbiddenDishIdsBySlot(forbidden).enableRandomPerturbation(false).build();
-        CpSatMealOptimizationEngine.SolverExecutionResult solved;
-        try {
-            solved = CompletableFuture.supplyAsync(() -> engine.solveOptimalMealPlan(input),executor).get(5, TimeUnit.SECONDS);
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw error(HttpStatus.SERVICE_UNAVAILABLE,"Kiểm tra thay đổi đã bị ngắt; chưa lưu.");
-        } catch (Exception exception) {
-            throw error(HttpStatus.SERVICE_UNAVAILABLE,"Chưa kiểm tra được phương án; thực đơn được giữ nguyên.");
-        }
+        var solved = SolverExecution.run(engine, input, executor);
         if (solved.getStatus()!=SolverRunStatus.OPTIMAL && solved.getStatus()!=SolverRunStatus.FEASIBLE)
             throw error(solved.getStatus()==SolverRunStatus.INFEASIBLE ? HttpStatus.UNPROCESSABLE_ENTITY : HttpStatus.SERVICE_UNAVAILABLE,
                     "Phương án chưa đáp ứng các ràng buộc của bộ giải; thực đơn được giữ nguyên.");

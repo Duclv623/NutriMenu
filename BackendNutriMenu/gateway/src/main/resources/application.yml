@@ -1,3 +1,16 @@
+gateway:
+  security:
+    public-paths:
+      "[GET]":
+        - /api/auth/csrf
+        - /api/auth/jwks
+      "[POST]":
+        - /api/auth/login
+        - /api/auth/register
+        - /api/auth/forgot-password
+        - /api/auth/reset-password/verify
+        - /api/auth/reset-password
+
 server:
   port: ${PORT:8080}
   address: ${GATEWAY_HOST:127.0.0.1}

@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class RecipeIngredientBreakdownDto {
+public class RecipeIngredientDto {
     private Long ingredientId;
     private String ingredientNameVi;
     private String sourceAmountText;
