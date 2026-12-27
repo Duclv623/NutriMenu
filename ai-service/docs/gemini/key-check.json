@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-12-04T11:27:44.307841+00:00",
+  "host": "generativelanguage.googleapis.com",
+  "probes": [
+    {
+      "operation": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "ok": true,
+      "response_id": "rqMSa7OyIba01e8P767cwQk",
+      "usage": {
+        "promptTokenCount": 8,
+        "candidatesTokenCount": 3,
+        "totalTokenCount": 11,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 8
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "returned_expected_text": true
+    },
+    {
+      "operation": "embedding",
+      "model": "gemini-embedding-2",
+      "http_status": 200,
+      "ok": true,
+      "dimensions": 768
+    }
+  ]
+}
